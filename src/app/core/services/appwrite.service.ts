@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { Client, Account, Databases } from 'appwrite';
+import { Client, Account, Databases, Storage } from 'appwrite';
 import { environment } from '../../../environments/environment';
 
 @Injectable({
@@ -9,6 +9,7 @@ export class AppwriteService {
   client = new Client();
   account: Account;
   databases: Databases;
+  storage: Storage;
 
   constructor() {
     this.client
@@ -17,5 +18,6 @@ export class AppwriteService {
 
     this.account = new Account(this.client);
     this.databases = new Databases(this.client);
+    this.storage = new Storage(this.client);
   }
 }

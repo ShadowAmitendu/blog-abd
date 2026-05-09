@@ -26,13 +26,26 @@ export class AuthService {
     }
   }
 
-  async login(email: string, password: string) {
+  async hashPassword(password: string): Promise<string> {
+    const msgBuffer = new TextEncoder().encode(password);
+    const hashBuffer = await crypto.subtle.digest('SHA-256', msgBuffer);
+    const hashArray = Array.from(new Uint8Array(hashBuffer));
+    return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+  }
+
+  async login(email: string, passwordPlain: string) {
     try {
-      await this.appwrite.account.createEmailPasswordSession(email, password);
+      const hashedPassword = await this.hashPassword(passwordPlain);
+      await this.appwrite.account.createEmailPasswordSession(email, hashedPassword);
       await this.checkSession();
       this.router.navigate(['/dashboard']);
       return true;
-    } catch (error) {
+    } catch (error: any) {
+      if (error.message && error.message.includes('Creation of a session is prohibited when a session is active')) {
+        await this.checkSession();
+        this.router.navigate(['/dashboard']);
+        return true;
+      }
       console.error('Login failed', error);
       throw error;
     }
@@ -42,9 +55,21 @@ export class AuthService {
     try {
       await this.appwrite.account.deleteSession('current');
       this.currentUser.set(null);
-      this.router.navigate(['/login']);
+      this.router.navigate(['/']);
     } catch (error) {
       console.error('Logout failed', error);
+    }
+  }
+
+  async updatePassword(newPasswordPlain: string, oldPasswordPlain: string) {
+    try {
+      const newHashed = await this.hashPassword(newPasswordPlain);
+      const oldHashed = await this.hashPassword(oldPasswordPlain);
+      await this.appwrite.account.updatePassword(newHashed, oldHashed);
+      return true;
+    } catch (error) {
+      console.error('Password update failed', error);
+      throw error;
     }
   }
 }

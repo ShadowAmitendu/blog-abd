@@ -11,7 +11,7 @@ export const authGuard: CanActivateFn = async (route, state) => {
       if (authService.currentUser()) {
         return true;
       } else {
-        return router.parseUrl('/login');
+        return router.parseUrl('/');
       }
   }
 
@@ -22,6 +22,6 @@ export const authGuard: CanActivateFn = async (route, state) => {
     return true;
   } catch {
     authService.currentUser.set(null);
-    return router.parseUrl('/login');
+    return router.parseUrl('/');
   }
 };

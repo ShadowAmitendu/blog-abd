@@ -6,6 +6,7 @@ import { BlogPostPage } from './pages/blog-post/blog-post';
 import { NotFound } from './pages/not-found/not-found';
 import { Login } from './pages/login/login';
 import { Dashboard } from './pages/dashboard/dashboard';
+import { PostEditor } from './pages/post-editor/post-editor';
 import { authGuard } from './core/guards/auth.guard';
 
 export const routes: Routes = [
@@ -13,7 +14,9 @@ export const routes: Routes = [
   { path: 'about', component: About, title: 'About' },
   { path: 'blog', component: Blog, pathMatch: 'full', title: 'Blog' },
   { path: 'blog/:slug', component: BlogPostPage },
-  { path: 'login', component: Login, title: 'Login' },
+  { path: 'gatekeeper-access-798x', component: Login, title: 'Portal' },
   { path: 'dashboard', component: Dashboard, title: 'Dashboard', canActivate: [authGuard] },
+  { path: 'dashboard/post/new', component: PostEditor, title: 'New Post', canActivate: [authGuard] },
+  { path: 'dashboard/post/:id', component: PostEditor, title: 'Edit Post', canActivate: [authGuard] },
   { path: '**', component: NotFound, title: 'Page Not Found' },
 ];

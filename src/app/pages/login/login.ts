@@ -1,7 +1,9 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, inject, signal, effect } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { AuthService } from '../../core/services/auth.service';
+import { Meta } from '@angular/platform-browser';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-login',
@@ -11,6 +13,17 @@ import { AuthService } from '../../core/services/auth.service';
 export class Login {
   private fb = inject(FormBuilder);
   private auth = inject(AuthService);
+  private meta = inject(Meta);
+  private router = inject(Router);
+
+  constructor() {
+    this.meta.addTag({ name: 'robots', content: 'noindex, nofollow' });
+    effect(() => {
+      if (this.auth.currentUser()) {
+        this.router.navigate(['/dashboard']);
+      }
+    });
+  }
 
   loginForm = this.fb.group({
     email: ['', [Validators.required, Validators.email]],

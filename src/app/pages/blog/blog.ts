@@ -1,7 +1,8 @@
 import { CommonModule } from '@angular/common';
-import { Component } from '@angular/core';
+import { Component, OnInit, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { BlogPost } from '../../core/models/blog.model';
+import { BlogService } from '../../core/services/blog.service';
 import { NgIconComponent, provideIcons } from '@ng-icons/core';
 import {
   heroChevronDoubleLeftSolid,
@@ -24,10 +25,19 @@ import {
   templateUrl: './blog.html',
   styleUrl: './blog.css',
 })
-export class Blog {
+export class Blog implements OnInit {
+  private blogService = inject(BlogService);
+
   readonly pageSize = 6;
   currentPage = 1;
-  posts: BlogPost[] = []; // Currently empty. Will be populated from Appwrite.
+  posts: BlogPost[] = [];
+  isLoading = signal(true);
+
+  async ngOnInit() {
+    this.isLoading.set(true);
+    this.posts = await this.blogService.getPosts();
+    this.isLoading.set(false);
+  }
 
   get totalPages(): number {
     return Math.ceil(this.posts.length / this.pageSize) || 1;
