@@ -6,6 +6,10 @@ export type BlogPost = {
   tagClass: string;
   excerpt: string;
   body: string[];
+  readTime?: string;
+  authorName?: string;
+  authorAvatar?: string;
+  coverImage?: string;
 };
 
 export const BLOG_POSTS: BlogPost[] = [
@@ -16,6 +20,10 @@ export const BLOG_POSTS: BlogPost[] = [
     tag: 'UX',
     tagClass: 'border-amber-400/40 text-amber-200 bg-amber-500/10',
     excerpt: 'Notes on quiet UI, pacing, and attention.',
+    readTime: '4 min read',
+    authorName: 'Amitendu',
+    authorAvatar: 'https://i.pravatar.cc/150?u=amitendu',
+    coverImage: 'https://images.unsplash.com/photo-1550439062-609e1531270e?q=80&w=2000&auto=format&fit=crop',
     body: [
       'Calm interfaces reduce cognitive load by removing unnecessary motion and noise.',
       'I focus on spacing, predictable layout, and restrained color so attention lands where it should.',

@@ -5,6 +5,10 @@
   [tag]="post.tag"
   [tagClass]="post.tagClass"
   [date]="post.date"
+  [readTime]="post.readTime || '5 min read'"
+  [authorName]="post.authorName || 'Amitendu'"
+  [authorAvatar]="post.authorAvatar || 'https://i.pravatar.cc/150?u=amitendu'"
+  [coverImage]="post.coverImage"
 >
   <p *ngFor="let paragraph of post.body">
     {{ paragraph }}
