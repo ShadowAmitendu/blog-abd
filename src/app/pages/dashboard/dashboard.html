@@ -1,0 +1,33 @@
+<div class="max-w-6xl mx-auto px-6 py-12">
+  <div class="flex items-center justify-between mb-8 border-b border-stone-800/70 pb-6">
+    <div>
+      <h1 class="text-3xl font-serif text-amber-400 font-bold">Dashboard</h1>
+      <p class="text-stone-400 mt-2">Welcome back, {{ auth.currentUser()?.name || auth.currentUser()?.email }}</p>
+    </div>
+    <button 
+      (click)="logout()"
+      class="border border-stone-700 px-4 py-2 rounded-lg text-sm text-stone-300 hover:text-white hover:border-amber-400 transition-colors"
+    >
+      Logout
+    </button>
+  </div>
+
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+    <div class="bg-stone-900/40 border border-stone-800/70 rounded-2xl p-6">
+      <h3 class="text-lg font-bold text-stone-200 mb-2">Total Posts</h3>
+      <p class="text-4xl font-serif text-amber-400">0</p>
+    </div>
+    
+    <div class="bg-stone-900/40 border border-stone-800/70 rounded-2xl p-6 md:col-span-2">
+      <h3 class="text-lg font-bold text-stone-200 mb-4">Quick Actions</h3>
+      <div class="flex gap-4">
+        <button class="bg-amber-400 text-stone-950 px-4 py-2 rounded-lg font-bold text-sm hover:bg-amber-300 transition">
+          + New Post
+        </button>
+        <button class="border border-stone-700 text-stone-300 px-4 py-2 rounded-lg font-bold text-sm hover:border-amber-400 hover:text-amber-400 transition">
+          Manage Posts
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

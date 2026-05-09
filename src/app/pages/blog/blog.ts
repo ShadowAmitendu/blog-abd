@@ -1,7 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { BLOG_POSTS } from '../../core/data/blog.data';
+import { BlogPost } from '../../core/models/blog.model';
 import { NgIconComponent, provideIcons } from '@ng-icons/core';
 import {
   heroChevronDoubleLeftSolid,
@@ -27,7 +27,7 @@ import {
 export class Blog {
   readonly pageSize = 6;
   currentPage = 1;
-  readonly posts = BLOG_POSTS;
+  posts: BlogPost[] = []; // Currently empty. Will be populated from Appwrite.
 
   get totalPages(): number {
     return Math.ceil(this.posts.length / this.pageSize) || 1;
