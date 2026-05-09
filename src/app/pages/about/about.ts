@@ -1,5 +1,6 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { environment } from '../../../environments/environment';
+import { SiteConfigService } from '../../core/services/site-config.service';
 
 @Component({
   selector: 'app-about',
@@ -9,4 +10,6 @@ import { environment } from '../../../environments/environment';
 })
 export class About {
   readonly siteName = environment.siteName;
+  private siteConfig = inject(SiteConfigService);
+  config = this.siteConfig.config;
 }

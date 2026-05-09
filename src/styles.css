@@ -3,25 +3,18 @@
 @import 'tailwindcss';
 @plugin '@tailwindcss/typography';
 
-/* Apply fonts globally via styles.css */
-header {
-  font-family: 'Inter', sans-serif;
+@theme {
+  --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
+  --font-serif: 'CMU Serif', ui-serif, Georgia, Cambria, "Times New Roman", Times, serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 
-footer {
-  font-family: 'Inter', sans-serif;
-}
-
-.font-serif {
-  font-family: 'CMU Serif', sans-serif;
+body {
+  font-family: var(--font-sans);
 }
 
 .font-inter {
-  font-family: 'Inter Tight', sans-serif;
-}
-
-.font-jetbrains {
-  font-family: 'JetBrains Mono', monospace;
+  font-family: 'Inter Tight', var(--font-sans);
 }
 
 /* Smooth mobile menu transition */

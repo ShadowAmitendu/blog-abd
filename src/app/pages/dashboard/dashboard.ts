@@ -1,9 +1,10 @@
-import { Component, inject, signal, OnInit } from '@angular/core';
+import { Component, inject, signal, computed, OnInit, effect } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { AuthService } from '../../core/services/auth.service';
 import { BlogService } from '../../core/services/blog.service';
+import { SiteConfigService } from '../../core/services/site-config.service';
 import { BlogPost } from '../../core/models/blog.model';
 import { Button } from '../../shared/components/button/button';
 
@@ -15,12 +16,40 @@ import { Button } from '../../shared/components/button/button';
 export class Dashboard implements OnInit {
   auth = inject(AuthService);
   private blogService = inject(BlogService);
+  private siteConfig = inject(SiteConfigService);
   private fb = inject(FormBuilder);
 
   activeTab = signal<'posts' | 'settings'>('posts');
   posts = signal<BlogPost[]>([]);
   isLoading = signal(true);
   isSaving = signal(false);
+
+  // Pagination
+  currentPage = signal(1);
+  pageSize = signal(15);
+
+  totalPages = computed(() => {
+    if (this.pageSize() === -1) return 1;
+    return Math.ceil(this.posts().length / this.pageSize()) || 1;
+  });
+
+  paginatedPosts = computed(() => {
+    if (this.pageSize() === -1) return this.posts();
+    const start = (this.currentPage() - 1) * this.pageSize();
+    return this.posts().slice(start, start + this.pageSize());
+  });
+
+  setPage(page: number) {
+    if (page >= 1 && page <= this.totalPages()) {
+      this.currentPage.set(page);
+    }
+  }
+
+  setPageSize(event: Event) {
+    const target = event.target as HTMLSelectElement;
+    this.pageSize.set(Number(target.value));
+    this.currentPage.set(1);
+  }
 
   // Password Update Form
   passwordForm = this.fb.group({
@@ -32,6 +61,31 @@ export class Dashboard implements OnInit {
   // Modal states for delete only
   isDeleteModalOpen = signal(false);
   postToDelete = signal<BlogPost | null>(null);
+
+  // Config Form
+  configForm = this.fb.group({
+    heroTitle: ['', Validators.required],
+    heroSubtitle: ['', Validators.required],
+    aboutText: ['', Validators.required],
+    availableForWork: [false]
+  });
+  isConfigSaving = signal(false);
+  configUpdateMessage = signal<{ type: 'success' | 'error', text: string } | null>(null);
+
+  constructor() {
+    // Sync config state to the form
+    effect(() => {
+      const conf = this.siteConfig.config();
+      if (conf) {
+        this.configForm.patchValue({
+          heroTitle: conf.heroTitle,
+          heroSubtitle: conf.heroSubtitle,
+          aboutText: conf.aboutText,
+          availableForWork: conf.availableForWork
+        }, { emitEvent: false });
+      }
+    });
+  }
 
   async ngOnInit() {
     await this.loadPosts();
@@ -63,6 +117,21 @@ export class Dashboard implements OnInit {
       this.pwdUpdateMessage.set({ type: 'error', text: error.message || 'Failed to update password. Check old password.' });
     } finally {
       this.isSaving.set(false);
+    }
+  }
+
+  async onUpdateConfig() {
+    if (this.configForm.invalid) return;
+    this.isConfigSaving.set(true);
+    this.configUpdateMessage.set(null);
+
+    try {
+      await this.siteConfig.updateConfig(this.configForm.value as any);
+      this.configUpdateMessage.set({ type: 'success', text: 'Site configuration updated!' });
+    } catch (error: any) {
+      this.configUpdateMessage.set({ type: 'error', text: 'Failed to update config.' });
+    } finally {
+      this.isConfigSaving.set(false);
     }
   }
 
