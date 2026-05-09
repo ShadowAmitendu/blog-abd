@@ -1,21 +1,20 @@
-<app-page
-  *ngIf="post as post; else notFound"
-  [title]="post.title"
-  [subtitle]="post.excerpt"
-  [tag]="post.tag"
-  [tagClass]="post.tagClass"
-  [date]="post.date"
-  [readTime]="post.readTime || '5 min read'"
-  [authorName]="post.authorName || 'Amitendu'"
-  [authorAvatar]="post.authorAvatar || 'https://i.pravatar.cc/150?u=amitendu'"
-  [coverImage]="post.coverImage"
->
-  <p *ngFor="let paragraph of post.body">
-    {{ paragraph }}
-  </p>
-</app-page>
-
-<ng-template #notFound>
+@if (post) {
+  <app-page
+    [title]="post.title"
+    [subtitle]="post.excerpt"
+    [tag]="post.tag"
+    [tagClass]="post.tagClass"
+    [date]="post.date"
+    [readTime]="post.readTime || '5 min read'"
+    [authorName]="post.authorName || 'Amitendu'"
+    [authorAvatar]="post.authorAvatar || '/images/amitendu.jpg'"
+    [coverImage]="post.coverImage"
+  >
+    @for (paragraph of post.body; track paragraph) {
+      <p>{{ paragraph }}</p>
+    }
+  </app-page>
+} @else {
   <section class="max-w-6xl mx-auto px-6 lg:px-8 py-12 lg:py-16">
     <p class="font-serif text-[36px] font-semibold text-amber-400">Post Not Found</p>
     <p class="mt-4 text-base text-stone-300">This post does not exist yet.</p>
@@ -26,4 +25,4 @@
       Back to Blog
     </a>
   </section>
-</ng-template>
+}

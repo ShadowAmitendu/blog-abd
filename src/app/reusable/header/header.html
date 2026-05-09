@@ -24,19 +24,20 @@
 
       <!-- Desktop Nav -->
       <nav class="hidden md:flex items-center gap-1 ml-auto mr-4">
-        <a
-          *ngFor="let link of navLinks"
-          [routerLink]="link.path"
-          routerLinkActive="!text-amber-400 font-medium"
-          [routerLinkActiveOptions]="{ exact: link.path === '/' }"
-          class="relative px-4 py-2 text-sm text-stone-400 hover:text-stone-100 transition-colors duration-200 tracking-wide group"
-        >
-          {{ link.label }}
-          <!-- Underline hover effect -->
-          <span
-            class="absolute bottom-0 left-4 right-4 h-px bg-amber-400 scale-x-0 group-hover:scale-x-100 transition-transform duration-300 origin-left"
-          ></span>
-        </a>
+        @for (link of navLinks; track link.path) {
+          <a
+            [routerLink]="link.path"
+            routerLinkActive="!text-amber-400 font-medium"
+            [routerLinkActiveOptions]="{ exact: link.path === '/' }"
+            class="relative px-4 py-2 text-sm text-stone-400 hover:text-stone-100 transition-colors duration-200 tracking-wide group"
+          >
+            {{ link.label }}
+            <!-- Underline hover effect -->
+            <span
+              class="absolute bottom-0 left-4 right-4 h-px bg-amber-400 scale-x-0 group-hover:scale-x-100 transition-transform duration-300 origin-left"
+            ></span>
+          </a>
+        }
       </nav>
 
       <!-- Right side: RSS + Mobile Toggle -->
@@ -81,16 +82,17 @@
     "
   >
     <nav class="max-w-6xl mx-auto px-6 py-4 flex flex-col gap-1">
-      <a
-        *ngFor="let link of navLinks"
-        [routerLink]="link.path"
-        routerLinkActive="!text-amber-400 bg-stone-900"
-        [routerLinkActiveOptions]="{ exact: link.path === '/' }"
-        (click)="closeMobileMenu()"
-        class="px-4 py-3 rounded-lg text-sm text-stone-400 hover:text-stone-100 hover:bg-stone-900 transition-all duration-200 tracking-wide"
-      >
-        {{ link.label }}
-      </a>
+      @for (link of navLinks; track link.path) {
+        <a
+          [routerLink]="link.path"
+          routerLinkActive="!text-amber-400 bg-stone-900"
+          [routerLinkActiveOptions]="{ exact: link.path === '/' }"
+          (click)="closeMobileMenu()"
+          class="px-4 py-3 rounded-lg text-sm text-stone-400 hover:text-stone-100 hover:bg-stone-900 transition-all duration-200 tracking-wide"
+        >
+          {{ link.label }}
+        </a>
+      }
     </nav>
   </div>
 </header>

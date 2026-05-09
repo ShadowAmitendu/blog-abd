@@ -5,20 +5,25 @@
   <div class="relative z-10 max-w-4xl mx-auto">
     <!-- Meta Info Top -->
     <div class="flex flex-wrap items-center justify-center gap-4 mb-10">
-      <span
-        *ngIf="tag"
-        class="rounded-full border px-4 py-1.5 text-xs sm:text-sm font-bold uppercase tracking-[0.2em] font-inter backdrop-blur-md shadow-sm transition-transform hover:scale-105"
-        [ngClass]="tagClass || 'border-amber-400/40 text-amber-300 bg-amber-500/10'"
-      >
-        {{ tag }}
-      </span>
-      <span *ngIf="date" class="text-xs sm:text-sm uppercase tracking-[0.15em] text-stone-400 font-jetbrains">
-        {{ date }}
-      </span>
-      <span *ngIf="readTime" class="hidden sm:inline-block text-stone-600 px-1">•</span>
-      <span *ngIf="readTime" class="text-xs sm:text-sm uppercase tracking-[0.15em] text-stone-400 font-jetbrains">
-        {{ readTime }}
-      </span>
+      @if (tag) {
+        <span
+          class="rounded-full border px-4 py-1.5 text-xs sm:text-sm font-bold uppercase tracking-[0.2em] font-inter backdrop-blur-md shadow-sm transition-transform hover:scale-105"
+          [ngClass]="tagClass || 'border-amber-400/40 text-amber-300 bg-amber-500/10'"
+        >
+          {{ tag }}
+        </span>
+      }
+      @if (date) {
+        <span class="text-xs sm:text-sm uppercase tracking-[0.15em] text-stone-400 font-jetbrains">
+          {{ date }}
+        </span>
+      }
+      @if (readTime) {
+        <span class="hidden sm:inline-block text-stone-600 px-1">•</span>
+        <span class="text-xs sm:text-sm uppercase tracking-[0.15em] text-stone-400 font-jetbrains">
+          {{ readTime }}
+        </span>
+      }
     </div>
 
     <!-- Title & Subtitle -->
@@ -26,14 +31,18 @@
       <h1 class="font-serif text-[42px] sm:text-[56px] lg:text-[76px] font-bold text-transparent bg-clip-text bg-gradient-to-br from-stone-100 via-amber-200 to-amber-600 leading-[1.1] tracking-tight drop-shadow-sm">
         {{ title }}
       </h1>
-      <p *ngIf="subtitle" class="max-w-2xl mx-auto text-lg sm:text-xl md:text-2xl text-stone-300 leading-relaxed font-inter font-light">
-        {{ subtitle }}
-      </p>
+      @if (subtitle) {
+        <p class="max-w-2xl mx-auto text-lg sm:text-xl md:text-2xl text-stone-300 leading-relaxed font-inter font-light">
+          {{ subtitle }}
+        </p>
+      }
     </div>
 
     <!-- Author Section (Premium touch) -->
     <div class="mt-12 mb-8 flex items-center justify-center gap-4 py-6 border-y border-stone-800/60 max-w-lg mx-auto">
-      <img *ngIf="authorAvatar" [src]="authorAvatar" alt="Author" class="w-12 h-12 rounded-full border-2 border-stone-700/50 object-cover shadow-lg transition-transform hover:scale-110" />
+      @if (authorAvatar) {
+        <img [src]="authorAvatar" alt="Author" class="w-12 h-12 rounded-full border-2 border-stone-700/50 object-cover shadow-lg transition-transform hover:scale-110" />
+      }
       <div class="flex flex-col text-left">
         <span class="text-stone-200 font-semibold font-inter text-sm sm:text-base">{{ authorName }}</span>
         <span class="text-stone-500 text-xs sm:text-sm font-jetbrains tracking-wide">Author / Engineer</span>
@@ -42,13 +51,15 @@
   </div>
 
   <!-- Optional Cover Image with Parallax-like aesthetic -->
-  <div *ngIf="coverImage" class="relative z-10 w-full max-w-5xl mx-auto mt-12 mb-16 rounded-3xl overflow-hidden shadow-2xl border border-stone-800/60 group">
-    <div class="absolute inset-0 bg-gradient-to-b from-transparent to-stone-950/40 group-hover:opacity-0 transition-opacity duration-500 z-10"></div>
-    <img [src]="coverImage" alt="Cover" class="w-full h-[350px] sm:h-[500px] object-cover transition-transform duration-1000 group-hover:scale-[1.03]" />
-  </div>
-
-  <!-- Separator if no cover image -->
-  <div *ngIf="!coverImage" class="w-full max-w-3xl mx-auto mt-12 mb-12 h-px bg-gradient-to-r from-transparent via-stone-800 to-transparent"></div>
+  @if (coverImage) {
+    <div class="relative z-10 w-full max-w-5xl mx-auto mt-12 mb-16 rounded-3xl overflow-hidden shadow-2xl border border-stone-800/60 group">
+      <div class="absolute inset-0 bg-gradient-to-b from-transparent to-stone-950/40 group-hover:opacity-0 transition-opacity duration-500 z-10"></div>
+      <img [src]="coverImage" alt="Cover" class="w-full h-[350px] sm:h-[500px] object-cover transition-transform duration-1000 group-hover:scale-[1.03]" />
+    </div>
+  } @else {
+    <!-- Separator if no cover image -->
+    <div class="w-full max-w-3xl mx-auto mt-12 mb-12 h-px bg-gradient-to-r from-transparent via-stone-800 to-transparent"></div>
+  }
 
   <!-- Content Area -->
   <div class="relative z-10 max-w-3xl mx-auto text-stone-300 leading-loose text-base sm:text-[1.125rem] font-inter blog-content">

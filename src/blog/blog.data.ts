@@ -22,7 +22,7 @@ export const BLOG_POSTS: BlogPost[] = [
     excerpt: 'Notes on quiet UI, pacing, and attention.',
     readTime: '4 min read',
     authorName: 'Amitendu',
-    authorAvatar: 'https://i.pravatar.cc/150?u=amitendu',
+    authorAvatar: '/images/amitendu.jpg',
     coverImage: 'https://images.unsplash.com/photo-1550439062-609e1531270e?q=80&w=2000&auto=format&fit=crop',
     body: [
       'Calm interfaces reduce cognitive load by removing unnecessary motion and noise.',
