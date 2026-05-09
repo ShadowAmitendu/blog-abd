@@ -1,0 +1,25 @@
+/* Import a serif display font for the wordmark */
+@import url('https://fonts.googleapis.com/css2?family=Inter+Tight:ital,wght@0,100..900;1,100..900&family=JetBrains+Mono:ital,wght@0,100..800;1,100..800&display=swap');
+@import url('https://fonts.cdnfonts.com/css/cmu-serif');
+
+:host {
+  display: block;
+}
+
+/* Apply fonts globally via host or use in global styles.css */
+header {
+  font-family: 'Inter', sans-serif;
+}
+
+.font-serif {
+  font-family: 'CMU Serif', sans-serif;
+}
+
+/* Smooth mobile menu transition */
+.max-h-0 {
+  max-height: 0;
+}
+
+.max-h-96 {
+  max-height: 24rem;
+}

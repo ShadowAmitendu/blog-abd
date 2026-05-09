@@ -1,1 +1,99 @@
-<p>header works!</p>
+<header
+  [class]="
+    'fixed top-0 left-0 right-0 z-50 transition-all duration-500 ' +
+    (isScrolled
+      ? 'bg-stone-950/95 backdrop-blur-md shadow-[0_1px_0_rgba(255,255,255,0.06)]'
+      : 'bg-transparent')
+  "
+>
+  <div class="max-w-6xl mx-auto px-6 lg:px-8">
+    <div class="flex items-center justify-between h-16 lg:h-20">
+      <!-- Wordmark / Logo -->
+      <a
+        routerLink="/"
+        (click)="closeMobileMenu()"
+        class="group flex items-center gap-3 select-none"
+      >
+        <span
+          class="font-serif text-xl tracking-tight text-stone-100 group-hover:text-amber-400 transition-colors duration-300"
+        >
+          <!-- Replace with your blog name -->
+          blog-abd
+        </span>
+      </a>
+
+      <!-- Desktop Nav -->
+      <nav class="hidden md:flex items-center gap-1 ml-auto mr-4">
+        <a
+          *ngFor="let link of navLinks"
+          [routerLink]="link.path"
+          routerLinkActive="text-amber-400 font-medium"
+          [routerLinkActiveOptions]="{ exact: link.path === '/' }"
+          class="relative px-4 py-2 text-sm text-stone-400 hover:text-stone-100 transition-colors duration-200 tracking-wide group"
+        >
+          {{ link.label }}
+          <!-- Underline hover effect -->
+          <span
+            class="absolute bottom-0 left-4 right-4 h-px bg-amber-400 scale-x-0 group-hover:scale-x-100 transition-transform duration-300 origin-left"
+          ></span>
+        </a>
+      </nav>
+
+      <!-- Right side: RSS + Mobile Toggle -->
+      <div class="flex items-center gap-2">
+        <!-- RSS Feed link (subtle, useful for a blog) -->
+
+        <!-- Mobile hamburger -->
+        <button
+          (click)="toggleMobileMenu()"
+          class="md:hidden flex flex-col justify-center items-center w-9 h-9 gap-1.5 group"
+          [attr.aria-expanded]="isMobileMenuOpen"
+          aria-label="Toggle navigation"
+        >
+          <span
+            [class]="
+              'block w-5 h-px bg-stone-400 transition-all duration-300 ' +
+              (isMobileMenuOpen ? 'rotate-45 translate-y-1.25' : '')
+            "
+          ></span>
+          <span
+            [class]="
+              'block w-5 h-px bg-stone-400 transition-all duration-300 ' +
+              (isMobileMenuOpen ? 'opacity-0 scale-x-0' : '')
+            "
+          ></span>
+          <span
+            [class]="
+              'block w-5 h-px bg-stone-400 transition-all duration-300 ' +
+              (isMobileMenuOpen ? '-rotate-45 -translate-y-2.25' : '')
+            "
+          ></span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mobile Menu Dropdown -->
+  <div
+    [class]="
+      'md:hidden overflow-hidden transition-all duration-400 ease-in-out bg-stone-950/98 backdrop-blur-md border-t border-stone-800 ' +
+      (isMobileMenuOpen ? 'max-h-96 opacity-100' : 'max-h-0 opacity-0')
+    "
+  >
+    <nav class="max-w-6xl mx-auto px-6 py-4 flex flex-col gap-1">
+      <a
+        *ngFor="let link of navLinks"
+        [routerLink]="link.path"
+        routerLinkActive="text-amber-400 bg-stone-900"
+        [routerLinkActiveOptions]="{ exact: link.path === '/' }"
+        (click)="closeMobileMenu()"
+        class="px-4 py-3 rounded-lg text-sm text-stone-400 hover:text-stone-100 hover:bg-stone-900 transition-all duration-200 tracking-wide"
+      >
+        {{ link.label }}
+      </a>
+    </nav>
+  </div>
+</header>
+
+<!-- Spacer so page content doesn't hide under fixed header -->
+<div class="h-16 lg:h-20"></div>
