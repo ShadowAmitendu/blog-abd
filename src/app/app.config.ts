@@ -2,12 +2,12 @@ import { ApplicationConfig, provideBrowserGlobalErrorListeners } from '@angular/
 import { provideRouter, TitleStrategy } from '@angular/router';
 
 import { routes } from './app.routes';
-import { CustomTitleStrategy } from './custom-title-strategy';
+import { CustomTitleStrategy } from './core/services/custom-title-strategy.service';
 
 export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
     provideRouter(routes),
     { provide: TitleStrategy, useClass: CustomTitleStrategy },
-  ]
+  ],
 };

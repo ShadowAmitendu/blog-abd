@@ -2,9 +2,10 @@ import { CommonModule } from '@angular/common';
 import { Component } from '@angular/core';
 import { Title } from '@angular/platform-browser';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { Page } from '../app/reusable/page/page';
-import { BLOG_POSTS, BlogPost as BlogPostData } from './blog.data';
-import { environment } from '../environments/environment';
+import { Page } from '../../shared/components/page/page';
+import { BLOG_POSTS } from '../../core/data/blog.data';
+import { BlogPost } from '../../core/models/blog.model';
+import { environment } from '../../../environments/environment';
 
 @Component({
   selector: 'app-blog-post',
@@ -13,7 +14,7 @@ import { environment } from '../environments/environment';
   styleUrl: './blog-post.css',
 })
 export class BlogPostPage {
-  post?: BlogPostData;
+  post?: BlogPost;
 
   constructor(private route: ActivatedRoute, private titleService: Title) {
     const slug = this.route.snapshot.paramMap.get('slug');
