@@ -5,10 +5,11 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { AuthService } from '../../core/services/auth.service';
 import { BlogService } from '../../core/services/blog.service';
 import { BlogPost } from '../../core/models/blog.model';
+import { Button } from '../../shared/components/button/button';
 
 @Component({
   selector: 'app-dashboard',
-  imports: [CommonModule, RouterLink, ReactiveFormsModule],
+  imports: [CommonModule, RouterLink, ReactiveFormsModule, Button],
   templateUrl: './dashboard.html'
 })
 export class Dashboard implements OnInit {

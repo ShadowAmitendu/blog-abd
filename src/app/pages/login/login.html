@@ -29,13 +29,17 @@
         >
       </div>
 
-      <button 
-        type="submit" 
-        [disabled]="loginForm.invalid || isSubmitting()"
-        class="w-full mt-6 bg-amber-400 text-stone-950 font-bold py-2.5 rounded-lg hover:bg-amber-300 transition-colors disabled:opacity-50 disabled:cursor-not-allowed uppercase tracking-wider text-sm"
-      >
-        {{ isSubmitting() ? 'Signing in...' : 'Sign In' }}
-      </button>
+      <div class="mt-6">
+        <app-button
+          type="submit"
+          variant="primary"
+          size="lg"
+          customClass="w-full"
+          [disabled]="loginForm.invalid || isSubmitting()"
+        >
+          {{ isSubmitting() ? 'Signing in...' : 'Sign In' }}
+        </app-button>
+      </div>
     </form>
   </div>
 </div>

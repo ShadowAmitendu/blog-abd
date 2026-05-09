@@ -132,11 +132,25 @@ export class BlogService {
 
   async deletePost(id: string): Promise<void> {
     try {
+      const post = await this.getPostById(id);
+
       await this.appwrite.databases.deleteDocument(
         environment.databaseId,
         environment.postsCollectionId,
         id
       );
+
+      if (post && post.coverImage) {
+        const match = post.coverImage.match(/\/files\/([a-zA-Z0-9]+)\/view/);
+        if (match && match[1]) {
+          try {
+            await this.appwrite.storage.deleteFile(environment.bucketId, match[1]);
+          } catch (e) {
+            console.error('Could not delete associated cover image', e);
+          }
+        }
+      }
+
       this.cachedPosts = null; // Invalidate cache
     } catch (error) {
       console.error('Error deleting post:', error);

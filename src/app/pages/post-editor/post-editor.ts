@@ -5,10 +5,11 @@ import { Router, ActivatedRoute, RouterLink } from '@angular/router';
 import { AuthService } from '../../core/services/auth.service';
 import { BlogService } from '../../core/services/blog.service';
 import { BlogPost } from '../../core/models/blog.model';
+import { Button } from '../../shared/components/button/button';
 
 @Component({
   selector: 'app-post-editor',
-  imports: [CommonModule, ReactiveFormsModule, RouterLink],
+  imports: [CommonModule, ReactiveFormsModule, RouterLink, Button],
   templateUrl: './post-editor.html'
 })
 export class PostEditor implements OnInit {

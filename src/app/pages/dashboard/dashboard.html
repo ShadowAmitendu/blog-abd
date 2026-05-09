@@ -127,9 +127,14 @@
             }
 
             <div class="pt-4 border-t border-stone-800/70">
-              <button type="submit" [disabled]="passwordForm.invalid || isSaving()" class="bg-amber-400 text-stone-950 px-8 py-3 rounded-lg font-bold text-sm hover:bg-amber-300 transition disabled:opacity-50 tracking-widest uppercase shadow-lg shadow-amber-400/10">
+              <app-button
+                type="submit"
+                variant="primary"
+                size="lg"
+                [disabled]="passwordForm.invalid || isSaving()"
+              >
                 {{ isSaving() ? 'Updating...' : 'Update Password' }}
-              </button>
+              </app-button>
             </div>
           </form>
         </div>
@@ -147,10 +152,10 @@
       <p class="text-stone-300 mb-6">Are you sure you want to delete "<span class="text-stone-100 font-serif">{{ postToDelete()?.title }}</span>"? This action cannot be undone.</p>
       
       <div class="flex items-center justify-end gap-3">
-        <button type="button" (click)="closeDeleteModal()" class="px-5 py-2 rounded-lg text-sm font-bold text-stone-400 hover:text-stone-200 transition">Cancel</button>
-        <button type="button" (click)="confirmDelete()" [disabled]="isSaving()" class="bg-red-500 text-white px-6 py-2 rounded-lg font-bold text-sm hover:bg-red-400 transition disabled:opacity-50 tracking-widest uppercase">
+        <app-button variant="ghost" (btnClick)="closeDeleteModal()">Cancel</app-button>
+        <app-button variant="danger" (btnClick)="confirmDelete()" [disabled]="isSaving()">
           {{ isSaving() ? 'Deleting...' : 'Delete Permanently' }}
-        </button>
+        </app-button>
       </div>
     </div>
   </div>
