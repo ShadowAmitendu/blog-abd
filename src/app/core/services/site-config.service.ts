@@ -7,6 +7,8 @@ export interface SiteConfig {
   heroSubtitle: string;
   aboutText: string;
   availableForWork: boolean;
+  authorAvatarUrl?: string;
+  authorTagline?: string;
 }
 
 @Injectable({
@@ -33,7 +35,9 @@ export class SiteConfigService {
         heroTitle: response['heroTitle'],
         heroSubtitle: response['heroSubtitle'],
         aboutText: response['aboutText'],
-        availableForWork: response['availableForWork']
+        availableForWork: response['availableForWork'],
+        authorAvatarUrl: response['authorAvatarUrl'],
+        authorTagline: response['authorTagline']
       });
     } catch (error) {
       console.error('Failed to load site config from Appwrite:', error);

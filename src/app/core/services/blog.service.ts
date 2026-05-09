@@ -96,6 +96,7 @@ export class BlogService {
           body: data.body,
           authorName: data.authorName,
           coverImage: data.coverImage,
+          titleFont: data.titleFont || '',
           date: new Date().toISOString()
         }
       );
@@ -120,7 +121,8 @@ export class BlogService {
           excerpt: data.excerpt,
           body: data.body,
           authorName: data.authorName,
-          coverImage: data.coverImage
+          coverImage: data.coverImage,
+          titleFont: data.titleFont || ''
         }
       );
       this.cachedPosts = null; // Invalidate cache
@@ -166,6 +168,12 @@ export class BlogService {
       formattedDate = d.toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric' });
     }
 
+    // Auto-calculate read time from body content
+    const bodyText = (doc.body || []).join(' ').replace(/<[^>]*>/g, ''); // strip HTML
+    const wordCount = bodyText.split(/\s+/).filter((w: string) => w.length > 0).length;
+    const minutes = Math.max(1, Math.ceil(wordCount / 200));
+    const calculatedReadTime = `${minutes} min read`;
+
     return {
       $id: doc.$id,
       slug: doc.slug,
@@ -176,10 +184,10 @@ export class BlogService {
       excerpt: doc.excerpt,
       body: doc.body || [],
       authorName: doc.authorName,
-      // Fallbacks since these aren't currently in Appwrite DB
-      readTime: '4 min read',
+      readTime: doc.readTime || calculatedReadTime,
       authorAvatar: '/images/amitendu.jpg',
-      coverImage: doc.coverImage || 'https://images.unsplash.com/photo-1550439062-609e1531270e?q=80&w=2000&auto=format&fit=crop'
+      coverImage: doc.coverImage || 'https://images.unsplash.com/photo-1550439062-609e1531270e?q=80&w=2000&auto=format&fit=crop',
+      titleFont: doc.titleFont || ''
     };
   }
 }

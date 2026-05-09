@@ -7,10 +7,11 @@ import { BlogService } from '../../core/services/blog.service';
 import { SiteConfigService } from '../../core/services/site-config.service';
 import { BlogPost } from '../../core/models/blog.model';
 import { Button } from '../../shared/components/button/button';
+import { ImageCropper } from '../../shared/components/image-cropper/image-cropper';
 
 @Component({
   selector: 'app-dashboard',
-  imports: [CommonModule, RouterLink, ReactiveFormsModule, Button],
+  imports: [CommonModule, RouterLink, ReactiveFormsModule, Button, ImageCropper],
   templateUrl: './dashboard.html'
 })
 export class Dashboard implements OnInit {
@@ -19,7 +20,7 @@ export class Dashboard implements OnInit {
   private siteConfig = inject(SiteConfigService);
   private fb = inject(FormBuilder);
 
-  activeTab = signal<'posts' | 'settings'>('posts');
+  activeTab = signal<'posts' | 'site_config' | 'settings'>('posts');
   posts = signal<BlogPost[]>([]);
   isLoading = signal(true);
   isSaving = signal(false);
@@ -63,11 +64,13 @@ export class Dashboard implements OnInit {
   postToDelete = signal<BlogPost | null>(null);
 
   // Config Form
+  config = this.siteConfig.config;
   configForm = this.fb.group({
     heroTitle: ['', Validators.required],
     heroSubtitle: ['', Validators.required],
     aboutText: ['', Validators.required],
-    availableForWork: [false]
+    availableForWork: [false],
+    authorTagline: ['']
   });
   isConfigSaving = signal(false);
   configUpdateMessage = signal<{ type: 'success' | 'error', text: string } | null>(null);
@@ -81,7 +84,8 @@ export class Dashboard implements OnInit {
           heroTitle: conf.heroTitle,
           heroSubtitle: conf.heroSubtitle,
           aboutText: conf.aboutText,
-          availableForWork: conf.availableForWork
+          availableForWork: conf.availableForWork,
+          authorTagline: conf.authorTagline || ''
         }, { emitEvent: false });
       }
     });
@@ -133,6 +137,42 @@ export class Dashboard implements OnInit {
     } finally {
       this.isConfigSaving.set(false);
     }
+  }
+
+  // Avatar cropper
+  showCropper = signal(false);
+  cropperImageSrc = signal('');
+
+  async onAvatarSelected(event: any) {
+    const file = event.target.files[0];
+    if (file && file.type.startsWith('image/')) {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        this.cropperImageSrc.set(e.target?.result as string);
+        this.showCropper.set(true);
+      };
+      reader.readAsDataURL(file);
+    }
+  }
+
+  async onAvatarCropped(file: File) {
+    this.showCropper.set(false);
+    this.isConfigSaving.set(true);
+    this.configUpdateMessage.set(null);
+    try {
+      const imageUrl = await this.blogService.uploadImage(file);
+      await this.siteConfig.updateConfig({ authorAvatarUrl: imageUrl });
+      this.configUpdateMessage.set({ type: 'success', text: 'Avatar successfully updated!' });
+    } catch (error: any) {
+      console.error(error);
+      this.configUpdateMessage.set({ type: 'error', text: 'Failed to upload avatar.' });
+    } finally {
+      this.isConfigSaving.set(false);
+    }
+  }
+
+  onCropperCancelled() {
+    this.showCropper.set(false);
   }
 
   // --- Delete ---

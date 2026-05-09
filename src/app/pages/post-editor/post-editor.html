@@ -1,18 +1,44 @@
-<div class="max-w-4xl mx-auto px-6 py-12">
-  <div class="mb-8 border-b border-stone-800/70 pb-6 flex items-center justify-between">
+<div class="flex h-screen overflow-hidden bg-stone-950">
+  <!-- Sticky Sidebar Navigation -->
+  <aside class="w-64 min-w-[256px] border-r border-stone-800/70 bg-stone-900/40 sticky top-0 h-screen p-6 flex flex-col justify-between shadow-2xl">
     <div>
-      <h1 class="text-3xl font-serif text-amber-400 font-bold">
-        {{ isEditing ? 'Edit Post' : 'Create New Post' }}
-      </h1>
-      <p class="text-stone-400 mt-2">Publish your thoughts to the world.</p>
+      <a 
+        routerLink="/dashboard" 
+        class="inline-flex items-center gap-2 text-stone-400 hover:text-stone-200 transition-colors font-bold text-xs tracking-widest uppercase mb-12"
+      >
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-4 h-4">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18" />
+        </svg>
+        Back to Dashboard
+      </a>
     </div>
-    <a
-      routerLink="/dashboard"
-      class="px-4 py-2 text-stone-400 hover:text-stone-200 transition text-sm font-bold tracking-widest uppercase"
-    >
-      Back to Dashboard
-    </a>
-  </div>
+    
+    <div>
+      <app-button
+        variant="primary"
+        size="lg"
+        customClass="w-full"
+        [disabled]="postForm.invalid || isSaving()"
+        (btnClick)="onSave()"
+      >
+        {{ isSaving() ? 'Publishing...' : (isEditing ? 'Update Post' : 'Publish Post') }}
+      </app-button>
+      
+      @if (postForm.invalid) {
+        <p class="text-[10px] text-stone-500 mt-3 text-center uppercase tracking-widest font-bold">Fill required fields to publish</p>
+      }
+    </div>
+  </aside>
+
+  <!-- Main Content Area -->
+  <main class="flex-1 p-8 lg:p-12 overflow-y-auto">
+    <div class="max-w-4xl mx-auto">
+      <div class="mb-8 border-b border-stone-800/70 pb-6">
+        <h1 class="text-3xl font-serif text-stone-100 font-bold">
+          {{ isEditing ? 'Edit Post' : 'Create New Post' }}
+        </h1>
+        <p class="text-stone-400 mt-2">Publish your thoughts to the world.</p>
+      </div>
 
   @if (isLoading()) {
     <div class="animate-pulse flex items-center space-x-2 text-stone-400 py-6">
@@ -28,52 +54,78 @@
           <label class="block text-sm text-stone-400 mb-2 font-bold tracking-widest uppercase"
             >Cover Image</label
           >
-          @if (currentCoverImageUrl()) {
-            <div class="mb-4">
-              <img
-                [src]="currentCoverImageUrl()"
-                alt="Cover Preview"
-                class="w-full h-48 object-cover rounded-lg border border-stone-800/70"
-              />
+
+          @if (isCompressingImage()) {
+            <div class="flex flex-col items-center justify-center w-full h-48 bg-stone-900/50 border border-stone-800 border-dashed rounded-lg">
+               <div class="w-8 h-8 rounded-full border-4 border-stone-800 border-t-amber-400 animate-spin mb-4"></div>
+               <p class="text-sm text-stone-400 font-bold tracking-widest uppercase">Compressing...</p>
             </div>
-          }
-          <div class="flex items-center justify-center w-full">
-            <label
-              for="dropzone-file"
-              class="flex flex-col items-center justify-center w-full h-32 border-2 border-stone-800 border-dashed rounded-lg cursor-pointer bg-stone-950/50 hover:bg-stone-900 transition hover:border-amber-400/50"
-            >
-              <div class="flex flex-col items-center justify-center pt-5 pb-6">
-                <svg
-                  class="w-8 h-8 mb-4 text-stone-400"
-                  aria-hidden="true"
-                  xmlns="http://www.w3.org/2000/svg"
-                  fill="none"
-                  viewBox="0 0 20 16"
-                >
-                  <path
-                    stroke="currentColor"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    stroke-width="2"
-                    d="M13 13h3a3 3 0 0 0 0-6h-.025A5.56 5.56 0 0 0 16 6.5 5.5 5.5 0 0 0 5.207 5.021C5.137 5.017 5.071 5 5 5a4 4 0 0 0 0 8h2.167M10 15V6m0 0L8 8m2-2 2 2"
-                  />
-                </svg>
-                <p class="mb-2 text-sm text-stone-400">
-                  <span class="font-semibold text-amber-400">Click to upload</span> or drag and drop
-                </p>
-                <p class="text-xs text-stone-500">PNG, JPG, WEBP (Max. 5MB)</p>
-              </div>
-              <input
-                id="dropzone-file"
-                type="file"
-                class="hidden"
-                (change)="onFileSelected($event)"
-                accept="image/*"
+          } @else if (previewImageUrl() || currentCoverImageUrl()) {
+            <div class="relative w-full mb-4 group">
+              <img
+                [src]="previewImageUrl() || currentCoverImageUrl()"
+                alt="Cover Preview"
+                class="w-full h-auto max-h-[500px] object-contain rounded-lg border border-stone-800/70 shadow-lg bg-stone-950/50"
               />
-            </label>
-          </div>
-          @if (selectedFile) {
-            <p class="mt-2 text-sm text-amber-400">Selected file: {{ selectedFile.name }}</p>
+              <button 
+                type="button" 
+                (click)="clearSelectedFile()" 
+                title="Remove image"
+                class="absolute top-3 right-3 p-2 bg-stone-950/80 hover:bg-red-500 text-stone-400 hover:text-white rounded-full transition-colors backdrop-blur-sm opacity-0 group-hover:opacity-100 shadow-xl"
+              >
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" class="w-5 h-5">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+              </button>
+            </div>
+            @if (selectedFile) {
+              <div class="mt-3 bg-green-500/10 border border-green-500/30 rounded-lg p-3">
+                <p class="text-sm text-green-400 font-bold mb-1">Image ready: {{ selectedFile.name }}</p>
+                @if (compressionStats()) {
+                  <p class="text-xs text-green-500/80 font-mono">
+                    Compressed from {{ (compressionStats()!.original / 1024 / 1024).toFixed(2) }}MB 
+                    to {{ (compressionStats()!.new / 1024 / 1024).toFixed(2) }}MB 
+                    ({{ ((1 - compressionStats()!.new / compressionStats()!.original) * 100).toFixed(0) }}% reduction)
+                  </p>
+                }
+              </div>
+            }
+          } @else {
+            <div class="flex items-center justify-center w-full">
+              <label
+                for="dropzone-file"
+                class="flex flex-col items-center justify-center w-full h-48 border-2 border-stone-800 border-dashed rounded-lg cursor-pointer bg-stone-950/50 hover:bg-stone-900 transition hover:border-amber-400/50"
+              >
+                <div class="flex flex-col items-center justify-center pt-5 pb-6">
+                  <svg
+                    class="w-8 h-8 mb-4 text-stone-400"
+                    aria-hidden="true"
+                    xmlns="http://www.w3.org/2000/svg"
+                    fill="none"
+                    viewBox="0 0 20 16"
+                  >
+                    <path
+                      stroke="currentColor"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      d="M13 13h3a3 3 0 0 0 0-6h-.025A5.56 5.56 0 0 0 16 6.5 5.5 5.5 0 0 0 5.207 5.021C5.137 5.017 5.071 5 5 5a4 4 0 0 0 0 8h2.167M10 15V6m0 0L8 8m2-2 2 2"
+                    />
+                  </svg>
+                  <p class="mb-2 text-sm text-stone-400">
+                    <span class="font-semibold text-amber-400">Click to upload</span> or drag and drop
+                  </p>
+                  <p class="text-xs text-stone-500">PNG, JPG, WEBP (Auto-compressed to JPEG)</p>
+                </div>
+                <input
+                  id="dropzone-file"
+                  type="file"
+                  class="hidden"
+                  (change)="onFileSelected($event)"
+                  accept="image/*"
+                />
+              </label>
+            </div>
           }
         </div>
 
@@ -87,6 +139,28 @@
               formControlName="title"
               class="w-full bg-stone-950 border border-stone-800 rounded-lg px-4 py-3 text-stone-200 focus:outline-none focus:border-amber-400/50"
             />
+            <!-- Live Font Preview -->
+            @if (postForm.get('title')?.value) {
+              <p class="mt-3 text-xl text-stone-300 truncate transition-all"
+                 [style.font-family]="getSelectedFontFamily()">
+                {{ postForm.get('title')?.value }}
+              </p>
+            }
+          </div>
+          <div>
+            <label class="block text-sm text-stone-400 mb-1 font-bold tracking-widest uppercase"
+              >Title Font</label
+            >
+            <select
+              formControlName="titleFont"
+              (change)="loadPreviewFont()"
+              class="w-full bg-stone-950 border border-stone-800 rounded-lg px-4 py-3 text-stone-200 focus:outline-none focus:border-amber-400/50 cursor-pointer"
+            >
+              @for (font of titleFontOptions; track font.value) {
+                <option [value]="font.value">{{ font.label }}</option>
+              }
+            </select>
+            <p class="text-[10px] text-stone-500 mt-2 uppercase tracking-widest font-bold">Preview shown below title</p>
           </div>
           <div>
             <label class="block text-sm text-stone-400 mb-1 font-bold tracking-widest uppercase"
@@ -110,14 +184,23 @@
             />
           </div>
           <div>
-            <label class="block text-sm text-stone-400 mb-1 font-bold tracking-widest uppercase"
-              >Tag CSS Class</label
-            >
-            <input
-              type="text"
+            <div class="flex items-center justify-between mb-1">
+              <label class="block text-sm text-stone-400 font-bold tracking-widest uppercase"
+                >Tag Color</label
+              >
+              <!-- Live Preview Badge -->
+              <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider border {{ postForm.get('tagClass')?.value }}">
+                {{ postForm.get('tag')?.value || 'Preview' }}
+              </span>
+            </div>
+            <select
               formControlName="tagClass"
-              class="w-full bg-stone-950 border border-stone-800 rounded-lg px-4 py-3 text-stone-200 focus:outline-none focus:border-amber-400/50 text-xs font-mono"
-            />
+              class="w-full bg-stone-950 border border-stone-800 rounded-lg px-4 py-3 text-stone-200 focus:outline-none focus:border-amber-400/50 cursor-pointer"
+            >
+              @for (color of tagColorOptions; track color.value) {
+                <option [value]="color.value">{{ color.label }}</option>
+              }
+            </select>
           </div>
         </div>
 
@@ -139,19 +222,21 @@
           <textarea
             formControlName="excerpt"
             rows="2"
+            placeholder="e.g. A brief, engaging summary of your post that will appear on the main blog list..."
             class="w-full bg-stone-950 border border-stone-800 rounded-lg px-4 py-3 text-stone-200 focus:outline-none focus:border-amber-400/50 resize-none"
           ></textarea>
         </div>
 
         <div>
           <label class="block text-sm text-stone-400 mb-1 font-bold tracking-widest uppercase"
-            >Body (Markdown Supported: # Heading, **Bold**, etc.)</label
+            >Body</label
           >
-          <textarea
+          <quill-editor
             formControlName="body"
-            rows="12"
-            class="w-full bg-stone-950 border border-stone-800 rounded-lg px-4 py-3 text-stone-200 focus:outline-none focus:border-amber-400/50 font-serif text-lg leading-relaxed"
-          ></textarea>
+            [modules]="quillModules"
+            placeholder="Start writing your post..."
+            theme="snow"
+          ></quill-editor>
         </div>
 
         @if (errorMessage()) {
@@ -160,19 +245,11 @@
           </div>
         }
 
-        <div class="flex items-center justify-end gap-4 pt-6 border-t border-stone-800/70 mt-8">
-          <app-button
-            type="submit"
-            variant="primary"
-            size="lg"
-            [disabled]="postForm.invalid || isSaving()"
-          >
-            {{ isSaving() ? 'Publishing...' : (isEditing ? 'Update Post' : 'Publish Post') }}
-          </app-button>
-        </div>
       </form>
     </div>
   }
+    </div>
+  </main>
 </div>
 
 <!-- FULL SCREEN SAVING SPINNER -->

@@ -3,10 +3,10 @@ import { Component, OnInit, inject, signal } from '@angular/core';
 import { Title } from '@angular/platform-browser';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
-import { marked } from 'marked';
 import { Page } from '../../shared/components/page/page';
 import { BlogPost } from '../../core/models/blog.model';
 import { BlogService } from '../../core/services/blog.service';
+import { SiteConfigService } from '../../core/services/site-config.service';
 import { environment } from '../../../environments/environment';
 
 @Component({
@@ -19,7 +19,10 @@ export class BlogPostPage implements OnInit {
   private route = inject(ActivatedRoute);
   private titleService = inject(Title);
   private blogService = inject(BlogService);
+  private siteConfigService = inject(SiteConfigService);
   private sanitizer = inject(DomSanitizer);
+
+  config = this.siteConfigService.config;
 
   post?: BlogPost;
   parsedBody: SafeHtml | null = null;
@@ -34,10 +37,9 @@ export class BlogPostPage implements OnInit {
         this.post = fetchedPost;
         this.titleService.setTitle(`${this.post.title} :: ${environment.siteName}`);
         
-        // Parse the body as Markdown
-        const rawMarkdown = this.post.body.join('\n\n');
-        const htmlString = await marked.parse(rawMarkdown);
-        this.parsedBody = this.sanitizer.bypassSecurityTrustHtml(htmlString);
+        // Body is HTML from WYSIWYG editor
+        const htmlBody = this.post.body.join('');
+        this.parsedBody = this.sanitizer.bypassSecurityTrustHtml(htmlBody);
       }
     }
     this.isLoading.set(false);

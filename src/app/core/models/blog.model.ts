@@ -11,4 +11,5 @@ export type BlogPost = {
   authorName?: string;
   authorAvatar?: string;
   coverImage?: string;
+  titleFont?: string;
 };

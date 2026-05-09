@@ -6,7 +6,7 @@
       <p class="text-stone-400 mt-1 text-sm truncate">{{ auth.currentUser()?.name || auth.currentUser()?.email }}</p>
     </div>
     
-    <nav class="space-y-2 flex-1 font-bold text-sm tracking-widest uppercase">
+    <nav class="space-y-2 flex-1">
       <button 
         (click)="activeTab.set('posts')" 
         [class.bg-amber-400]="activeTab() === 'posts'"
@@ -14,9 +14,20 @@
         [class.text-stone-400]="activeTab() !== 'posts'"
         [class.hover:text-stone-200]="activeTab() !== 'posts'"
         [class.hover:bg-stone-800/50]="activeTab() !== 'posts'"
-        class="w-full text-left px-5 py-3 rounded-lg transition-colors"
+        class="w-full text-left px-5 py-3 rounded-lg transition-colors uppercase tracking-widest text-xs font-bold"
       >
         Manage Posts
+      </button>
+      <button 
+        (click)="activeTab.set('site_config')" 
+        [class.bg-amber-400]="activeTab() === 'site_config'"
+        [class.text-stone-950]="activeTab() === 'site_config'"
+        [class.text-stone-400]="activeTab() !== 'site_config'"
+        [class.hover:text-stone-200]="activeTab() !== 'site_config'"
+        [class.hover:bg-stone-800/50]="activeTab() !== 'site_config'"
+        class="w-full text-left px-5 py-3 rounded-lg transition-colors uppercase tracking-widest text-xs font-bold"
+      >
+        Site Content
       </button>
       <button 
         (click)="activeTab.set('settings')" 
@@ -25,7 +36,7 @@
         [class.text-stone-400]="activeTab() !== 'settings'"
         [class.hover:text-stone-200]="activeTab() !== 'settings'"
         [class.hover:bg-stone-800/50]="activeTab() !== 'settings'"
-        class="w-full text-left px-5 py-3 rounded-lg transition-colors"
+        class="w-full text-left px-5 py-3 rounded-lg transition-colors uppercase tracking-widest text-xs font-bold"
       >
         Settings
       </button>
@@ -44,7 +55,7 @@
   <!-- Main Content Area -->
   <main class="flex-1 p-8 lg:p-12 overflow-y-auto">
     
-    <!-- POSTS TAB -->
+    <!-- ========== POSTS TAB ========== -->
     @if (activeTab() === 'posts') {
       <div class="max-w-5xl mx-auto">
         <div class="flex items-center justify-between mb-8 border-b border-stone-800/70 pb-6">
@@ -85,7 +96,7 @@
               <tbody class="divide-y divide-stone-800/50">
                 @for (post of paginatedPosts(); track post.$id) {
                   <tr class="hover:bg-stone-800/30 transition-colors">
-                    <td class="px-6 py-4 font-serif text-base text-stone-200">{{ post.title }}</td>
+                    <td class="px-6 py-4 font-sans font-bold text-base text-stone-200">{{ post.title }}</td>
                     <td class="px-6 py-4 text-stone-400">{{ post.date }}</td>
                     <td class="px-6 py-4 text-right space-x-4">
                       <a [routerLink]="['/dashboard/post', post.$id]" class="text-amber-400 hover:text-amber-300 transition font-bold tracking-widest uppercase text-xs inline-block">Edit</a>
@@ -118,7 +129,89 @@
       </div>
     }
 
-    <!-- SETTINGS TAB -->
+    <!-- ========== SITE CONFIG TAB ========== -->
+    @if (activeTab() === 'site_config') {
+      <div class="max-w-4xl mx-auto">
+        <div class="mb-8 border-b border-stone-800/70 pb-6 flex items-center justify-between">
+          <h1 class="text-3xl font-serif text-stone-100 font-bold">Site Content</h1>
+          <app-button
+            variant="primary"
+            size="lg"
+            (btnClick)="onUpdateConfig()"
+            [disabled]="configForm.invalid || isConfigSaving()"
+          >
+            {{ isConfigSaving() ? 'Saving...' : 'Save Configuration' }}
+          </app-button>
+        </div>
+
+        @if (configUpdateMessage()) {
+          <div class="p-4 rounded-lg text-sm font-bold border mb-8"
+               [ngClass]="configUpdateMessage()?.type === 'success' ? 'bg-green-500/10 border-green-500/50 text-green-400' : 'bg-red-500/10 border-red-500/50 text-red-400'">
+            {{ configUpdateMessage()?.text }}
+          </div>
+        }
+
+        <form [formGroup]="configForm" class="space-y-8">
+          
+          <!-- Home Section -->
+          <div class="bg-stone-900/40 border border-stone-800/70 rounded-2xl p-6 md:p-8 shadow-2xl">
+            <h2 class="text-xl font-serif text-amber-400 font-bold mb-6 border-b border-stone-800/70 pb-4">Home Page Settings</h2>
+            
+            <div class="space-y-6">
+              <div>
+                <label class="block text-sm text-stone-400 mb-2 font-bold tracking-widest uppercase">Hero Title</label>
+                <input type="text" formControlName="heroTitle" class="w-full bg-stone-950 border border-stone-800 rounded-lg px-4 py-3 text-stone-200 focus:outline-none focus:border-amber-400/50">
+              </div>
+              <div>
+                <label class="block text-sm text-stone-400 mb-2 font-bold tracking-widest uppercase">Tagline / Subtitle</label>
+                <textarea rows="3" formControlName="heroSubtitle" class="w-full bg-stone-950 border border-stone-800 rounded-lg px-4 py-3 text-stone-200 focus:outline-none focus:border-amber-400/50 resize-none"></textarea>
+              </div>
+              
+              <div class="flex items-center gap-3 bg-stone-950 border border-stone-800 rounded-lg px-4 py-4">
+                <input type="checkbox" formControlName="availableForWork" id="availableForWork" class="w-5 h-5 accent-amber-400 rounded focus:ring-amber-400 focus:ring-2 bg-stone-900 border-stone-700">
+                <label for="availableForWork" class="text-sm font-bold text-stone-200 uppercase tracking-widest cursor-pointer">Show "Available for Work" Badge</label>
+              </div>
+            </div>
+          </div>
+
+          <!-- About Section -->
+          <div class="bg-stone-900/40 border border-stone-800/70 rounded-2xl p-6 md:p-8 shadow-2xl">
+            <h2 class="text-xl font-serif text-amber-400 font-bold mb-6 border-b border-stone-800/70 pb-4">About Page Settings</h2>
+            
+            <div class="space-y-6">
+              <!-- Avatar Upload -->
+              <div>
+                <label class="block text-sm text-stone-400 mb-2 font-bold tracking-widest uppercase">Author Avatar Image</label>
+                <div class="flex items-center gap-4">
+                  <div class="w-16 h-16 rounded-full overflow-hidden border-2 border-stone-800 bg-stone-900 flex-shrink-0">
+                    <img [src]="config()?.authorAvatarUrl || '/images/amitendu.jpg'" alt="Avatar" class="w-full h-full object-cover">
+                  </div>
+                  <div class="flex-1">
+                    <input type="file" (change)="onAvatarSelected($event)" accept="image/*" class="w-full text-sm text-stone-400 file:mr-4 file:py-2.5 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-bold file:tracking-widest file:uppercase file:bg-stone-800 file:text-stone-200 hover:file:bg-stone-700 transition cursor-pointer bg-stone-950 border border-stone-800 rounded-lg">
+                    <p class="text-[10px] text-stone-500 mt-2 uppercase tracking-widest font-bold">Square aspect ratio recommended. Saved instantly.</p>
+                  </div>
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-sm text-stone-400 mb-2 font-bold tracking-widest uppercase">Author Tagline</label>
+                <input type="text" formControlName="authorTagline" placeholder="e.g. Author / Engineer, Designer & Developer" class="w-full bg-stone-950 border border-stone-800 rounded-lg px-4 py-3 text-stone-200 focus:outline-none focus:border-amber-400/50">
+                <p class="text-xs text-stone-500 mt-2">Shown below your name on blog posts.</p>
+              </div>
+
+              <div>
+                <label class="block text-sm text-stone-400 mb-2 font-bold tracking-widest uppercase">About Me Text</label>
+                <textarea rows="8" formControlName="aboutText" class="w-full bg-stone-950 border border-stone-800 rounded-lg px-4 py-3 text-stone-200 focus:outline-none focus:border-amber-400/50 resize-none font-serif text-lg leading-relaxed"></textarea>
+                <p class="text-xs text-stone-500 mt-2">This is the main block of text on your about page.</p>
+              </div>
+            </div>
+          </div>
+
+        </form>
+      </div>
+    }
+
+    <!-- ========== SETTINGS TAB ========== -->
     @if (activeTab() === 'settings') {
       <div class="max-w-3xl mx-auto">
         <div class="mb-8 border-b border-stone-800/70 pb-6">
@@ -126,49 +219,6 @@
         </div>
 
         <div class="space-y-8">
-          <!-- Site Config Form -->
-          <div class="bg-stone-900/40 border border-stone-800/70 rounded-2xl p-6 md:p-8 shadow-2xl">
-            <h2 class="text-xl font-serif text-amber-400 font-bold mb-6">Site Content Configuration</h2>
-            
-            <form [formGroup]="configForm" (ngSubmit)="onUpdateConfig()" class="space-y-6">
-              <div>
-                <label class="block text-sm text-stone-400 mb-2 font-bold tracking-widest uppercase">Home Hero Title</label>
-                <input type="text" formControlName="heroTitle" class="w-full bg-stone-950 border border-stone-800 rounded-lg px-4 py-3 text-stone-200 focus:outline-none focus:border-amber-400/50">
-              </div>
-              <div>
-                <label class="block text-sm text-stone-400 mb-2 font-bold tracking-widest uppercase">Home Tagline / Subtitle</label>
-                <textarea rows="3" formControlName="heroSubtitle" class="w-full bg-stone-950 border border-stone-800 rounded-lg px-4 py-3 text-stone-200 focus:outline-none focus:border-amber-400/50 resize-none"></textarea>
-              </div>
-              <div>
-                <label class="block text-sm text-stone-400 mb-2 font-bold tracking-widest uppercase">About Page Text</label>
-                <textarea rows="6" formControlName="aboutText" class="w-full bg-stone-950 border border-stone-800 rounded-lg px-4 py-3 text-stone-200 focus:outline-none focus:border-amber-400/50 resize-none"></textarea>
-              </div>
-              
-              <div class="flex items-center gap-3 bg-stone-950 border border-stone-800 rounded-lg px-4 py-4">
-                <input type="checkbox" formControlName="availableForWork" id="availableForWork" class="w-5 h-5 accent-amber-400 rounded focus:ring-amber-400 focus:ring-2 bg-stone-900 border-stone-700">
-                <label for="availableForWork" class="text-sm font-bold text-stone-200 uppercase tracking-widest cursor-pointer">Available for Work Badge</label>
-              </div>
-
-              @if (configUpdateMessage()) {
-                <div class="p-4 rounded-lg text-sm font-bold border"
-                     [ngClass]="configUpdateMessage()?.type === 'success' ? 'bg-green-500/10 border-green-500/50 text-green-400' : 'bg-red-500/10 border-red-500/50 text-red-400'">
-                  {{ configUpdateMessage()?.text }}
-                </div>
-              }
-
-              <div class="pt-4 border-t border-stone-800/70">
-                <app-button
-                  type="submit"
-                  variant="primary"
-                  size="lg"
-                  [disabled]="configForm.invalid || isConfigSaving()"
-                >
-                  {{ isConfigSaving() ? 'Saving Configuration...' : 'Save Configuration' }}
-                </app-button>
-              </div>
-            </form>
-          </div>
-
           <!-- Update Password Form -->
           <div class="bg-stone-900/40 border border-stone-800/70 rounded-2xl p-6 md:p-8 shadow-2xl">
             <h2 class="text-xl font-serif text-amber-400 font-bold mb-6">Update Password</h2>
@@ -223,6 +273,15 @@
           {{ isSaving() ? 'Deleting...' : 'Delete Permanently' }}
         </app-button>
       </div>
-    </div>
   </div>
+  </div>
+}
+
+<!-- AVATAR CROPPER MODAL -->
+@if (showCropper()) {
+  <app-image-cropper 
+    [imageSrc]="cropperImageSrc()" 
+    (cropped)="onAvatarCropped($event)" 
+    (cancelled)="onCropperCancelled()">
+  </app-image-cropper>
 }

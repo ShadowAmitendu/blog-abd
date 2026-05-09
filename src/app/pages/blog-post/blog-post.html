@@ -15,12 +15,13 @@
     [date]="post.date"
     [readTime]="post.readTime || '5 min read'"
     [authorName]="post.authorName || 'Amitendu'"
-    [authorAvatar]="post.authorAvatar || '/images/amitendu.jpg'"
+    [authorAvatar]="config()?.authorAvatarUrl || post.authorAvatar || '/images/amitendu.jpg'"
+    [authorTagline]="config()?.authorTagline || 'Author / Engineer'"
     [coverImage]="post.coverImage"
+    [titleFont]="post.titleFont || ''"
   >
     <!-- RENDER PARSED MARKDOWN -->
-    <div class="prose prose-invert prose-amber max-w-none prose-headings:font-serif prose-headings:font-bold prose-a:text-amber-400 hover:prose-a:text-amber-300 prose-img:rounded-xl prose-p:font-serif prose-p:text-lg prose-p:leading-relaxed" [innerHTML]="parsedBody">
-    </div>
+    <div [innerHTML]="parsedBody"></div>
   </app-page>
 } @else {
   <section class="max-w-6xl mx-auto px-6 lg:px-8 py-12 lg:py-16 text-center">
