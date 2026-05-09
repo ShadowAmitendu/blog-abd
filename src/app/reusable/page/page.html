@@ -1,1 +1,26 @@
-<p>page works!</p>
+<section class="max-w-6xl mx-auto px-6 lg:px-8 py-12 lg:py-16">
+  <div class="space-y-4">
+    <p class="font-serif text-[36px] font-semibold text-amber-400">
+      {{ title }}
+    </p>
+    <div class="flex flex-wrap items-center gap-3">
+      <span
+        *ngIf="tag"
+        class="rounded-full border px-3 py-1 text-xs font-bold uppercase tracking-[0.3em] font-inter"
+        [ngClass]="tagClass"
+      >
+        {{ tag }}
+      </span>
+      <span *ngIf="date" class="text-xs uppercase tracking-[0.2em] text-stone-400 font-jetbrains">
+        {{ date }}
+      </span>
+    </div>
+    <p *ngIf="subtitle" class="text-base sm:text-lg text-stone-300 leading-relaxed">
+      {{ subtitle }}
+    </p>
+  </div>
+
+  <div class="mt-8 space-y-6 text-stone-300 leading-relaxed">
+    <ng-content></ng-content>
+  </div>
+</section>

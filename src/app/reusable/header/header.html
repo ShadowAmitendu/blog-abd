@@ -27,7 +27,7 @@
         <a
           *ngFor="let link of navLinks"
           [routerLink]="link.path"
-          routerLinkActive="text-amber-400 font-medium"
+          routerLinkActive="!text-amber-400 font-medium"
           [routerLinkActiveOptions]="{ exact: link.path === '/' }"
           class="relative px-4 py-2 text-sm text-stone-400 hover:text-stone-100 transition-colors duration-200 tracking-wide group"
         >
@@ -84,7 +84,7 @@
       <a
         *ngFor="let link of navLinks"
         [routerLink]="link.path"
-        routerLinkActive="text-amber-400 bg-stone-900"
+        routerLinkActive="!text-amber-400 bg-stone-900"
         [routerLinkActiveOptions]="{ exact: link.path === '/' }"
         (click)="closeMobileMenu()"
         class="px-4 py-3 rounded-lg text-sm text-stone-400 hover:text-stone-100 hover:bg-stone-900 transition-all duration-200 tracking-wide"

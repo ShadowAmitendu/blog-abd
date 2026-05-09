@@ -15,6 +15,14 @@ footer {
   font-family: 'CMU Serif', sans-serif;
 }
 
+.font-inter {
+  font-family: 'Inter Tight', sans-serif;
+}
+
+.font-jetbrains {
+  font-family: 'JetBrains Mono', monospace;
+}
+
 /* Smooth mobile menu transition */
 .max-h-0 {
   max-height: 0;
