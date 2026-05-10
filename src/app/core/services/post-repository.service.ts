@@ -75,6 +75,7 @@ export class PostRepository {
         authorName: payload.authorName,
         coverImage: payload.coverImage,
         titleFont: payload.titleFont || '',
+        isPublished: payload.isPublished ?? true,
         date: new Date().toISOString(),
       }
     );
@@ -97,6 +98,7 @@ export class PostRepository {
     if (payload.authorName !== undefined) data['authorName'] = payload.authorName;
     if (payload.coverImage !== undefined) data['coverImage'] = payload.coverImage;
     if (payload.titleFont !== undefined) data['titleFont'] = payload.titleFont;
+    if (payload.isPublished !== undefined) data['isPublished'] = payload.isPublished;
 
     await this.appwrite.databases.updateDocument(
       environment.databaseId,
