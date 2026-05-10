@@ -7,7 +7,7 @@
   },
   "newProjectRoot": "projects",
   "projects": {
-    "blog-abd": {
+    "amitendus-log": {
       "projectType": "application",
       "schematics": {},
       "root": "",
@@ -57,10 +57,10 @@
           "builder": "@angular/build:dev-server",
           "configurations": {
             "production": {
-              "buildTarget": "blog-abd:build:production"
+              "buildTarget": "amitendus-log:build:production"
             },
             "development": {
-              "buildTarget": "blog-abd:build:development"
+              "buildTarget": "amitendus-log:build:development"
             }
           },
           "defaultConfiguration": "development"
