@@ -8,10 +8,11 @@ import { SiteConfigService } from '../../core/services/site-config.service';
 import { IBlogPost } from '../../core/models/blog-post.interface';
 import { Button } from '../../shared/components/button/button';
 import { ImageCropper } from '../../shared/components/image-cropper/image-cropper';
+import { FormField } from '../../shared/components/form-field/form-field';
 
 @Component({
   selector: 'app-dashboard',
-  imports: [CommonModule, RouterLink, ReactiveFormsModule, Button, ImageCropper],
+  imports: [CommonModule, RouterLink, ReactiveFormsModule, Button, ImageCropper, FormField],
   templateUrl: './dashboard.html'
 })
 export class Dashboard implements OnInit {

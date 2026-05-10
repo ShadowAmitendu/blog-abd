@@ -6,12 +6,13 @@ import { AuthService } from '../../core/services/auth.service';
 import { BlogFacade } from '../../core/services/blog-facade.service';
 import { ICreatePostPayload } from '../../core/models/blog-post.interface';
 import { Button } from '../../shared/components/button/button';
+import { FormField } from '../../shared/components/form-field/form-field';
 import { QuillModule } from 'ngx-quill';
 import { marked } from 'marked';
 
 @Component({
   selector: 'app-post-editor',
-  imports: [CommonModule, ReactiveFormsModule, RouterLink, Button, QuillModule],
+  imports: [CommonModule, ReactiveFormsModule, RouterLink, Button, QuillModule, FormField],
   templateUrl: './post-editor.html'
 })
 export class PostEditor implements OnInit {
