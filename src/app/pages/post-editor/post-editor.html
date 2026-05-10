@@ -1,6 +1,22 @@
-<div class="flex h-screen overflow-hidden bg-stone-950">
-  <!-- Sticky Sidebar Navigation -->
-  <aside class="w-64 min-w-[256px] border-r border-stone-800/70 bg-stone-900/40 sticky top-0 h-screen p-6 flex flex-col justify-between shadow-2xl">
+<div class="flex flex-col md:flex-row h-screen overflow-hidden bg-stone-950">
+  <!-- ====== MOBILE HEADER ====== -->
+  <div class="md:hidden flex items-center justify-between p-4 border-b border-stone-800/70 bg-stone-900/40 z-20 shrink-0 w-full">
+    <a 
+      routerLink="/dashboard" 
+      class="inline-flex items-center gap-2 text-stone-400 hover:text-stone-200 transition-colors font-bold text-xs tracking-widest uppercase"
+    >
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-4 h-4">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18" />
+      </svg>
+      Dashboard
+    </a>
+    <h2 class="text-lg font-serif text-amber-400 font-bold">
+      {{ isEditing ? 'Edit' : 'New Post' }}
+    </h2>
+  </div>
+
+  <!-- ====== DESKTOP SIDEBAR (hidden on mobile) ====== -->
+  <aside class="hidden md:flex w-64 min-w-[256px] border-r border-stone-800/70 bg-stone-900/40 sticky top-0 h-screen p-6 flex-col justify-between shadow-2xl">
     <div>
       <a 
         routerLink="/dashboard" 
@@ -38,14 +54,14 @@
     </div>
   </aside>
 
-  <!-- Main Content Area -->
-  <main class="flex-1 p-8 lg:p-12 overflow-y-auto">
+  <!-- ====== MAIN CONTENT AREA ====== -->
+  <main class="flex-1 p-4 md:p-8 lg:p-12 overflow-y-auto pb-28 md:pb-12">
     <div class="max-w-4xl mx-auto">
-      <div class="mb-8 border-b border-stone-800/70 pb-6">
-        <h1 class="text-3xl font-serif text-stone-100 font-bold">
+      <div class="mb-6 md:mb-8 border-b border-stone-800/70 pb-4 md:pb-6">
+        <h1 class="text-2xl md:text-3xl font-serif text-stone-100 font-bold">
           {{ isEditing ? 'Edit Post' : 'Create New Post' }}
         </h1>
-        <p class="text-stone-400 mt-2">Publish your thoughts to the world.</p>
+        <p class="text-stone-400 mt-1 md:mt-2 text-sm md:text-base">Publish your thoughts to the world.</p>
       </div>
 
   @if (isLoading()) {
@@ -55,8 +71,8 @@
       <div class="w-2 h-2 bg-amber-400 rounded-full"></div>
     </div>
   } @else {
-    <div class="bg-stone-900/40 border border-stone-800/70 rounded-2xl p-6 md:p-8 shadow-2xl">
-      <form [formGroup]="postForm" (ngSubmit)="onSave()" class="space-y-6">
+    <div class="bg-stone-900/40 border border-stone-800/70 rounded-2xl p-4 sm:p-6 md:p-8 shadow-2xl">
+      <form [formGroup]="postForm" (ngSubmit)="onSave()" class="space-y-5 md:space-y-6">
         <!-- Cover Image Upload -->
         <div>
           <label class="block text-sm text-stone-400 mb-2 font-bold tracking-widest uppercase"
@@ -68,13 +84,13 @@
               <img
                 [src]="previewImageUrl() || currentCoverImageUrl()"
                 alt="Cover Preview"
-                class="w-full h-auto max-h-[500px] object-contain rounded-lg border border-stone-800/70 shadow-lg bg-stone-950/50"
+                class="w-full h-auto max-h-[300px] sm:max-h-[400px] md:max-h-[500px] object-contain rounded-lg border border-stone-800/70 shadow-lg bg-stone-950/50"
               />
               <button 
                 type="button" 
                 (click)="clearSelectedFile()" 
                 title="Remove image"
-                class="absolute top-3 right-3 p-2 bg-stone-950/80 hover:bg-red-500 text-stone-400 hover:text-white rounded-full transition-colors backdrop-blur-sm opacity-0 group-hover:opacity-100 shadow-xl"
+                class="absolute top-3 right-3 p-2 bg-stone-950/80 hover:bg-red-500 text-stone-400 hover:text-white rounded-full transition-colors backdrop-blur-sm md:opacity-0 md:group-hover:opacity-100 shadow-xl"
               >
                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" class="w-5 h-5">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
@@ -91,7 +107,7 @@
             <div class="flex items-center justify-center w-full">
               <label
                 for="dropzone-file"
-                class="flex flex-col items-center justify-center w-full h-48 border-2 border-stone-800 border-dashed rounded-lg cursor-pointer bg-stone-950/50 hover:bg-stone-900 transition hover:border-amber-400/50"
+                class="flex flex-col items-center justify-center w-full h-36 sm:h-48 border-2 border-stone-800 border-dashed rounded-lg cursor-pointer bg-stone-950/50 hover:bg-stone-900 transition hover:border-amber-400/50"
               >
                 <div class="flex flex-col items-center justify-center pt-5 pb-6">
                   <svg
@@ -128,7 +144,7 @@
 
 
 
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6">
           <div>
             <label class="block text-sm text-stone-400 mb-1 font-bold tracking-widest uppercase"
               >Title</label
@@ -140,7 +156,7 @@
             />
             <!-- Live Font Preview -->
             @if (postForm.get('title')?.value) {
-              <p class="mt-3 text-xl text-stone-300 truncate transition-all"
+              <p class="mt-3 text-lg md:text-xl text-stone-300 truncate transition-all"
                  [style.font-family]="getSelectedFontFamily()">
                 {{ postForm.get('title')?.value }}
               </p>
@@ -176,7 +192,7 @@
               fieldId="postTag"
             ></app-form-field>
           </div>
-          <div>
+          <div class="md:col-span-2 lg:col-span-1">
             <div class="flex items-center justify-between mb-1">
               <label class="block text-sm text-stone-400 font-bold tracking-widest uppercase"
                 >Tag Color</label
@@ -237,6 +253,30 @@
   </main>
 </div>
 
+<!-- ====== MOBILE STICKY BOTTOM BAR (visible only on mobile) ====== -->
+<div class="md:hidden fixed bottom-0 left-0 right-0 z-30 bg-stone-900/95 backdrop-blur-md border-t border-stone-800/70 p-3 px-4 shadow-[0_-4px_20px_rgba(0,0,0,0.5)]">
+  <app-button
+    variant="primary"
+    size="lg"
+    customClass="w-full"
+    [disabled]="postForm.invalid || postForm.pristine || isSaving()"
+    (btnClick)="onSave()"
+  >
+    @if (isSaving()) {
+      <svg class="animate-spin -ml-1 mr-2 h-4 w-4 text-stone-900 inline" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+      </svg>
+      Publishing...
+    } @else {
+      {{ isEditing ? 'Update Post' : 'Publish Post' }}
+    }
+  </app-button>
+  @if (postForm.invalid) {
+    <p class="text-[10px] text-stone-500 mt-1.5 text-center uppercase tracking-widest font-bold">Fill required fields</p>
+  }
+</div>
+
 <!-- FULL SCREEN SAVING SPINNER -->
 @if (isSaving()) {
   <div class="fixed inset-0 z-50 flex flex-col items-center justify-center bg-stone-950/90 backdrop-blur-sm">
@@ -252,7 +292,7 @@
 <!-- SUCCESS MODAL -->
 @if (showSuccessModal()) {
   <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-stone-950/80 backdrop-blur-sm">
-    <div class="bg-stone-900 border border-stone-800/70 rounded-2xl p-8 w-full max-w-md shadow-2xl text-center">
+    <div class="bg-stone-900 border border-stone-800/70 rounded-2xl p-6 md:p-8 w-full max-w-md shadow-2xl text-center">
       <div class="w-16 h-16 mx-auto mb-6 bg-green-500/10 rounded-full flex items-center justify-center border border-green-500/30">
         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" class="w-8 h-8 text-green-400">
           <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" />

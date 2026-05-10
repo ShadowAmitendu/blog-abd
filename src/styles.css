@@ -84,6 +84,33 @@ quill-editor {
   line-height: 1.8;
 }
 
+/* ===== Quill Mobile Responsive ===== */
+@media (max-width: 767px) {
+  .ql-toolbar.ql-snow {
+    padding: 6px !important;
+  }
+
+  .ql-toolbar.ql-snow .ql-formats {
+    margin-right: 8px !important;
+    margin-bottom: 4px !important;
+  }
+
+  .ql-container.ql-snow {
+    min-height: 200px;
+  }
+
+  .ql-editor {
+    min-height: 200px;
+    font-size: 0.9375rem;
+  }
+
+  .ql-snow .ql-tooltip {
+    left: 0 !important;
+    right: 0 !important;
+    width: auto !important;
+  }
+}
+
 .ql-editor.ql-blank::before {
   color: #57534e !important;
   font-style: normal !important;
