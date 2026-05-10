@@ -1,18 +1,45 @@
-<div class="flex h-screen overflow-hidden bg-stone-950">
+<div class="flex flex-col md:flex-row h-screen overflow-hidden bg-stone-950 relative">
+  <!-- Mobile Header -->
+  <div class="md:hidden flex items-center justify-between p-4 border-b border-stone-800/70 bg-stone-900/40 z-20 shrink-0 w-full relative">
+    <h2 class="text-xl font-serif text-amber-400 font-bold">Dashboard</h2>
+    <button (click)="isMobileMenuOpen.set(!isMobileMenuOpen())" class="text-stone-400 hover:text-amber-400 focus:outline-none p-1">
+      <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        @if (isMobileMenuOpen()) {
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+        } @else {
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+        }
+      </svg>
+    </button>
+  </div>
+
+  <!-- Mobile Backdrop Overlay -->
+  @if (isMobileMenuOpen()) {
+    <div (click)="isMobileMenuOpen.set(false)" class="md:hidden fixed inset-0 bg-black/60 z-30 backdrop-blur-sm"></div>
+  }
+
   <!-- Sticky Sidebar -->
   <aside
-    class="w-64 min-w-[256px] border-r border-stone-800/70 bg-stone-900/40 sticky top-0 h-screen p-6 flex flex-col shadow-2xl"
+    class="fixed md:relative z-40 transform transition-transform duration-300 md:translate-x-0 w-64 min-w-[256px] border-r border-stone-800/70 bg-stone-950 md:bg-stone-900/40 h-full p-6 flex flex-col shadow-2xl top-0 left-0"
+    [ngClass]="{'translate-x-0': isMobileMenuOpen(), '-translate-x-full': !isMobileMenuOpen()}"
   >
-    <div class="mb-10">
-      <h2 class="text-xl font-serif text-amber-400 font-bold">Dashboard</h2>
-      <p class="text-stone-400 mt-1 text-sm truncate">
-        {{ auth.currentUser()?.name || auth.currentUser()?.email }}
-      </p>
+    <div class="mb-10 flex justify-between items-start">
+      <div class="overflow-hidden">
+        <h2 class="text-xl font-serif text-amber-400 font-bold">Dashboard</h2>
+        <p class="text-stone-400 mt-1 text-sm truncate pr-2">
+          {{ auth.currentUser()?.name || auth.currentUser()?.email }}
+        </p>
+      </div>
+      <button (click)="isMobileMenuOpen.set(false)" class="md:hidden text-stone-400 hover:text-amber-400 mt-1 shrink-0 p-1">
+        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
     </div>
 
     <nav class="space-y-2 flex-1">
       <button
-        (click)="activeTab.set('posts')"
+        (click)="selectTab('posts')"
         [class.bg-amber-400]="activeTab() === 'posts'"
         [class.text-stone-950]="activeTab() === 'posts'"
         [class.text-stone-400]="activeTab() !== 'posts'"
@@ -23,7 +50,7 @@
         Manage Posts
       </button>
       <button
-        (click)="activeTab.set('site_config')"
+        (click)="selectTab('site_config')"
         [class.bg-amber-400]="activeTab() === 'site_config'"
         [class.text-stone-950]="activeTab() === 'site_config'"
         [class.text-stone-400]="activeTab() !== 'site_config'"
@@ -34,7 +61,7 @@
         Site Content
       </button>
       <button
-        (click)="activeTab.set('settings')"
+        (click)="selectTab('settings')"
         [class.bg-amber-400]="activeTab() === 'settings'"
         [class.text-stone-950]="activeTab() === 'settings'"
         [class.text-stone-400]="activeTab() !== 'settings'"
@@ -43,6 +70,17 @@
         class="w-full text-left px-5 py-3 rounded-lg transition-colors uppercase tracking-widest text-xs font-bold"
       >
         Settings
+      </button>
+      <button
+        (click)="selectTab('profile')"
+        [class.bg-amber-400]="activeTab() === 'profile'"
+        [class.text-stone-950]="activeTab() === 'profile'"
+        [class.text-stone-400]="activeTab() !== 'profile'"
+        [class.hover:text-stone-200]="activeTab() !== 'profile'"
+        [class.hover:bg-stone-800/50]="activeTab() !== 'profile'"
+        class="w-full text-left px-5 py-3 rounded-lg transition-colors uppercase tracking-widest text-xs font-bold"
+      >
+        My Profile
       </button>
     </nav>
 
@@ -71,347 +109,854 @@
   </aside>
 
   <!-- Main Content Area -->
-  <main class="flex-1 p-8 lg:p-12 overflow-y-auto">
-    <!-- ========== POSTS TAB ========== -->
-    @if (activeTab() === 'posts') {
-      <div class="max-w-5xl mx-auto">
-        <div class="flex items-center justify-between mb-8 border-b border-stone-800/70 pb-6">
-          <h1 class="text-3xl font-serif text-stone-100 font-bold">Posts</h1>
-          <a
-            routerLink="/dashboard/post/new"
-            class="bg-amber-400 text-stone-950 px-5 py-2.5 rounded-lg font-bold text-sm hover:bg-amber-300 transition shadow-lg shadow-amber-400/10 tracking-widest uppercase"
-          >
-            + New Post
-          </a>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 mb-8">
-          <div class="bg-stone-900/40 border border-stone-800/70 rounded-2xl p-6">
-            <h3 class="text-sm font-bold text-stone-400 mb-1 uppercase tracking-widest">
-              Total Published
-            </h3>
-            <p class="text-4xl font-serif text-amber-400">{{ posts().length }}</p>
-          </div>
-          <div class="bg-stone-900/40 border border-stone-800/70 rounded-2xl p-6">
-            <h3 class="text-sm font-bold text-stone-400 mb-1 uppercase tracking-widest">
-              Total Views
-            </h3>
-            <p class="text-4xl font-serif text-amber-400">{{ totalViews() | number }}</p>
-          </div>
-        </div>
-
-        @if (isLoading()) {
-          <div class="animate-pulse flex items-center space-x-2 text-stone-400 py-6">
-            <div class="w-2 h-2 bg-amber-400 rounded-full"></div>
-            <div class="w-2 h-2 bg-amber-400 rounded-full"></div>
-            <div class="w-2 h-2 bg-amber-400 rounded-full"></div>
-          </div>
-        } @else if (posts().length === 0) {
-          <div class="bg-stone-900/30 border border-stone-800/50 p-12 text-center rounded-xl">
-            <p class="text-stone-400 mb-4 font-serif text-xl">No posts published yet.</p>
-            <a
-              routerLink="/dashboard/post/new"
-              class="text-amber-400 hover:text-amber-300 font-bold underline underline-offset-4 tracking-widest uppercase text-sm"
-              >Write your first post</a
-            >
-          </div>
-        } @else {
+  <main class="flex-1 p-4 md:p-8 lg:p-12 overflow-y-auto relative w-full max-w-full">
+    @if (mfaRequired()) {
+      <div
+        class="max-w-2xl mx-auto mt-12 text-center bg-stone-900/40 border border-stone-800/70 rounded-2xl p-8 md:p-12 shadow-2xl"
+      >
+        <svg
+          class="w-16 h-16 text-amber-400 mx-auto mb-6"
+          fill="none"
+          viewBox="0 0 24 24"
+          stroke-width="1.5"
+          stroke="currentColor"
+        >
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z"
+          />
+        </svg>
+        <h2 class="text-3xl font-serif text-stone-100 font-bold mb-4">Security Requirement</h2>
+        <p class="text-stone-300 mb-8 leading-relaxed font-sans">
+          To protect your admin portal, you must enable Multi-Factor Authentication (MFA) via Email
+          before continuing. You will receive a 6-digit code to your email address on future logins.
+        </p>
+        <app-button
+          variant="primary"
+          size="lg"
+          customClass="w-full sm:w-auto"
+          (btnClick)="toggleMfa()"
+          [disabled]="isSaving()"
+        >
+          {{ isSaving() ? 'Enabling...' : 'Enable Email MFA Now' }}
+        </app-button>
+        @if (mfaMessage()) {
           <div
-            class="overflow-x-auto rounded-xl border border-stone-800/70 bg-stone-900/40 shadow-xl shadow-black/20"
-          >
-            <table class="w-full text-left text-sm text-stone-300">
-              <thead class="bg-stone-800/50 text-xs uppercase tracking-widest text-stone-400">
-                <tr>
-                  <th class="px-6 py-4">Title</th>
-                  <th class="px-6 py-4">Date</th>
-                  <th class="px-6 py-4 text-center">Views</th>
-                  <th class="px-6 py-4 text-right">Actions</th>
-                </tr>
-              </thead>
-              <tbody class="divide-y divide-stone-800/50">
-                @for (post of paginatedPosts(); track post.$id) {
-                  <tr class="hover:bg-stone-800/30 transition-colors">
-                    <td class="px-6 py-4 font-sans font-bold text-base text-stone-200">
-                      {{ post.title }}
-                    </td>
-                    <td class="px-6 py-4 text-stone-400">{{ post.date }}</td>
-                    <td class="px-6 py-4 text-center">
-                      <span class="inline-flex items-center gap-1.5 text-stone-400">
-                        <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.64 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.64 0-8.573-3.007-9.963-7.178z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
-                        {{ (viewCounts().get(post.slug) || 0) | number }}
-                      </span>
-                    </td>
-                    <td class="px-6 py-4 text-right space-x-4">
-                      <a
-                        [routerLink]="['/dashboard/post', post.$id]"
-                        class="text-amber-400 hover:text-amber-300 transition font-bold tracking-widest uppercase text-xs inline-block"
-                        >Edit</a
-                      >
-                      <button
-                        (click)="openDeleteModal(post)"
-                        class="text-red-400 hover:text-red-300 transition font-bold tracking-widest uppercase text-xs"
-                      >
-                        Delete
-                      </button>
-                    </td>
-                  </tr>
-                }
-              </tbody>
-            </table>
-          </div>
-
-          <div
-            class="mt-6 flex flex-col sm:flex-row items-center justify-between border-t border-stone-800/70 pt-6 gap-4"
-          >
-            <div class="flex items-center gap-4">
-              <label class="text-xs text-stone-400 font-bold uppercase tracking-widest">Show</label>
-              <select
-                (change)="setPageSize($event)"
-                class="bg-stone-900 border border-stone-700 text-stone-200 text-sm rounded-lg focus:outline-none focus:ring-1 focus:ring-amber-400 focus:border-amber-400 block px-3 py-2 cursor-pointer"
-              >
-                <option value="15">15 posts</option>
-                <option value="-1">All posts</option>
-              </select>
-            </div>
-
-            @if (totalPages() > 1) {
-              <div class="flex items-center gap-2">
-                <app-button
-                  variant="outline"
-                  size="sm"
-                  (btnClick)="setPage(currentPage() - 1)"
-                  [disabled]="currentPage() === 1"
-                  >Prev</app-button
-                >
-                <span class="text-stone-400 text-xs font-bold uppercase tracking-widest px-2"
-                  >Page {{ currentPage() }} of {{ totalPages() }}</span
-                >
-                <app-button
-                  variant="outline"
-                  size="sm"
-                  (btnClick)="setPage(currentPage() + 1)"
-                  [disabled]="currentPage() === totalPages()"
-                  >Next</app-button
-                >
-              </div>
-            }
-          </div>
-        }
-      </div>
-    }
-
-    <!-- ========== SITE CONFIG TAB ========== -->
-    @if (activeTab() === 'site_config') {
-      <div class="max-w-4xl mx-auto">
-        <div class="mb-8 border-b border-stone-800/70 pb-6 flex items-center justify-between">
-          <h1 class="text-3xl font-serif text-stone-100 font-bold">Site Content</h1>
-          <app-button
-            variant="primary"
-            size="lg"
-            (btnClick)="onUpdateConfig()"
-            [disabled]="configForm.invalid || isConfigSaving()"
-          >
-            {{ isConfigSaving() ? 'Saving...' : 'Save Configuration' }}
-          </app-button>
-        </div>
-
-        @if (configUpdateMessage()) {
-          <div
-            class="p-4 rounded-lg text-sm font-bold border mb-8"
+            class="mt-6 p-4 rounded-lg text-sm font-bold border inline-block w-full text-center"
             [ngClass]="
-              configUpdateMessage()?.type === 'success'
+              mfaMessage()?.type === 'success'
                 ? 'bg-green-500/10 border-green-500/50 text-green-400'
                 : 'bg-red-500/10 border-red-500/50 text-red-400'
             "
           >
-            {{ configUpdateMessage()?.text }}
+            {{ mfaMessage()?.text }}
           </div>
         }
-
-        <form [formGroup]="configForm" class="space-y-8">
-          <!-- Home Section -->
-          <div class="bg-stone-900/40 border border-stone-800/70 rounded-2xl p-6 md:p-8 shadow-2xl">
-            <h2
-              class="text-xl font-serif text-amber-400 font-bold mb-6 border-b border-stone-800/70 pb-4"
-            >
-              Home Page Settings
-            </h2>
-
-            <div class="space-y-6">
-              <app-form-field
-                label="Hero Title"
-                formControlName="heroTitle"
-                fieldId="heroTitle"
-              ></app-form-field>
-
-              <app-form-field
-                label="Tagline / Subtitle"
-                type="textarea"
-                [rows]="3"
-                formControlName="heroSubtitle"
-                fieldId="heroSubtitle"
-              ></app-form-field>
-
-              <div
-                class="flex items-center gap-3 bg-stone-950 border border-stone-800 rounded-lg px-4 py-4"
-              >
-                <input
-                  type="checkbox"
-                  formControlName="availableForWork"
-                  id="availableForWork"
-                  class="w-5 h-5 accent-amber-400 rounded focus:ring-amber-400 focus:ring-2 bg-stone-900 border-stone-700"
-                />
-                <label
-                  for="availableForWork"
-                  class="text-sm font-bold text-stone-200 uppercase tracking-widest cursor-pointer"
-                  >Show "Available for Work" Badge</label
-                >
-              </div>
-            </div>
-          </div>
-
-          <!-- About Section -->
-          <div class="bg-stone-900/40 border border-stone-800/70 rounded-2xl p-6 md:p-8 shadow-2xl">
-            <h2
-              class="text-xl font-serif text-amber-400 font-bold mb-6 border-b border-stone-800/70 pb-4"
-            >
-              About Page Settings
-            </h2>
-
-            <div class="space-y-6">
-              <!-- Avatar Upload -->
-              <div>
-                <label class="block text-sm text-stone-400 mb-2 font-bold tracking-widest uppercase"
-                  >Author Avatar Image</label
-                >
-                <div class="flex items-center gap-4">
-                  <div
-                    class="w-16 h-16 rounded-full overflow-hidden border-2 border-stone-800 bg-stone-900 flex-shrink-0"
-                  >
-                    <img
-                      [src]="config()?.authorAvatarUrl || '/images/amitendu.jpg'"
-                      alt="Avatar"
-                      class="w-full h-full object-cover"
-                    />
-                  </div>
-                  <div class="flex-1">
-                    <input
-                      type="file"
-                      (change)="onAvatarSelected($event)"
-                      accept="image/*"
-                      class="w-full text-sm text-stone-400 file:mr-4 file:py-2.5 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-bold file:tracking-widest file:uppercase file:bg-stone-800 file:text-stone-200 hover:file:bg-stone-700 transition cursor-pointer bg-stone-950 border border-stone-800 rounded-lg"
-                    />
-                    <p class="text-[10px] text-stone-500 mt-2 uppercase tracking-widest font-bold">
-                      Square aspect ratio recommended. Saved instantly.
-                    </p>
-                  </div>
-                </div>
-              </div>
-
-              <app-form-field
-                label="Author Tagline"
-                placeholder="e.g. Author / Engineer, Designer & Developer"
-                hint="Shown below your name on blog posts."
-                formControlName="authorTagline"
-                fieldId="authorTagline"
-              ></app-form-field>
-
-              <app-form-field
-                label="About Me Text"
-                type="textarea"
-                [rows]="8"
-                fontFamily="'Inter', sans-serif"
-                inputClass="text-base leading-relaxed"
-                hint="This is the main block of text on your about page."
-                formControlName="aboutText"
-                fieldId="aboutText"
-              ></app-form-field>
-            </div>
-          </div>
-
-          <!-- Contact Info Section -->
-          <div class="bg-stone-900/40 border border-stone-800/70 rounded-2xl p-6 md:p-8 shadow-2xl">
-            <h2 class="text-xl font-serif text-amber-400 font-bold mb-6 border-b border-stone-800/70 pb-4">Contact Info</h2>
-            
-            <div class="space-y-6">
-              <app-form-field
-                label="Contact Email"
-                type="email"
-                placeholder="hello@example.com"
-                hint="Displayed on the About page."
-                formControlName="contactEmail"
-                fieldId="contactEmail"
-              ></app-form-field>
-
-              <app-form-field
-                label="Contact Note"
-                placeholder="e.g. Open to feedback and collaborations."
-                hint="Short line shown below the email."
-                formControlName="contactNote"
-                fieldId="contactNote"
-              ></app-form-field>
-            </div>
-          </div>
-
-        </form>
       </div>
-    }
+    } @else {
+      <!-- ========== POSTS TAB ========== -->
+      @if (activeTab() === 'posts') {
+        <div class="max-w-5xl mx-auto">
+          <div class="flex items-center justify-between mb-8 border-b border-stone-800/70 pb-6">
+            <h1 class="text-3xl font-serif text-stone-100 font-bold">Posts</h1>
+            <a
+              routerLink="/dashboard/post/new"
+              class="bg-amber-400 text-stone-950 px-5 py-2.5 rounded-lg font-bold text-sm hover:bg-amber-300 transition shadow-lg shadow-amber-400/10 tracking-widest uppercase"
+            >
+              + New Post
+            </a>
+          </div>
 
-    <!-- ========== SETTINGS TAB ========== -->
-    @if (activeTab() === 'settings') {
-      <div class="max-w-3xl mx-auto">
-        <div class="mb-8 border-b border-stone-800/70 pb-6">
-          <h1 class="text-3xl font-serif text-stone-100 font-bold">Settings</h1>
-        </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 mb-8">
+            <div class="bg-stone-900/40 border border-stone-800/70 rounded-2xl p-6">
+              <h3 class="text-sm font-bold text-stone-400 mb-1 uppercase tracking-widest">
+                Total Published
+              </h3>
+              <p class="text-4xl font-serif text-amber-400">{{ posts().length }}</p>
+            </div>
+            <div class="bg-stone-900/40 border border-stone-800/70 rounded-2xl p-6">
+              <h3 class="text-sm font-bold text-stone-400 mb-1 uppercase tracking-widest">
+                Total Views
+              </h3>
+              <p class="text-4xl font-serif text-amber-400">{{ totalViews() | number }}</p>
+            </div>
+          </div>
 
-        <div class="space-y-8">
-          <!-- Update Password Form -->
-          <div class="bg-stone-900/40 border border-stone-800/70 rounded-2xl p-6 md:p-8 shadow-2xl">
-            <h2 class="text-xl font-serif text-amber-400 font-bold mb-6">Update Password</h2>
+          @if (isLoading()) {
+            <div class="animate-pulse flex items-center space-x-2 text-stone-400 py-6">
+              <div class="w-2 h-2 bg-amber-400 rounded-full"></div>
+              <div class="w-2 h-2 bg-amber-400 rounded-full"></div>
+              <div class="w-2 h-2 bg-amber-400 rounded-full"></div>
+            </div>
+          } @else if (posts().length === 0) {
+            <div class="bg-stone-900/30 border border-stone-800/50 p-12 text-center rounded-xl">
+              <p class="text-stone-400 mb-4 font-serif text-xl">No posts published yet.</p>
+              <a
+                routerLink="/dashboard/post/new"
+                class="text-amber-400 hover:text-amber-300 font-bold underline underline-offset-4 tracking-widest uppercase text-sm"
+                >Write your first post</a
+              >
+            </div>
+          } @else {
+            <div
+              class="overflow-x-auto rounded-xl border border-stone-800/70 bg-stone-900/40 shadow-xl shadow-black/20"
+            >
+              <table class="w-full text-left text-sm text-stone-300">
+                <thead class="bg-stone-800/50 text-xs uppercase tracking-widest text-stone-400">
+                  <tr>
+                    <th class="px-6 py-4">Title</th>
+                    <th class="px-6 py-4">Date</th>
+                    <th class="px-6 py-4 text-center">Views</th>
+                    <th class="px-6 py-4 text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-stone-800/50">
+                  @for (post of paginatedPosts(); track post.$id) {
+                    <tr class="hover:bg-stone-800/30 transition-colors">
+                      <td class="px-6 py-4 font-sans font-bold text-base text-stone-200">
+                        {{ post.title }}
+                      </td>
+                      <td class="px-6 py-4 text-stone-400">{{ post.date }}</td>
+                      <td class="px-6 py-4 text-center">
+                        <span class="inline-flex items-center gap-1.5 text-stone-400">
+                          <svg
+                            class="w-3.5 h-3.5"
+                            fill="none"
+                            viewBox="0 0 24 24"
+                            stroke-width="2"
+                            stroke="currentColor"
+                          >
+                            <path
+                              stroke-linecap="round"
+                              stroke-linejoin="round"
+                              d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.64 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.64 0-8.573-3.007-9.963-7.178z"
+                            />
+                            <path
+                              stroke-linecap="round"
+                              stroke-linejoin="round"
+                              d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
+                            />
+                          </svg>
+                          {{ viewCounts().get(post.slug) || 0 | number }}
+                        </span>
+                      </td>
+                      <td class="px-6 py-4 text-right space-x-4">
+                        <a
+                          [routerLink]="['/dashboard/post', post.$id]"
+                          class="text-amber-400 hover:text-amber-300 transition font-bold tracking-widest uppercase text-xs inline-block"
+                          >Edit</a
+                        >
+                        <button
+                          (click)="openDeleteModal(post)"
+                          class="text-red-400 hover:text-red-300 transition font-bold tracking-widest uppercase text-xs"
+                        >
+                          Delete
+                        </button>
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
 
-            <form [formGroup]="passwordForm" (ngSubmit)="onUpdatePassword()" class="space-y-6">
-              <app-form-field
-                label="Current Password"
-                type="password"
-                formControlName="oldPassword"
-                fieldId="oldPassword"
-              ></app-form-field>
-
-              <app-form-field
-                label="New Password"
-                type="password"
-                formControlName="newPassword"
-                hint="Must be at least 8 characters."
-                fieldId="newPassword"
-              ></app-form-field>
-
-              @if (pwdUpdateMessage()) {
-                <div
-                  class="p-4 rounded-lg text-sm font-bold border"
-                  [ngClass]="
-                    pwdUpdateMessage()?.type === 'success'
-                      ? 'bg-green-500/10 border-green-500/50 text-green-400'
-                      : 'bg-red-500/10 border-red-500/50 text-red-400'
-                  "
+            <div
+              class="mt-6 flex flex-col sm:flex-row items-center justify-between border-t border-stone-800/70 pt-6 gap-4"
+            >
+              <div class="flex items-center gap-4">
+                <label class="text-xs text-stone-400 font-bold uppercase tracking-widest"
+                  >Show</label
                 >
-                  {{ pwdUpdateMessage()?.text }}
+                <select
+                  (change)="setPageSize($event)"
+                  class="bg-stone-900 border border-stone-700 text-stone-200 text-sm rounded-lg focus:outline-none focus:ring-1 focus:ring-amber-400 focus:border-amber-400 block px-3 py-2 cursor-pointer"
+                >
+                  <option value="15">15 posts</option>
+                  <option value="-1">All posts</option>
+                </select>
+              </div>
+
+              @if (totalPages() > 1) {
+                <div class="flex items-center gap-2">
+                  <app-button
+                    variant="outline"
+                    size="sm"
+                    (btnClick)="setPage(currentPage() - 1)"
+                    [disabled]="currentPage() === 1"
+                    >Prev</app-button
+                  >
+                  <span class="text-stone-400 text-xs font-bold uppercase tracking-widest px-2"
+                    >Page {{ currentPage() }} of {{ totalPages() }}</span
+                  >
+                  <app-button
+                    variant="outline"
+                    size="sm"
+                    (btnClick)="setPage(currentPage() + 1)"
+                    [disabled]="currentPage() === totalPages()"
+                    >Next</app-button
+                  >
                 </div>
               }
+            </div>
+          }
+        </div>
+      }
 
-              <div class="pt-4 border-t border-stone-800/70">
-                <app-button
-                  type="submit"
-                  variant="primary"
-                  size="lg"
-                  [disabled]="passwordForm.invalid || isSaving()"
+      <!-- ========== SITE CONFIG TAB ========== -->
+      @if (activeTab() === 'site_config') {
+        <div class="max-w-6xl mx-auto">
+          <div class="mb-8 border-b border-stone-800/70 pb-6 flex items-center justify-between">
+            <div>
+              <h1 class="text-3xl font-serif text-stone-100 font-bold">Site Content</h1>
+              <p class="text-stone-400 text-sm mt-1 font-sans">
+                Configure what visitors see on your public site.
+              </p>
+            </div>
+            <app-button
+              variant="primary"
+              size="lg"
+              (btnClick)="onUpdateConfig()"
+              [disabled]="configForm.invalid || configForm.pristine || isConfigSaving()"
+            >
+              @if (isConfigSaving()) {
+                <svg class="animate-spin -ml-1 mr-2 h-4 w-4 text-stone-900 inline" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                  <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                  <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                </svg>
+                Saving...
+              } @else {
+                Save Changes
+              }
+            </app-button>
+          </div>
+
+          @if (configUpdateMessage()) {
+            <div
+              class="p-4 rounded-lg text-sm font-bold border mb-8"
+              [ngClass]="
+                configUpdateMessage()?.type === 'success'
+                  ? 'bg-green-500/10 border-green-500/50 text-green-400'
+                  : 'bg-red-500/10 border-red-500/50 text-red-400'
+              "
+            >
+              {{ configUpdateMessage()?.text }}
+            </div>
+          }
+
+          <form [formGroup]="configForm">
+            <!-- Top row: Hero + About -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+              <!-- Home / Hero Card -->
+              <div class="bg-stone-900/40 border border-stone-800/70 rounded-2xl p-6 shadow-2xl">
+                <div class="flex items-center gap-3 mb-5 pb-4 border-b border-stone-800/70">
+                  <svg
+                    class="w-5 h-5 text-amber-400"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke-width="1.5"
+                    stroke="currentColor"
+                  >
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      d="m2.25 12 8.954-8.955c.44-.439 1.152-.439 1.591 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75M8.25 21h8.25"
+                    />
+                  </svg>
+                  <h2
+                    class="text-base font-serif text-amber-400 font-bold uppercase tracking-widest"
+                  >
+                    Hero / Home
+                  </h2>
+                </div>
+                <div class="space-y-5">
+                  <app-form-field
+                    label="Hero Title"
+                    formControlName="heroTitle"
+                    fieldId="heroTitle"
+                  ></app-form-field>
+                  <app-form-field
+                    label="Tagline / Subtitle"
+                    type="textarea"
+                    [rows]="3"
+                    formControlName="heroSubtitle"
+                    fieldId="heroSubtitle"
+                  ></app-form-field>
+                  <div
+                    class="flex items-center gap-3 bg-stone-950 border border-stone-800 rounded-lg px-4 py-3"
+                  >
+                    <input
+                      type="checkbox"
+                      formControlName="availableForWork"
+                      id="availableForWork"
+                      class="w-5 h-5 accent-amber-400 rounded"
+                    />
+                    <label
+                      for="availableForWork"
+                      class="text-sm font-bold text-stone-200 uppercase tracking-widest cursor-pointer"
+                      >Show "Available for Work" Badge</label
+                    >
+                  </div>
+                </div>
+              </div>
+
+              <!-- About Card -->
+              <div class="bg-stone-900/40 border border-stone-800/70 rounded-2xl p-6 shadow-2xl">
+                <div class="flex items-center gap-3 mb-5 pb-4 border-b border-stone-800/70">
+                  <svg
+                    class="w-5 h-5 text-amber-400"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke-width="1.5"
+                    stroke="currentColor"
+                  >
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0A17.933 17.933 0 0 1 12 21.75c-2.676 0-5.216-.584-7.499-1.632Z"
+                    />
+                  </svg>
+                  <h2
+                    class="text-base font-serif text-amber-400 font-bold uppercase tracking-widest"
+                  >
+                    About Me
+                  </h2>
+                </div>
+                <div class="space-y-5">
+                  <!-- Avatar Upload -->
+                  <div>
+                    <label
+                      class="block text-sm text-stone-400 mb-2 font-bold tracking-widest uppercase"
+                      >Author Avatar</label
+                    >
+                    <div class="flex items-center gap-4">
+                      <div
+                        class="w-14 h-14 rounded-full overflow-hidden border-2 border-stone-800 bg-stone-900 shrink-0"
+                      >
+                        <img
+                          [src]="config()?.authorAvatarUrl || '/images/amitendu.jpg'"
+                          alt="Avatar"
+                          class="w-full h-full object-cover"
+                        />
+                      </div>
+                      <div class="flex-1">
+                        <input
+                          type="file"
+                          (change)="onAvatarSelected($event)"
+                          accept="image/*"
+                          class="w-full text-sm text-stone-400 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:tracking-widest file:uppercase file:bg-stone-800 file:text-stone-200 hover:file:bg-stone-700 transition cursor-pointer bg-stone-950 border border-stone-800 rounded-lg"
+                        />
+                        <p class="text-[10px] text-stone-500 mt-1 uppercase tracking-widest">
+                          Square ratio recommended.
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                  <app-form-field
+                    label="Author Tagline"
+                    placeholder="e.g. Writer & Software Engineer"
+                    hint="Shown below your name on blog posts."
+                    formControlName="authorTagline"
+                    fieldId="authorTagline"
+                  ></app-form-field>
+                  <app-form-field
+                    label="About Me Text"
+                    type="textarea"
+                    [rows]="5"
+                    fontFamily="'Inter', sans-serif"
+                    inputClass="text-sm leading-relaxed"
+                    hint="Main bio text on the about page."
+                    formControlName="aboutText"
+                    fieldId="aboutText"
+                  ></app-form-field>
+                </div>
+              </div>
+            </div>
+
+            <!-- Bottom row: Contact Info full width -->
+            <div
+              class="bg-stone-900/40 border border-stone-800/70 rounded-2xl p-6 md:p-8 shadow-2xl"
+            >
+              <div class="flex items-center gap-3 mb-5 pb-4 border-b border-stone-800/70">
+                <svg
+                  class="w-5 h-5 text-amber-400"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke-width="1.5"
+                  stroke="currentColor"
                 >
-                  {{ isSaving() ? 'Updating...' : 'Update Password' }}
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    d="M21.75 6.75v10.5a2.25 2.25 0 0 1-2.25 2.25h-15a2.25 2.25 0 0 1-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0 0 19.5 4.5h-15a2.25 2.25 0 0 0-2.25 2.25m19.5 0v.243a2.25 2.25 0 0 1-1.07 1.916l-7.5 4.615a2.25 2.25 0 0 1-2.36 0L3.32 8.91a2.25 2.25 0 0 1-1.07-1.916V6.75"
+                  />
+                </svg>
+                <h2 class="text-base font-serif text-amber-400 font-bold uppercase tracking-widest">
+                  Contact Info
+                </h2>
+              </div>
+              <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <app-form-field
+                  label="Contact Email"
+                  type="email"
+                  placeholder="hello@example.com"
+                  hint="Displayed on the About page."
+                  formControlName="contactEmail"
+                  fieldId="contactEmail"
+                ></app-form-field>
+                <app-form-field
+                  label="Contact Note"
+                  placeholder="e.g. Open to feedback and collaborations."
+                  hint="Short line shown below the email."
+                  formControlName="contactNote"
+                  fieldId="contactNote"
+                ></app-form-field>
+              </div>
+            </div>
+          </form>
+        </div>
+      }
+      <!-- ========== SETTINGS TAB ========== -->
+      @if (activeTab() === 'settings') {
+        <div class="max-w-5xl mx-auto">
+          <div class="mb-8 border-b border-stone-800/70 pb-6">
+            <h1 class="text-3xl font-serif text-stone-100 font-bold">Security Settings</h1>
+            <p class="text-stone-400 text-sm mt-2 font-sans">
+              Manage your authentication factors and account security.
+            </p>
+          </div>
+
+          <!-- Grid: MFA + Password side by side -->
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+            <!-- MFA Toggle Card -->
+            <div
+              class="bg-stone-900/40 border border-stone-800/70 rounded-2xl p-6 shadow-2xl flex flex-col justify-between"
+            >
+              <div>
+                <div class="flex items-center gap-3 mb-3">
+                  <svg
+                    class="w-6 h-6 text-amber-400"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke-width="1.5"
+                    stroke="currentColor"
+                  >
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      d="M9 12.75 11.25 15 15 9.75m-3-7.036A11.959 11.959 0 0 1 3.598 6 11.99 11.99 0 0 0 3 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285Z"
+                    />
+                  </svg>
+                  <h2 class="text-lg font-serif text-amber-400 font-bold">
+                    Multi-factor Authentication
+                  </h2>
+                </div>
+                <p class="text-stone-400 text-sm font-sans mb-4">
+                  Add a second layer of security. On each login, a 6-digit code will be sent to your
+                  email.
+                </p>
+                @if (mfaMessage()) {
+                  <div
+                    class="text-sm font-bold py-2"
+                    [ngClass]="mfaMessage()?.type === 'success' ? 'text-green-400' : 'text-red-400'"
+                  >
+                    {{ mfaMessage()?.text }}
+                  </div>
+                }
+              </div>
+              <div class="flex items-center justify-between pt-4 border-t border-stone-800/70 mt-4">
+                <span
+                  class="inline-flex items-center gap-2 text-sm font-bold uppercase tracking-widest"
+                  [ngClass]="auth.currentUser()?.mfa ? 'text-green-400' : 'text-stone-500'"
+                >
+                  <span
+                    class="w-2 h-2 rounded-full"
+                    [ngClass]="auth.currentUser()?.mfa ? 'bg-green-400' : 'bg-stone-600'"
+                  ></span>
+                  {{ auth.currentUser()?.mfa ? 'Enabled' : 'Disabled' }}
+                </span>
+                <app-button variant="outline" (btnClick)="toggleMfa()" [disabled]="isSaving()">
+                  {{ auth.currentUser()?.mfa ? 'Disable' : 'Enable' }}
                 </app-button>
               </div>
-            </form>
+            </div>
+
+            <!-- Update Password Card -->
+            <div class="bg-stone-900/40 border border-stone-800/70 rounded-2xl p-6 shadow-2xl">
+              <div class="flex items-center gap-3 mb-6">
+                <svg
+                  class="w-6 h-6 text-amber-400"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke-width="1.5"
+                  stroke="currentColor"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    d="M15.75 5.25a3 3 0 0 1 3 3m3 0a6 6 0 0 1-7.029 5.912c-.563-.097-1.159.026-1.563.43L10.5 17.25H8.25v2.25H6v2.25H2.25v-2.818c0-.597.237-1.17.659-1.591l6.499-6.499c.404-.404.527-1 .43-1.563A6 6 0 0 1 21.75 8.25Z"
+                  />
+                </svg>
+                <h2 class="text-lg font-serif text-amber-400 font-bold">Change Password</h2>
+              </div>
+              <form [formGroup]="passwordForm" (ngSubmit)="onUpdatePassword()" class="space-y-4">
+                <app-form-field
+                  label="Current Password"
+                  type="password"
+                  formControlName="oldPassword"
+                  fieldId="oldPassword"
+                ></app-form-field>
+                <app-form-field
+                  label="New Password"
+                  type="password"
+                  formControlName="newPassword"
+                  hint="At least 8 characters."
+                  fieldId="newPassword"
+                ></app-form-field>
+                @if (pwdUpdateMessage()) {
+                  <div
+                    class="p-3 rounded-lg text-sm font-bold border"
+                    [ngClass]="
+                      pwdUpdateMessage()?.type === 'success'
+                        ? 'bg-green-500/10 border-green-500/50 text-green-400'
+                        : 'bg-red-500/10 border-red-500/50 text-red-400'
+                    "
+                  >
+                    {{ pwdUpdateMessage()?.text }}
+                  </div>
+                }
+                <div class="pt-2">
+                  <app-button
+                    type="submit"
+                    variant="primary"
+                    [disabled]="passwordForm.invalid || isSaving()"
+                  >
+                    {{ isSaving() ? 'Updating...' : 'Update Password' }}
+                  </app-button>
+                </div>
+              </form>
+            </div>
+          </div>
+
+          <!-- Authenticator App Card - full width -->
+          <div class="bg-stone-900/40 border border-stone-800/70 rounded-2xl p-6 md:p-8 shadow-2xl mt-6">
+            <div class="flex items-center justify-between mb-4 border-b border-stone-800/70 pb-4">
+              <div class="flex items-center gap-3">
+                <svg
+                  class="w-6 h-6 text-amber-400"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke-width="1.5"
+                  stroke="currentColor"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    d="M10.5 1.5H8.25A2.25 2.25 0 0 0 6 3.75v16.5a2.25 2.25 0 0 0 2.25 2.25h7.5A2.25 2.25 0 0 0 18 20.25V3.75a2.25 2.25 0 0 0-2.25-2.25H13.5m-3 0V3h3V1.5m-3 0h3m-3 8.25h3m-3 3h3m-3 3h3"
+                  />
+                </svg>
+                <h2 class="text-lg font-serif text-amber-400 font-bold">Authenticator App (TOTP)</h2>
+              </div>
+              
+              @if (auth.mfaFactors()?.totp) {
+                <span class="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-green-400 bg-green-500/10 border border-green-500/30 px-3 py-1 rounded-full">
+                  <span class="w-1.5 h-1.5 bg-green-400 rounded-full animate-pulse"></span>
+                  Active / Configured
+                </span>
+              } @else {
+                <span class="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-stone-500 bg-stone-950 border border-stone-800 px-3 py-1 rounded-full">
+                  Not Configured
+                </span>
+              }
+            </div>
+
+            <p class="text-sm text-stone-400 mb-6 font-sans">
+              Link an authenticator app like Google Authenticator or Authy to secure your administrative sessions with time-based codes.
+            </p>
+
+            @if (authSetupMessage()) {
+              <div
+                class="mb-6 p-4 rounded-lg text-sm font-bold border"
+                [ngClass]="
+                  authSetupMessage()?.type === 'success'
+                    ? 'bg-green-500/10 border-green-500/50 text-green-400'
+                    : 'bg-red-500/10 border-red-500/50 text-red-400'
+                "
+              >
+                {{ authSetupMessage()?.text }}
+              </div>
+            }
+
+            @if (auth.mfaFactors()?.totp) {
+              <div class="bg-stone-950 border border-stone-800 rounded-xl p-5 flex flex-col md:flex-row items-center justify-between gap-4">
+                <div class="text-center md:text-left">
+                  <h3 class="text-stone-200 font-serif font-bold text-base mb-1">Your Authenticator is Connected</h3>
+                  <p class="text-xs text-stone-500">To switch apps or stop using TOTP, you can unlink the current authenticator.</p>
+                </div>
+                <app-button
+                  variant="danger"
+                  (btnClick)="removeAuthenticator()"
+                  [disabled]="isSaving()"
+                >
+                  {{ isSaving() ? 'Removing...' : 'Unlink Authenticator' }}
+                </app-button>
+              </div>
+            } @else {
+              @if (!authQrCode()) {
+                <app-button
+                  variant="outline"
+                  (btnClick)="setupAuthenticator()"
+                  [disabled]="isSaving()"
+                >
+                  {{ isSaving() ? 'Generating...' : '🔑 Configure Authenticator' }}
+                </app-button>
+              } @else {
+                <div class="flex flex-col lg:flex-row gap-8 items-start bg-stone-950/30 border border-stone-800/50 rounded-2xl p-6">
+                  <div class="p-3 bg-white rounded-xl shadow-inner shrink-0 mx-auto lg:mx-0">
+                    <img [src]="authQrCode()" alt="Authenticator QR Code" class="w-44 h-44 block" />
+                  </div>
+                  <div class="flex-1 w-full">
+                    <div class="flex items-center justify-between mb-4">
+                      <p class="text-xs font-bold text-stone-300 uppercase tracking-widest">
+                        Step 1 — Scan with your app
+                      </p>
+                      <app-button
+                        variant="ghost"
+                        size="sm"
+                        (btnClick)="cancelAuthenticatorSetup()"
+                        [disabled]="isSaving()"
+                      >
+                        Cancel Setup
+                      </app-button>
+                    </div>
+                    <p class="text-xs text-stone-500 mb-5 font-sans leading-relaxed">
+                      Scan the QR code with your authenticator. If you cannot scan it, copy this manual configuration key:
+                      <span class="block text-amber-400 font-mono break-all mt-2 bg-stone-950 border border-stone-800 px-3 py-1.5 rounded text-sm select-all">
+                        {{ authSecret() }}
+                      </span>
+                    </p>
+                    <p class="text-xs font-bold text-stone-300 mb-3 uppercase tracking-widest">
+                      Step 2 — Verify Setup Code
+                    </p>
+                    <form [formGroup]="authForm" (ngSubmit)="verifyAuthenticator()" class="space-y-4">
+                      <app-form-field
+                        label="6-Digit Verification Code"
+                        type="text"
+                        placeholder="000000"
+                        formControlName="otp"
+                        fieldId="authenticatorOtp"
+                      ></app-form-field>
+                      <app-button
+                        type="submit"
+                        variant="primary"
+                        [disabled]="authForm.invalid || isSaving()"
+                      >
+                        {{ isSaving() ? 'Verify & Enable' : 'Verify & Enable' }}
+                      </app-button>
+                    </form>
+                  </div>
+                </div>
+              }
+            }
           </div>
         </div>
-      </div>
+      }
+      <!-- ========== PROFILE TAB ========== -->
+      @if (activeTab() === 'profile') {
+        <div class="max-w-5xl mx-auto">
+          <div class="mb-8 border-b border-stone-800/70 pb-6">
+            <h1 class="text-3xl font-serif text-stone-100 font-bold">My Profile</h1>
+            <p class="text-stone-400 text-sm mt-2 font-sans">
+              Update your personal account details.
+            </p>
+          </div>
+
+          <!-- Top grid: Name + Email -->
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+            <!-- Update Name Card -->
+            <div class="bg-stone-900/40 border border-stone-800/70 rounded-2xl p-6 shadow-2xl">
+              <div class="flex items-center gap-3 mb-6">
+                <svg
+                  class="w-6 h-6 text-amber-400"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke-width="1.5"
+                  stroke="currentColor"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0A17.933 17.933 0 0 1 12 21.75c-2.676 0-5.216-.584-7.499-1.632Z"
+                  />
+                </svg>
+                <h2 class="text-lg font-serif text-amber-400 font-bold">Display Name</h2>
+              </div>
+              <form [formGroup]="profileForm" (ngSubmit)="onUpdateProfile()" class="space-y-4">
+                <app-form-field
+                  label="Full Name"
+                  formControlName="name"
+                  fieldId="name"
+                ></app-form-field>
+                @if (profileUpdateMessage()) {
+                  <div
+                    class="p-3 rounded-lg text-sm font-bold border"
+                    [ngClass]="
+                      profileUpdateMessage()?.type === 'success'
+                        ? 'bg-green-500/10 border-green-500/50 text-green-400'
+                        : 'bg-red-500/10 border-red-500/50 text-red-400'
+                    "
+                  >
+                    {{ profileUpdateMessage()?.text }}
+                  </div>
+                }
+                <div class="pt-2">
+                  <app-button
+                    type="submit"
+                    variant="primary"
+                    [disabled]="profileForm.invalid || profileForm.pristine || isSaving()"
+                  >
+                    @if (isSaving()) {
+                      <svg class="animate-spin -ml-1 mr-2 h-4 w-4 text-stone-900 inline" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                      </svg>
+                      Saving...
+                    } @else {
+                      Save Name
+                    }
+                  </app-button>
+                </div>
+              </form>
+            </div>
+
+            <!-- Update Email Card -->
+            <div class="bg-stone-900/40 border border-stone-800/70 rounded-2xl p-6 shadow-2xl">
+              <div class="flex items-center gap-3 mb-6">
+                <svg
+                  class="w-6 h-6 text-amber-400"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke-width="1.5"
+                  stroke="currentColor"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    d="M21.75 6.75v10.5a2.25 2.25 0 0 1-2.25 2.25h-15a2.25 2.25 0 0 1-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0 0 19.5 4.5h-15a2.25 2.25 0 0 0-2.25 2.25m19.5 0v.243a2.25 2.25 0 0 1-1.07 1.916l-7.5 4.615a2.25 2.25 0 0 1-2.36 0L3.32 8.91a2.25 2.25 0 0 1-1.07-1.916V6.75"
+                  />
+                </svg>
+                <h2 class="text-lg font-serif text-amber-400 font-bold">Email Address</h2>
+              </div>
+              <form [formGroup]="emailForm" (ngSubmit)="onUpdateEmail()" class="space-y-4">
+                <app-form-field
+                  label="New Email"
+                  type="email"
+                  formControlName="email"
+                  fieldId="email"
+                ></app-form-field>
+                <app-form-field
+                  label="Current Password"
+                  type="password"
+                  hint="Required to confirm."
+                  formControlName="password"
+                  fieldId="emailConfirmPassword"
+                ></app-form-field>
+                @if (emailUpdateMessage()) {
+                  <div
+                    class="p-3 rounded-lg text-sm font-bold border"
+                    [ngClass]="
+                      emailUpdateMessage()?.type === 'success'
+                        ? 'bg-green-500/10 border-green-500/50 text-green-400'
+                        : 'bg-red-500/10 border-red-500/50 text-red-400'
+                    "
+                  >
+                    {{ emailUpdateMessage()?.text }}
+                  </div>
+                }
+                <div class="pt-2">
+                  <app-button
+                    type="submit"
+                    variant="primary"
+                    [disabled]="emailForm.invalid || isSaving()"
+                  >
+                    {{ isSaving() ? 'Saving...' : 'Update Email' }}
+                  </app-button>
+                </div>
+              </form>
+            </div>
+          </div>
+
+          <!-- Phone Card - full width -->
+          <div class="bg-stone-900/40 border border-stone-800/70 rounded-2xl p-6 md:p-8 shadow-2xl">
+            <div class="flex items-center gap-3 mb-6">
+              <svg
+                class="w-6 h-6 text-amber-400"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke-width="1.5"
+                stroke="currentColor"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  d="M2.25 6.75c0 8.284 6.716 15 15 15h2.25a2.25 2.25 0 0 0 2.25-2.25v-1.372c0-.516-.351-.966-.852-1.091l-4.423-1.106c-.44-.11-.902.055-1.173.417l-.97 1.293c-.282.376-.769.542-1.21.38a12.035 12.035 0 0 1-7.143-7.143c-.162-.441.004-.928.38-1.21l1.293-.97c.363-.271.527-.734.417-1.173L6.963 3.102a1.125 1.125 0 0 0-1.091-.852H4.5A2.25 2.25 0 0 0 2.25 4.5v2.25Z"
+                />
+              </svg>
+              <h2 class="text-lg font-serif text-amber-400 font-bold">Phone Number</h2>
+            </div>
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              <form [formGroup]="phoneForm" (ngSubmit)="onUpdatePhone()" class="space-y-4">
+                <app-form-field
+                  label="Phone Number"
+                  type="text"
+                  placeholder="+12065550100"
+                  hint="E.164 format, start with country code (e.g. +91)."
+                  formControlName="phone"
+                  fieldId="phone"
+                ></app-form-field>
+                <app-form-field
+                  label="Current Password"
+                  type="password"
+                  hint="Required to confirm."
+                  formControlName="password"
+                  fieldId="phoneConfirmPassword"
+                ></app-form-field>
+                @if (phoneUpdateMessage()) {
+                  <div
+                    class="p-3 rounded-lg text-sm font-bold border"
+                    [ngClass]="
+                      phoneUpdateMessage()?.type === 'success'
+                        ? 'bg-green-500/10 border-green-500/50 text-green-400'
+                        : 'bg-red-500/10 border-red-500/50 text-red-400'
+                    "
+                  >
+                    {{ phoneUpdateMessage()?.text }}
+                  </div>
+                }
+                <div class="pt-2">
+                  <app-button
+                    type="submit"
+                    variant="primary"
+                    [disabled]="phoneForm.invalid || isSaving()"
+                  >
+                    {{ isSaving() ? 'Saving...' : 'Update Phone' }}
+                  </app-button>
+                </div>
+              </form>
+              <div class="text-stone-500 text-sm font-sans space-y-2 pt-2">
+                <p class="text-stone-400 font-bold text-xs uppercase tracking-widest mb-3">
+                  Current Phone
+                </p>
+                <p class="text-stone-200 font-mono text-base">
+                  {{ auth.currentUser()?.phone || '—' }}
+                </p>
+                <p class="text-stone-500 text-xs mt-2">
+                  A verified phone number can be used as an MFA factor via SMS in the future.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      }
     }
   </main>
 </div>

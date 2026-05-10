@@ -31,8 +31,14 @@ export class Login {
     password: ['', Validators.required]
   });
 
+  mfaForm = this.fb.group({
+    otp: ['', [Validators.required, Validators.minLength(6), Validators.maxLength(6)]]
+  });
+
   isSubmitting = signal(false);
   errorMsg = signal('');
+  mfaChallengeId = signal<string | null>(null);
+  mfaProviderType = signal<'totp' | 'email' | 'phone' | null>(null);
 
   async onSubmit() {
     if (this.loginForm.invalid) return;
@@ -43,9 +49,34 @@ export class Login {
     const { email, password } = this.loginForm.value;
 
     try {
-      await this.auth.login(email!, password!);
+      const result = await this.auth.login(email!, password!);
+      if (result.requiresMfa) {
+        const { challengeId, providerType } = await this.auth.sendMfaChallenge();
+        this.mfaChallengeId.set(challengeId);
+        this.mfaProviderType.set(providerType);
+      }
     } catch (err: any) {
       this.errorMsg.set(err.message || 'Failed to login. Please check your credentials.');
+    } finally {
+      this.isSubmitting.set(false);
+    }
+  }
+
+  async onMfaSubmit() {
+    if (this.mfaForm.invalid) return;
+    
+    const challengeId = this.mfaChallengeId();
+    if (!challengeId) return;
+
+    this.isSubmitting.set(true);
+    this.errorMsg.set('');
+
+    const { otp } = this.mfaForm.value;
+
+    try {
+      await this.auth.verifyMfa(challengeId, otp!);
+    } catch (err: any) {
+      this.errorMsg.set(err.message || 'Invalid authenticator code. Please try again.');
     } finally {
       this.isSubmitting.set(false);
     }

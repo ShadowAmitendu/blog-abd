@@ -25,17 +25,17 @@
           {{ title }}
         </h1>
 
-        <div class="flex items-center gap-4 pt-2">
+        <div class="flex items-center flex-wrap gap-x-4 gap-y-2 pt-2">
           @if (date) {
-            <span class="text-sm uppercase tracking-[0.15em] text-stone-300 font-sans font-bold">{{ date }}</span>
+            <span class="text-sm uppercase tracking-[0.15em] text-stone-300 font-sans font-bold whitespace-nowrap">{{ date }}</span>
           }
           @if (readTime) {
-            <span class="text-stone-500">·</span>
-            <span class="text-sm uppercase tracking-[0.15em] text-stone-400 font-sans">{{ readTime }}</span>
+            <span class="text-stone-500 hidden sm:inline">·</span>
+            <span class="text-sm uppercase tracking-[0.15em] text-stone-400 font-sans whitespace-nowrap">{{ readTime }}</span>
           }
           @if (viewCount > 0) {
-            <span class="text-stone-500">·</span>
-            <span class="inline-flex items-center gap-1.5 text-sm uppercase tracking-[0.15em] text-stone-400 font-sans">
+            <span class="text-stone-500 hidden sm:inline">·</span>
+            <span class="inline-flex items-center gap-1.5 text-sm uppercase tracking-[0.15em] text-stone-400 font-sans whitespace-nowrap">
               <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.64 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.64 0-8.573-3.007-9.963-7.178z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
               {{ viewCount | number }} views
             </span>
@@ -62,17 +62,17 @@
           {{ title }}
         </h1>
 
-        <div class="flex items-center gap-4 pt-2">
+        <div class="flex items-center flex-wrap gap-x-4 gap-y-2 pt-2">
           @if (date) {
-            <span class="text-sm uppercase tracking-[0.15em] text-stone-400 font-sans font-bold">{{ date }}</span>
+            <span class="text-sm uppercase tracking-[0.15em] text-stone-400 font-sans font-bold whitespace-nowrap">{{ date }}</span>
           }
           @if (readTime) {
-            <span class="text-stone-600">·</span>
-            <span class="text-sm uppercase tracking-[0.15em] text-stone-500 font-sans">{{ readTime }}</span>
+            <span class="text-stone-600 hidden sm:inline">·</span>
+            <span class="text-sm uppercase tracking-[0.15em] text-stone-500 font-sans whitespace-nowrap">{{ readTime }}</span>
           }
           @if (viewCount > 0) {
-            <span class="text-stone-600">·</span>
-            <span class="inline-flex items-center gap-1.5 text-sm uppercase tracking-[0.15em] text-stone-500 font-sans">
+            <span class="text-stone-600 hidden sm:inline">·</span>
+            <span class="inline-flex items-center gap-1.5 text-sm uppercase tracking-[0.15em] text-stone-500 font-sans whitespace-nowrap">
               <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.64 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.64 0-8.573-3.007-9.963-7.178z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
               {{ viewCount | number }} views
             </span>
@@ -86,13 +86,16 @@
   <div class="max-w-3xl mx-auto px-6 lg:px-8">
     <a routerLink="/about" class="flex items-center gap-4 py-8 border-b border-stone-800/60 group hover:border-amber-400/30 transition-colors">
       @if (authorAvatar) {
-        <img [src]="authorAvatar" alt="Author" class="w-11 h-11 rounded-full border-2 border-stone-700/50 object-cover shadow-lg group-hover:border-amber-400/50 transition-colors" />
+        <img [src]="authorAvatar" alt="Author" class="w-11 h-11 rounded-full border-2 border-stone-700/50 object-cover shadow-lg group-hover:border-amber-400/50 transition-colors shrink-0" />
       }
-      <div class="flex flex-col">
-        <span class="text-stone-500 text-xs font-sans uppercase tracking-[0.2em]">Written by</span>
-        <span class="text-stone-200 font-semibold font-sans text-sm group-hover:text-amber-400 transition-colors">{{ authorName }}</span>
+      <div class="flex flex-col min-w-0 flex-1">
+        <span class="text-stone-500 text-[10px] sm:text-xs font-sans uppercase tracking-[0.2em]">Written by</span>
+        <span class="text-stone-200 font-semibold font-sans text-sm group-hover:text-amber-400 transition-colors truncate">{{ authorName }}</span>
+        <!-- Tagline shown under name on mobile -->
+        <span class="sm:hidden text-stone-600 text-[10px] font-mono uppercase tracking-widest mt-0.5 truncate">{{ authorTagline }}</span>
       </div>
-      <span class="ml-auto text-stone-600 text-xs font-mono uppercase tracking-widest">{{ authorTagline }}</span>
+      <!-- Tagline shown on right on desktop -->
+      <span class="hidden sm:block ml-auto text-stone-600 text-xs font-mono uppercase tracking-widest text-right shrink-0 pl-4">{{ authorTagline }}</span>
     </a>
   </div>
   <!-- ========== FLOATING SHARE SIDEBAR (Desktop) ========== -->
@@ -145,6 +148,23 @@
 
   <!-- ========== BODY CONTENT ========== -->
   <div class="max-w-3xl mx-auto px-6 lg:px-8 py-12 sm:py-16 text-stone-300 leading-[1.9] text-[1.1rem] sm:text-[1.15rem] font-sans blog-content first-letter-drop">
+    @if (audioUrl) {
+      <div class="mb-10 p-5 rounded-2xl bg-stone-900/40 border border-stone-800/60 shadow-lg backdrop-blur-sm">
+        <div class="flex items-center gap-3 mb-3">
+          <div class="w-8 h-8 rounded-full bg-amber-400/20 flex items-center justify-center text-amber-400">
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19.114 5.636a9 9 0 0 1 0 12.728M16.463 8.288a5.25 5.25 0 0 1 0 7.424M6.75 8.25l4.72-4.72a.75.75 0 0 1 1.28.53v15.88a.75.75 0 0 1-1.28.53l-4.72-4.72H4.51c-.88 0-1.704-.507-1.938-1.354A9.009 9.009 0 0 1 2.25 12c0-.83.112-1.633.322-2.396C2.806 8.756 3.63 8.25 4.51 8.25H6.75Z" />
+            </svg>
+          </div>
+          <span class="text-xs font-bold uppercase tracking-widest text-stone-400">Listen to this article</span>
+        </div>
+        <audio controls class="w-full audio-player-custom">
+          <source [src]="audioUrl" type="audio/mpeg">
+          Your browser does not support the audio element.
+        </audio>
+      </div>
+    }
+
     <ng-content></ng-content>
   </div>
 
@@ -157,7 +177,7 @@
            target="_blank" rel="noopener"
            class="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-stone-800 bg-stone-900/40 text-stone-400 hover:border-stone-600 hover:text-stone-200 transition text-xs font-bold uppercase tracking-widest">
           <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
-          X
+          Post
         </a>
         <a [href]="'https://www.linkedin.com/sharing/share-offsite/?url=' + currentUrl()"
            target="_blank" rel="noopener"

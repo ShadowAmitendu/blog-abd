@@ -151,6 +151,17 @@ export class BlogFacade {
     return result.publicUrl;
   }
 
+  /**
+   * Uploads an audio file without compression, returning its public URL.
+   *
+   * @param file             The raw audio File from the user.
+   * @returns                The public URL of the uploaded file.
+   */
+  async uploadAudio(file: File): Promise<string> {
+    const result = await this.storage.upload(file);
+    return result.publicUrl;
+  }
+
   // ─── Private Helpers ──────────────────────────────────────────
 
   /** Resets the in-memory post cache. */

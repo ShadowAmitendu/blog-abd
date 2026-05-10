@@ -6,6 +6,7 @@ const DEFAULTS: Required<ICompressionOptions> = {
   maxWidth: 1920,
   maxHeight: 1080,
   quality: 0.82,
+  maxSizeKB: 50,
   filenameHint: '',
 };
 
@@ -60,9 +61,37 @@ export class ImageCompressionService {
 
     ctx.drawImage(bitmap, 0, 0, width, height);
 
-    const blob = await this.canvasToBlob(canvas, config.quality);
+    let currentWidth = width;
+    let currentHeight = height;
+    let currentQuality = config.quality;
+
+    let blob = await this.canvasToBlob(canvas, currentQuality);
     if (!blob) {
       return this.unchanged(file);
+    }
+
+    if (config.maxSizeKB) {
+      const targetBytes = config.maxSizeKB * 1024;
+      let attempts = 0;
+
+      while (blob.size > targetBytes && attempts < 8) {
+        attempts++;
+        if (currentQuality > 0.4) {
+          // Reduce quality first
+          currentQuality -= 0.1;
+        } else {
+          // If quality is already low, reduce dimensions by 20%
+          currentWidth = Math.round(currentWidth * 0.8);
+          currentHeight = Math.round(currentHeight * 0.8);
+          
+          canvas.width = currentWidth;
+          canvas.height = currentHeight;
+          ctx.drawImage(bitmap, 0, 0, currentWidth, currentHeight);
+        }
+        
+        const newBlob = await this.canvasToBlob(canvas, currentQuality);
+        if (newBlob) blob = newBlob;
+      }
     }
 
     // If compression made the file larger (rare, tiny images), keep original

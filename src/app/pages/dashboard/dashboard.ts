@@ -23,7 +23,13 @@ export class Dashboard implements OnInit {
   private viewCounter = inject(ViewCounterService);
   private fb = inject(FormBuilder);
 
-  activeTab = signal<'posts' | 'site_config' | 'settings'>('posts');
+  activeTab = signal<'posts' | 'site_config' | 'settings' | 'profile'>('posts');
+  isMobileMenuOpen = signal(false);
+
+  selectTab(tab: 'posts' | 'site_config' | 'settings' | 'profile') {
+    this.activeTab.set(tab);
+    this.isMobileMenuOpen.set(false);
+  }
   posts = signal<IBlogPost[]>([]);
   isLoading = signal(true);
   isSaving = signal(false);
@@ -71,6 +77,41 @@ export class Dashboard implements OnInit {
   });
   pwdUpdateMessage = signal<{ type: 'success' | 'error', text: string } | null>(null);
 
+  // Profile Update Form
+  profileForm = this.fb.group({
+    name: ['', Validators.required]
+  });
+  profileUpdateMessage = signal<{ type: 'success' | 'error', text: string } | null>(null);
+
+  // Email Update Form
+  emailForm = this.fb.group({
+    email: ['', [Validators.required, Validators.email]],
+    password: ['', Validators.required]
+  });
+  emailUpdateMessage = signal<{ type: 'success' | 'error', text: string } | null>(null);
+
+  // Phone Update Form
+  phoneForm = this.fb.group({
+    phone: ['', [Validators.required, Validators.pattern(/^\+?[1-9]\d{1,14}$/)]],
+    password: ['', Validators.required]
+  });
+  phoneUpdateMessage = signal<{ type: 'success' | 'error', text: string } | null>(null);
+
+  // Authenticator Setup
+  authQrCode = signal<string | null>(null);
+  authSecret = signal<string | null>(null);
+  authSetupMessage = signal<{ type: 'success' | 'error', text: string } | null>(null);
+  authForm = this.fb.group({
+    otp: ['', [Validators.required, Validators.minLength(6), Validators.maxLength(6)]]
+  });
+
+  mfaMessage = signal<{ type: 'success' | 'error', text: string } | null>(null);
+
+  mfaRequired = computed(() => {
+    const user = this.auth.currentUser();
+    return user ? !user.mfa : false;
+  });
+
   // Modal states for delete only
   isDeleteModalOpen = signal(false);
   postToDelete = signal<IBlogPost | null>(null);
@@ -105,6 +146,15 @@ export class Dashboard implements OnInit {
         }, { emitEvent: false });
       }
     });
+
+    effect(() => {
+      const user = this.auth.currentUser();
+      if (user) {
+        this.profileForm.patchValue({ name: user.name }, { emitEvent: false });
+        this.emailForm.patchValue({ email: user.email }, { emitEvent: false });
+        this.phoneForm.patchValue({ phone: user.phone }, { emitEvent: false });
+      }
+    });
   }
 
   async ngOnInit() {
@@ -126,6 +176,120 @@ export class Dashboard implements OnInit {
 
   logout() {
     this.auth.logout();
+  }
+
+  async onUpdateProfile() {
+    if (this.profileForm.invalid) return;
+    this.isSaving.set(true);
+    this.profileUpdateMessage.set(null);
+    try {
+      await this.auth.updateName(this.profileForm.value.name!);
+      this.profileUpdateMessage.set({ type: 'success', text: 'Name successfully updated!' });
+    } catch (error: any) {
+      this.profileUpdateMessage.set({ type: 'error', text: error.message || 'Failed to update name.' });
+    } finally {
+      this.isSaving.set(false);
+    }
+  }
+
+  async onUpdateEmail() {
+    if (this.emailForm.invalid) return;
+    this.isSaving.set(true);
+    this.emailUpdateMessage.set(null);
+    try {
+      await this.auth.updateEmail(this.emailForm.value.email!, this.emailForm.value.password!);
+      this.emailUpdateMessage.set({ type: 'success', text: 'Email successfully updated!' });
+      this.emailForm.get('password')?.reset();
+    } catch (error: any) {
+      this.emailUpdateMessage.set({ type: 'error', text: error.message || 'Failed to update email.' });
+    } finally {
+      this.isSaving.set(false);
+    }
+  }
+
+  async onUpdatePhone() {
+    if (this.phoneForm.invalid) return;
+    this.isSaving.set(true);
+    this.phoneUpdateMessage.set(null);
+    try {
+      await this.auth.updatePhone(this.phoneForm.value.phone!, this.phoneForm.value.password!);
+      this.phoneUpdateMessage.set({ type: 'success', text: 'Phone successfully updated!' });
+      this.phoneForm.get('password')?.reset();
+    } catch (error: any) {
+      this.phoneUpdateMessage.set({ type: 'error', text: error.message || 'Failed to update phone.' });
+    } finally {
+      this.isSaving.set(false);
+    }
+  }
+
+  async setupAuthenticator() {
+    this.isSaving.set(true);
+    this.authSetupMessage.set(null);
+    try {
+      const response = await this.auth.addAuthenticator();
+      this.authSecret.set(response.secret);
+      const qrDataUrl = await this.auth.getAuthenticatorQr(response.uri);
+      this.authQrCode.set(qrDataUrl);
+    } catch (error: any) {
+      this.authSetupMessage.set({ type: 'error', text: error.message || 'Failed to initiate authenticator setup.' });
+    } finally {
+      this.isSaving.set(false);
+    }
+  }
+
+  async verifyAuthenticator() {
+    if (this.authForm.invalid) return;
+    this.isSaving.set(true);
+    this.authSetupMessage.set(null);
+    try {
+      await this.auth.verifyAuthenticator(this.authForm.value.otp!);
+      this.authSetupMessage.set({ type: 'success', text: 'Authenticator verified successfully!' });
+      this.authQrCode.set(null);
+      this.authSecret.set(null);
+      this.authForm.reset();
+    } catch (error: any) {
+      this.authSetupMessage.set({ type: 'error', text: error.message || 'Invalid code.' });
+    } finally {
+      this.isSaving.set(false);
+    }
+  }
+
+  cancelAuthenticatorSetup() {
+    this.authQrCode.set(null);
+    this.authSecret.set(null);
+    this.authSetupMessage.set(null);
+    this.authForm.reset();
+  }
+
+  async removeAuthenticator() {
+    this.isSaving.set(true);
+    this.authSetupMessage.set(null);
+    try {
+      await this.auth.removeAuthenticator();
+      this.authSetupMessage.set({ type: 'success', text: 'Authenticator app successfully removed.' });
+      this.authQrCode.set(null);
+      this.authSecret.set(null);
+    } catch (error: any) {
+      this.authSetupMessage.set({ type: 'error', text: error.message || 'Failed to remove authenticator.' });
+    } finally {
+      this.isSaving.set(false);
+    }
+  }
+
+  async toggleMfa() {
+    const user = this.auth.currentUser();
+    if (!user) return;
+    this.isSaving.set(true);
+    this.mfaMessage.set(null);
+    const newStatus = !user.mfa;
+    try {
+      await this.auth.updateMfa(newStatus);
+      this.mfaMessage.set({ type: 'success', text: `MFA ${newStatus ? 'enabled' : 'disabled'} successfully.` });
+    } catch (error: any) {
+      this.mfaMessage.set({ type: 'error', text: error.message || 'Failed to update MFA settings.' });
+    } finally {
+      this.isSaving.set(false);
+    }
   }
 
   async onUpdatePassword() {

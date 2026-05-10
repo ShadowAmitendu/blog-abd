@@ -9,6 +9,8 @@ export interface ICompressionOptions {
   readonly maxHeight?: number;
   /** JPEG quality factor 0–1 (default: 0.82). */
   readonly quality?: number;
+  /** Target maximum file size in kilobytes (KB). */
+  readonly maxSizeKB?: number;
   /** Human-readable hint used to derive the output filename. */
   readonly filenameHint?: string;
 }

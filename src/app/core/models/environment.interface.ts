@@ -11,4 +11,10 @@ export interface IEnvironment {
   readonly postsCollectionId: string;
   readonly bucketId: string;
   readonly userId: string;
+  readonly socialLinks?: {
+    platform: string;
+    url: string;
+    icon: string;
+    ariaLabel: string;
+  }[];
 }

@@ -14,6 +14,7 @@ import { simpleInstagram, simpleYoutube, simplePeerlist } from '@ng-icons/simple
 })
 export class About {
   readonly siteName = environment.siteName;
+  readonly socialLinks = environment.socialLinks;
   private siteConfig = inject(SiteConfigService);
   config = this.siteConfig.config;
 }

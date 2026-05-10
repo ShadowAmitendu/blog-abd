@@ -52,6 +52,7 @@ export class Page implements OnInit, AfterViewInit, OnDestroy {
   @Input() authorTagline = 'Author / Engineer';
   @Input() titleFont = '';
   @Input() coverImage?: string = 'https://images.unsplash.com/photo-1550439062-609e1531270e?q=80&w=2000&auto=format&fit=crop';
+  @Input() audioUrl?: string;
   @Input() viewCount = 0;
 
   titleFontFamily = '';
