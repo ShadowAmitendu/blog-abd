@@ -12,16 +12,16 @@ export class GiscusComponent implements OnInit {
   ngOnInit(): void {
     const script = this.renderer.createElement('script');
     script.src = 'https://giscus.app/client.js';
-    script.setAttribute('data-repo', 'ShadowAmitendu/comments');
-    script.setAttribute('data-repo-id', 'R_kgDOM7wZ8A');
-    script.setAttribute('data-category', 'Announcements');
-    script.setAttribute('data-category-id', 'DIC_kwDOM7wZ8M4Cj12b');
+    script.setAttribute('data-repo', 'ShadowAmitendu/CommentsForAmitendusLog');
+    script.setAttribute('data-repo-id', 'R_kgDOSZr6mg');
+    script.setAttribute('data-category', 'General');
+    script.setAttribute('data-category-id', 'DIC_kwDOSZr6ms4C8vFO');
     script.setAttribute('data-mapping', 'pathname');
     script.setAttribute('data-strict', '0');
     script.setAttribute('data-reactions-enabled', '1');
     script.setAttribute('data-emit-metadata', '0');
     script.setAttribute('data-input-position', 'bottom');
-    script.setAttribute('data-theme', 'dark');
+    script.setAttribute('data-theme', 'preferred_color_scheme');
     script.setAttribute('data-lang', 'en');
     script.setAttribute('crossorigin', 'anonymous');
     script.async = true;
