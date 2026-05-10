@@ -28,8 +28,6 @@ export class PostEditor implements OnInit {
   selectedFile: File | null = null;
   currentCoverImageUrl = signal<string>('');
   previewImageUrl = signal<string | null>(null);
-  isCompressingImage = signal(false);
-  compressionStats = signal<{ original: number, new: number } | null>(null);
   showSuccessModal = signal(false);
   errorMessage = signal('');
 
@@ -158,72 +156,17 @@ export class PostEditor implements OnInit {
     });
   }
 
-  async compressImage(file: File): Promise<File> {
-    return new Promise((resolve, reject) => {
-      const img = new Image();
-      img.src = URL.createObjectURL(file);
-      img.onload = () => {
-        URL.revokeObjectURL(img.src);
-        const canvas = document.createElement('canvas');
-        
-        let width = img.width;
-        let height = img.height;
-        const MAX_WIDTH = 1920;
-        
-        if (width > MAX_WIDTH) {
-          height = Math.round(height * (MAX_WIDTH / width));
-          width = MAX_WIDTH;
-        }
-        
-        canvas.width = width;
-        canvas.height = height;
-        const ctx = canvas.getContext('2d');
-        if (!ctx) return reject('Failed to get canvas context');
-        
-        ctx.drawImage(img, 0, 0, width, height);
-        
-        canvas.toBlob((blob) => {
-          if (blob) {
-            const currentTitle = this.postForm?.get('title')?.value || 'untitled-post';
-            const safeName = this.slugify(currentTitle);
-            const newFileName = safeName + ".jpg";
-            const jpgFile = new File([blob], newFileName, { type: 'image/jpeg' });
-            resolve(jpgFile);
-          } else {
-            reject('Canvas toBlob failed');
-          }
-        }, 'image/jpeg', 0.85);
-      };
-      img.onerror = (error) => reject(error);
-    });
-  }
 
   async onFileSelected(event: any) {
     const file = event.target.files[0];
     if (file) {
-      this.isCompressingImage.set(true);
-      this.compressionStats.set(null);
-      const originalSize = file.size;
-
-      if (file.type.startsWith('image/')) {
-        try {
-          this.selectedFile = await this.compressImage(file);
-          this.compressionStats.set({ original: originalSize, new: this.selectedFile.size });
-        } catch (e) {
-          console.error("Failed to compress image", e);
-          this.selectedFile = file; 
-        }
-      } else {
-        this.selectedFile = file;
-      }
-      this.previewImageUrl.set(URL.createObjectURL(this.selectedFile!));
-      this.isCompressingImage.set(false);
+      this.selectedFile = file;
+      this.previewImageUrl.set(URL.createObjectURL(file));
     }
   }
 
   clearSelectedFile() {
     this.selectedFile = null;
-    this.compressionStats.set(null);
     if (this.previewImageUrl()) {
       URL.revokeObjectURL(this.previewImageUrl()!);
       this.previewImageUrl.set(null);
@@ -239,7 +182,8 @@ export class PostEditor implements OnInit {
       let finalCoverImage = this.currentCoverImageUrl();
 
       if (this.selectedFile) {
-        finalCoverImage = await this.blogService.uploadImage(this.selectedFile);
+        const nameHint = this.postForm.get('title')?.value || undefined;
+        finalCoverImage = await this.blogService.uploadImage(this.selectedFile, nameHint);
       }
 
       const formVal = this.postForm.value;

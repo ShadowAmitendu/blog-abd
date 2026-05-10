@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
 import { AppwriteService } from './appwrite.service';
+import { ImageCompressionService, CompressionResult } from './image-compression.service';
 import { Query, ID } from 'appwrite';
 import { BlogPost } from '../models/blog.model';
 import { environment } from '../../../environments/environment';
@@ -10,7 +11,10 @@ import { environment } from '../../../environments/environment';
 export class BlogService {
   private cachedPosts: BlogPost[] | null = null;
 
-  constructor(private appwrite: AppwriteService) {}
+  constructor(
+    private appwrite: AppwriteService,
+    private imageCompression: ImageCompressionService
+  ) {}
 
   async getPosts(forceRefresh = false): Promise<BlogPost[]> {
     if (this.cachedPosts && !forceRefresh) {
@@ -67,18 +71,48 @@ export class BlogService {
     }
   }
 
-  async uploadImage(file: File): Promise<string> {
+  /**
+   * Compresses and uploads an image to Appwrite storage.
+   * All image types (PNG, WebP, BMP, etc.) are re-encoded as compressed
+   * JPEG before upload to minimise storage and bandwidth usage.
+   *
+   * @param file       The raw image File from the user.
+   * @param nameHint   Optional human-readable name used for the filename
+   *                   (e.g. the post title). Falls back to the original
+   *                   filename.
+   * @returns          The public URL of the uploaded file.
+   */
+  async uploadImage(file: File, nameHint?: string): Promise<string> {
     try {
+      // Compress the image before uploading
+      const compressed: CompressionResult =
+        await this.imageCompression.compress(file, nameHint);
+
+      if (compressed.originalSize !== compressed.compressedSize) {
+        const pct = ((1 - compressed.compressedSize / compressed.originalSize) * 100).toFixed(0);
+        console.log(
+          `Image compressed: ${this.formatBytes(compressed.originalSize)} → ` +
+          `${this.formatBytes(compressed.compressedSize)} (${pct}% smaller)`
+        );
+      }
+
       const result = await this.appwrite.storage.createFile(
         environment.bucketId,
         ID.unique(),
-        file
+        compressed.file
       );
       return `${environment.appwriteEndpoint}/storage/buckets/${environment.bucketId}/files/${result.$id}/view?project=${environment.appwriteProjectId}`;
     } catch (error) {
       console.error('Error uploading image:', error);
       throw error;
     }
+  }
+
+  /** Formats bytes into a human-readable string. */
+  private formatBytes(bytes: number): string {
+    if (bytes < 1024) return bytes + ' B';
+    if (bytes < 1048576) return (bytes / 1024).toFixed(1) + ' KB';
+    return (bytes / 1048576).toFixed(1) + ' MB';
   }
 
   async createPost(data: Partial<BlogPost>): Promise<void> {

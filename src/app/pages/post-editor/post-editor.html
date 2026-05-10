@@ -55,12 +55,7 @@
             >Cover Image</label
           >
 
-          @if (isCompressingImage()) {
-            <div class="flex flex-col items-center justify-center w-full h-48 bg-stone-900/50 border border-stone-800 border-dashed rounded-lg">
-               <div class="w-8 h-8 rounded-full border-4 border-stone-800 border-t-amber-400 animate-spin mb-4"></div>
-               <p class="text-sm text-stone-400 font-bold tracking-widest uppercase">Compressing...</p>
-            </div>
-          } @else if (previewImageUrl() || currentCoverImageUrl()) {
+          @if (previewImageUrl() || currentCoverImageUrl()) {
             <div class="relative w-full mb-4 group">
               <img
                 [src]="previewImageUrl() || currentCoverImageUrl()"
@@ -80,14 +75,8 @@
             </div>
             @if (selectedFile) {
               <div class="mt-3 bg-green-500/10 border border-green-500/30 rounded-lg p-3">
-                <p class="text-sm text-green-400 font-bold mb-1">Image ready: {{ selectedFile.name }}</p>
-                @if (compressionStats()) {
-                  <p class="text-xs text-green-500/80 font-mono">
-                    Compressed from {{ (compressionStats()!.original / 1024 / 1024).toFixed(2) }}MB 
-                    to {{ (compressionStats()!.new / 1024 / 1024).toFixed(2) }}MB 
-                    ({{ ((1 - compressionStats()!.new / compressionStats()!.original) * 100).toFixed(0) }}% reduction)
-                  </p>
-                }
+                <p class="text-sm text-green-400 font-bold">Image ready: {{ selectedFile.name }}</p>
+                <p class="text-xs text-green-500/80 font-mono mt-1">Will be auto-compressed on upload</p>
               </div>
             }
           } @else {
@@ -260,7 +249,7 @@
       <div class="absolute inset-0 rounded-full border-4 border-t-amber-400 animate-spin"></div>
     </div>
     <p class="text-stone-300 font-serif text-xl">Publishing your post...</p>
-    <p class="text-stone-500 text-sm mt-2">Uploading assets & saving to database</p>
+    <p class="text-stone-500 text-sm mt-2">Compressing images &amp; saving to database</p>
   </div>
 }
 
