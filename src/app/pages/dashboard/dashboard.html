@@ -85,12 +85,18 @@
           </a>
         </div>
 
-        <div class="grid grid-cols-1 gap-6 mb-8">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 mb-8">
           <div class="bg-stone-900/40 border border-stone-800/70 rounded-2xl p-6">
             <h3 class="text-sm font-bold text-stone-400 mb-1 uppercase tracking-widest">
               Total Published
             </h3>
             <p class="text-4xl font-serif text-amber-400">{{ posts().length }}</p>
+          </div>
+          <div class="bg-stone-900/40 border border-stone-800/70 rounded-2xl p-6">
+            <h3 class="text-sm font-bold text-stone-400 mb-1 uppercase tracking-widest">
+              Total Views
+            </h3>
+            <p class="text-4xl font-serif text-amber-400">{{ totalViews() | number }}</p>
           </div>
         </div>
 
@@ -118,6 +124,7 @@
                 <tr>
                   <th class="px-6 py-4">Title</th>
                   <th class="px-6 py-4">Date</th>
+                  <th class="px-6 py-4 text-center">Views</th>
                   <th class="px-6 py-4 text-right">Actions</th>
                 </tr>
               </thead>
@@ -128,6 +135,12 @@
                       {{ post.title }}
                     </td>
                     <td class="px-6 py-4 text-stone-400">{{ post.date }}</td>
+                    <td class="px-6 py-4 text-center">
+                      <span class="inline-flex items-center gap-1.5 text-stone-400">
+                        <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.64 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.64 0-8.573-3.007-9.963-7.178z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                        {{ (viewCounts().get(post.slug) || 0) | number }}
+                      </span>
+                    </td>
                     <td class="px-6 py-4 text-right space-x-4">
                       <a
                         [routerLink]="['/dashboard/post', post.$id]"
@@ -315,6 +328,31 @@
               ></app-form-field>
             </div>
           </div>
+
+          <!-- Contact Info Section -->
+          <div class="bg-stone-900/40 border border-stone-800/70 rounded-2xl p-6 md:p-8 shadow-2xl">
+            <h2 class="text-xl font-serif text-amber-400 font-bold mb-6 border-b border-stone-800/70 pb-4">Contact Info</h2>
+            
+            <div class="space-y-6">
+              <app-form-field
+                label="Contact Email"
+                type="email"
+                placeholder="hello@example.com"
+                hint="Displayed on the About page."
+                formControlName="contactEmail"
+                fieldId="contactEmail"
+              ></app-form-field>
+
+              <app-form-field
+                label="Contact Note"
+                placeholder="e.g. Open to feedback and collaborations."
+                hint="Short line shown below the email."
+                formControlName="contactNote"
+                fieldId="contactNote"
+              ></app-form-field>
+            </div>
+          </div>
+
         </form>
       </div>
     }

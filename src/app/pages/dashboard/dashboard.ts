@@ -9,6 +9,7 @@ import { IBlogPost } from '../../core/models/blog-post.interface';
 import { Button } from '../../shared/components/button/button';
 import { ImageCropper } from '../../shared/components/image-cropper/image-cropper';
 import { FormField } from '../../shared/components/form-field/form-field';
+import { ViewCounterService } from '../../core/services/view-counter';
 
 @Component({
   selector: 'app-dashboard',
@@ -19,12 +20,22 @@ export class Dashboard implements OnInit {
   auth = inject(AuthService);
   private blogService = inject(BlogFacade);
   private siteConfig = inject(SiteConfigService);
+  private viewCounter = inject(ViewCounterService);
   private fb = inject(FormBuilder);
 
   activeTab = signal<'posts' | 'site_config' | 'settings'>('posts');
   posts = signal<IBlogPost[]>([]);
   isLoading = signal(true);
   isSaving = signal(false);
+  viewCounts = signal<Map<string, number>>(new Map());
+
+  totalViews = computed(() => {
+    let total = 0;
+    for (const count of this.viewCounts().values()) {
+      total += count;
+    }
+    return total;
+  });
 
   // Pagination
   currentPage = signal(1);
@@ -71,7 +82,9 @@ export class Dashboard implements OnInit {
     heroSubtitle: ['', Validators.required],
     aboutText: ['', Validators.required],
     availableForWork: [false],
-    authorTagline: ['']
+    authorTagline: [''],
+    contactEmail: [''],
+    contactNote: ['']
   });
   isConfigSaving = signal(false);
   configUpdateMessage = signal<{ type: 'success' | 'error', text: string } | null>(null);
@@ -86,7 +99,9 @@ export class Dashboard implements OnInit {
           heroSubtitle: conf.heroSubtitle,
           aboutText: conf.aboutText,
           availableForWork: conf.availableForWork,
-          authorTagline: conf.authorTagline || ''
+          authorTagline: conf.authorTagline || '',
+          contactEmail: conf.contactEmail || '',
+          contactNote: conf.contactNote || ''
         }, { emitEvent: false });
       }
     });
@@ -101,6 +116,12 @@ export class Dashboard implements OnInit {
     const fetched = await this.blogService.getPosts();
     this.posts.set(fetched);
     this.isLoading.set(false);
+
+    // Fetch view counts in background (non-blocking)
+    const slugs = fetched.map(p => p.slug);
+    this.viewCounter.getViewCounts(slugs).then(counts => {
+      this.viewCounts.set(counts);
+    });
   }
 
   logout() {

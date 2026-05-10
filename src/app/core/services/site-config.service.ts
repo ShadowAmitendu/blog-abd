@@ -73,6 +73,8 @@ export class SiteConfigService {
       availableForWork: doc['availableForWork'],
       authorAvatarUrl: doc['authorAvatarUrl'],
       authorTagline: doc['authorTagline'],
+      contactEmail: doc['contactEmail'],
+      contactNote: doc['contactNote'],
     };
   }
 }

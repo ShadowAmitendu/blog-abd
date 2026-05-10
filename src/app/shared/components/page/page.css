@@ -1,142 +1,258 @@
-/* Provide a premium reading experience */
+/* ═══════════════════════════════════════════════════════════════
+   EDITORIAL BLOG CONTENT — Premium Reading Experience
+   ═══════════════════════════════════════════════════════════════ */
+
 :host {
   display: block;
 }
 
+/* ── Base Typography ─────────────────────────────────────────── */
+
 .blog-content {
   font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
 }
 
-/* ===== DROP CAP on first paragraph ===== */
-.blog-content ::ng-deep p:first-of-type::first-letter {
-  font-family: 'CMU Serif', serif;
+/* ── Drop Cap on first paragraph ─────────────────────────────── */
+
+.blog-content ::ng-deep > p:first-of-type::first-letter {
+  font-family: 'CMU Serif', 'Georgia', serif;
   font-size: 4.5em;
   float: left;
-  line-height: 0.75;
-  margin-right: 0.12em;
-  margin-top: 0.08em;
-  color: #fbbf24; /* amber-400 */
+  line-height: 0.72;
+  margin-right: 0.1em;
+  margin-top: 0.06em;
+  color: #fbbf24;
   font-weight: 700;
 }
 
+/* ── Paragraphs ──────────────────────────────────────────────── */
+
 .blog-content ::ng-deep p {
-  margin-bottom: 1.8em;
-  color: #d6d3d1; /* stone-300 */
+  margin-bottom: 1.6em;
+  color: #d6d3d1;
+  line-height: 1.85;
+}
+
+.blog-content ::ng-deep p + p {
+  margin-top: 0;
+}
+
+/* ── Headings — clear hierarchy with decorative accents ─────── */
+
+.blog-content ::ng-deep h1 {
+  font-family: 'CMU Serif', 'Georgia', serif;
+  font-size: 2.4rem;
+  font-weight: 800;
+  color: #fef3c7; /* amber-100 */
+  margin-top: 3rem;
+  margin-bottom: 1rem;
+  line-height: 1.2;
+  letter-spacing: -0.025em;
+  padding-bottom: 0.6rem;
+  border-bottom: 2px solid rgba(251, 191, 36, 0.15);
 }
 
 .blog-content ::ng-deep h2 {
-  font-family: 'CMU Serif', serif;
-  font-size: 2rem;
+  font-family: 'CMU Serif', 'Georgia', serif;
+  font-size: 1.85rem;
   font-weight: 700;
   color: #fde68a; /* amber-200 */
-  margin-top: 2.5em;
-  margin-bottom: 0.8em;
+  margin-top: 3rem;
+  margin-bottom: 0.75rem;
   line-height: 1.25;
   letter-spacing: -0.02em;
+  position: relative;
+  padding-left: 1rem;
+}
+
+.blog-content ::ng-deep h2::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.15em;
+  bottom: 0.15em;
+  width: 3px;
+  background: linear-gradient(to bottom, #fbbf24, rgba(251, 191, 36, 0.2));
+  border-radius: 3px;
 }
 
 .blog-content ::ng-deep h3 {
-  font-family: 'CMU Serif', serif;
-  font-size: 1.5rem;
+  font-family: 'CMU Serif', 'Georgia', serif;
+  font-size: 1.4rem;
   font-weight: 600;
   color: #fcd34d; /* amber-300 */
-  margin-top: 2em;
-  margin-bottom: 0.6em;
-  line-height: 1.3;
+  margin-top: 2.5rem;
+  margin-bottom: 0.6rem;
+  line-height: 1.35;
 }
 
 .blog-content ::ng-deep h4 {
   font-family: 'Inter', sans-serif;
-  font-size: 1.15rem;
+  font-size: 1rem;
   font-weight: 700;
   color: #fbbf24; /* amber-400 */
-  margin-top: 1.5em;
-  margin-bottom: 0.5em;
+  margin-top: 2rem;
+  margin-bottom: 0.5rem;
   text-transform: uppercase;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.15em;
 }
 
+/* ── Links ───────────────────────────────────────────────────── */
+
 .blog-content ::ng-deep a {
-  color: #fcd34d; /* amber-300 */
+  color: #fcd34d;
   text-decoration: underline;
-  text-underline-offset: 6px;
-  text-decoration-color: rgba(252, 211, 77, 0.4);
-  text-decoration-thickness: 1px;
-  transition: all 0.25s ease;
+  text-underline-offset: 4px;
+  text-decoration-color: rgba(252, 211, 77, 0.35);
+  text-decoration-thickness: 1.5px;
+  transition: all 0.2s ease;
 }
 
 .blog-content ::ng-deep a:hover {
   text-decoration-color: #fcd34d;
-  background-color: rgba(252, 211, 77, 0.1);
+  background-color: rgba(252, 211, 77, 0.08);
+  border-radius: 2px;
 }
 
+/* ── Blockquotes ─────────────────────────────────────────────── */
+
 .blog-content ::ng-deep blockquote {
-  border-left: 3px solid rgba(251, 191, 36, 0.5);
-  padding: 1.25rem 0 1.25rem 2rem;
+  border-left: 4px solid #fbbf24;
+  padding: 1.25rem 1.5rem;
   margin: 2.5rem 0;
-  font-family: 'CMU Serif', serif;
+  font-family: 'CMU Serif', 'Georgia', serif;
   font-style: italic;
-  font-size: 1.35rem;
-  line-height: 1.6;
-  color: #a8a29e;
-  background: linear-gradient(to right, rgba(251, 191, 36, 0.03), transparent);
-  border-radius: 0 0.75rem 0.75rem 0;
+  font-size: 1.25rem;
+  line-height: 1.75;
+  color: #d6d3d1;
+  background: rgba(251, 191, 36, 0.05);
+  border-radius: 0 0.5rem 0.5rem 0;
 }
+
+.blog-content ::ng-deep blockquote p {
+  color: inherit;
+  margin-bottom: 0.75em;
+}
+
+.blog-content ::ng-deep blockquote p:last-child {
+  margin-bottom: 0;
+}
+
+/* ── Unordered Lists ─────────────────────────────────────────── */
 
 .blog-content ::ng-deep ul {
   list-style-type: none;
-  padding-left: 1.5rem;
-  margin-bottom: 2rem;
+  padding-left: 0;
+  margin: 1.5rem 0 2rem;
 }
 
 .blog-content ::ng-deep ul li {
   position: relative;
-  margin-bottom: 0.75rem;
+  padding-left: 1.75rem;
+  margin-bottom: 0.65rem;
+  line-height: 1.75;
+  color: #d6d3d1;
 }
 
 .blog-content ::ng-deep ul li::before {
-  content: '•';
+  content: '';
   position: absolute;
-  left: -1.25rem;
-  color: #fbbf24;
-  font-size: 1.25rem;
-  line-height: 1.5;
+  left: 0.2rem;
+  top: 0.65em;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background-color: #fbbf24;
 }
+
+/* ── Ordered Lists ───────────────────────────────────────────── */
 
 .blog-content ::ng-deep ol {
-  list-style-type: decimal;
-  padding-left: 1.5rem;
-  margin-bottom: 2rem;
-  color: #fbbf24;
+  list-style: none;
+  padding-left: 0;
+  margin: 1.5rem 0 2rem;
+  counter-reset: ol-counter;
 }
 
-.blog-content ::ng-deep ol li span {
+.blog-content ::ng-deep ol li {
+  position: relative;
+  padding-left: 2.25rem;
+  margin-bottom: 0.65rem;
+  line-height: 1.75;
   color: #d6d3d1;
+  counter-increment: ol-counter;
 }
 
-.blog-content ::ng-deep li {
-  margin-bottom: 0.75rem;
-  color: #d6d3d1;
+.blog-content ::ng-deep ol li::before {
+  content: counter(ol-counter);
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1.5rem;
+  height: 1.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.75rem;
+  font-weight: 700;
+  font-family: 'Inter', sans-serif;
+  color: #1c1917;
+  background-color: #fbbf24;
+  border-radius: 50%;
+  line-height: 1;
 }
+
+/* ── Nested lists spacing ────────────────────────────────────── */
+
+.blog-content ::ng-deep li > ul,
+.blog-content ::ng-deep li > ol {
+  margin-top: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+
+/* ── Inline Code ─────────────────────────────────────────────── */
 
 .blog-content ::ng-deep code {
-  font-family: 'JetBrains Mono', monospace;
+  font-family: 'JetBrains Mono', 'Fira Code', monospace;
   background-color: rgba(28, 25, 23, 0.8);
-  padding: 0.2rem 0.4rem;
+  padding: 0.15rem 0.45rem;
   border-radius: 0.375rem;
   font-size: 0.85em;
   color: #fde68a;
   border: 1px solid rgba(251, 191, 36, 0.15);
+  word-break: break-word;
 }
 
+/* ── Code Blocks ─────────────────────────────────────────────── */
+
 .blog-content ::ng-deep pre {
-  background-color: #1c1917;
-  padding: 1.5rem;
+  background-color: #0c0a09;
+  padding: 1.75rem;
   border-radius: 1rem;
   overflow-x: auto;
-  margin: 2rem 0;
-  border: 1px solid rgba(87, 83, 78, 0.4);
-  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.3), 0 8px 10px -6px rgba(0, 0, 0, 0.3);
+  margin: 2.5rem 0;
+  border: 1px solid rgba(87, 83, 78, 0.3);
+  box-shadow:
+    0 0 0 1px rgba(87, 83, 78, 0.1),
+    0 20px 40px -10px rgba(0, 0, 0, 0.5);
+  position: relative;
+}
+
+.blog-content ::ng-deep pre::before {
+  content: '';
+  position: absolute;
+  top: 0.9rem;
+  left: 1.25rem;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: #ef4444;
+  box-shadow:
+    16px 0 0 #eab308,
+    32px 0 0 #22c55e;
 }
 
 .blog-content ::ng-deep pre code {
@@ -146,18 +262,364 @@
   font-size: 0.875rem;
   color: #e7e5e4;
   border: none;
+  line-height: 1.7;
+  display: block;
+  padding-top: 0.75rem;
 }
+
+/* ── Images ──────────────────────────────────────────────────── */
 
 .blog-content ::ng-deep img {
   border-radius: 1rem;
   max-width: 100%;
   height: auto;
-  margin: 2.5rem 0;
-  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+  margin: 2.5rem auto;
+  display: block;
+  box-shadow:
+    0 25px 50px -12px rgba(0, 0, 0, 0.5),
+    0 0 0 1px rgba(87, 83, 78, 0.2);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.blog-content ::ng-deep img:hover {
+  transform: scale(1.01);
+  box-shadow:
+    0 30px 60px -15px rgba(0, 0, 0, 0.6),
+    0 0 0 1px rgba(251, 191, 36, 0.15);
+}
+
+/* ── Horizontal Rules ────────────────────────────────────────── */
+
+.blog-content ::ng-deep hr {
+  border: none;
+  margin: 3.5rem auto;
+  height: 1px;
+  max-width: 120px;
+  background: linear-gradient(to right, transparent, #fbbf24, transparent);
+  opacity: 0.4;
+}
+
+/* ── Tables ──────────────────────────────────────────────────── */
+
+.blog-content ::ng-deep table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 2rem 0;
+  font-size: 0.95rem;
+  border-radius: 0.75rem;
+  overflow: hidden;
   border: 1px solid rgba(87, 83, 78, 0.3);
 }
 
-.blog-content ::ng-deep hr {
-  border-color: rgba(87, 83, 78, 0.5);
-  margin: 3rem 0;
+.blog-content ::ng-deep thead {
+  background-color: rgba(28, 25, 23, 0.9);
 }
+
+.blog-content ::ng-deep th {
+  padding: 0.85rem 1.25rem;
+  text-align: left;
+  font-weight: 700;
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: #fbbf24;
+  border-bottom: 2px solid rgba(251, 191, 36, 0.2);
+}
+
+.blog-content ::ng-deep td {
+  padding: 0.75rem 1.25rem;
+  border-bottom: 1px solid rgba(87, 83, 78, 0.2);
+  color: #d6d3d1;
+}
+
+.blog-content ::ng-deep tbody tr:hover {
+  background-color: rgba(251, 191, 36, 0.03);
+}
+
+/* ── Strong / Bold ───────────────────────────────────────────── */
+
+.blog-content ::ng-deep strong,
+.blog-content ::ng-deep b {
+  font-weight: 700;
+  color: #f5f5f4; /* stone-100 — make bold text pop */
+}
+
+/* ── Emphasis / Italic ───────────────────────────────────────── */
+
+.blog-content ::ng-deep em,
+.blog-content ::ng-deep i {
+  font-style: italic;
+  color: #e7e5e4;
+}
+
+/* ── Strikethrough ───────────────────────────────────────────── */
+
+.blog-content ::ng-deep s,
+.blog-content ::ng-deep del {
+  text-decoration: line-through;
+  text-decoration-color: rgba(168, 162, 158, 0.6);
+  color: #78716c;
+}
+
+/* ── Underline ───────────────────────────────────────────────── */
+
+.blog-content ::ng-deep u {
+  text-underline-offset: 3px;
+  text-decoration-color: rgba(251, 191, 36, 0.4);
+  text-decoration-thickness: 2px;
+}
+
+/* ── Background/Highlight (Quill marker) ─────────────────────── */
+
+.blog-content ::ng-deep span[style*="background-color"] {
+  padding: 0.1em 0.3em;
+  border-radius: 3px;
+}
+
+/* ── Quill Font Sizes ────────────────────────────────────────── */
+
+.blog-content ::ng-deep .ql-size-small {
+  font-size: 0.8em;
+  line-height: 1.7;
+  color: #a8a29e; /* stone-400 — subtler for captions/metadata */
+}
+
+.blog-content ::ng-deep .ql-size-large {
+  font-size: 1.35em;
+  line-height: 1.6;
+  color: #e7e5e4; /* stone-200 — more presence */
+}
+
+.blog-content ::ng-deep .ql-size-huge {
+  font-size: 1.75em;
+  line-height: 1.4;
+  font-weight: 600;
+  color: #f5f5f4; /* stone-100 — promotional weight */
+}
+
+/* Inline font-size fallback from Quill */
+.blog-content ::ng-deep span[style*="font-size: small"] {
+  font-size: 0.8em !important;
+  color: #a8a29e;
+}
+
+.blog-content ::ng-deep span[style*="font-size: large"] {
+  font-size: 1.35em !important;
+  color: #e7e5e4;
+}
+
+.blog-content ::ng-deep span[style*="font-size: huge"] {
+  font-size: 1.75em !important;
+  font-weight: 600;
+  color: #f5f5f4;
+}
+
+/* ── Quill Font Families ─────────────────────────────────────── */
+/* Override Quill's font choices → project fonts:
+   Sans → Inter  |  Serif → CMU Serif  |  Mono → JetBrains Mono */
+
+.blog-content ::ng-deep .ql-font-serif {
+  font-family: 'CMU Serif', 'Georgia', serif !important;
+}
+
+.blog-content ::ng-deep .ql-font-monospace {
+  font-family: 'JetBrains Mono', 'Fira Code', monospace !important;
+  font-size: 0.9em;
+}
+
+/* Inline font-family overrides from Quill */
+.blog-content ::ng-deep :not(.ql-formula)[style*="font-family: Arial"],
+.blog-content ::ng-deep :not(.ql-formula)[style*="font-family: arial"],
+.blog-content ::ng-deep :not(.ql-formula)[style*="font-family: Helvetica"],
+.blog-content ::ng-deep :not(.ql-formula)[style*="font-family: sans-serif"] {
+  font-family: 'Inter', sans-serif !important;
+}
+
+.blog-content ::ng-deep :not(.ql-formula)[style*="font-family: Courier New"],
+.blog-content ::ng-deep :not(.ql-formula)[style*="font-family: courier"],
+.blog-content ::ng-deep :not(.ql-formula)[style*="font-family: monospace"] {
+  font-family: 'JetBrains Mono', 'Fira Code', monospace !important;
+  font-size: 0.9em;
+}
+
+.blog-content ::ng-deep :not(.ql-formula)[style*="font-family: Georgia"],
+.blog-content ::ng-deep :not(.ql-formula)[style*="font-family: georgia"],
+.blog-content ::ng-deep :not(.ql-formula)[style*="font-family: Times"],
+.blog-content ::ng-deep :not(.ql-formula)[style*="font-family: serif"] {
+  font-family: 'CMU Serif', 'Georgia', serif !important;
+}
+
+/* ── Quill Text Alignment ────────────────────────────────────── */
+
+.blog-content ::ng-deep .ql-align-center {
+  text-align: center;
+}
+
+.blog-content ::ng-deep .ql-align-right {
+  text-align: right;
+}
+
+.blog-content ::ng-deep .ql-align-justify {
+  text-align: justify;
+}
+
+/* ── Quill Indent ────────────────────────────────────────────── */
+
+.blog-content ::ng-deep .ql-indent-1 { padding-left: 2em; }
+.blog-content ::ng-deep .ql-indent-2 { padding-left: 4em; }
+.blog-content ::ng-deep .ql-indent-3 { padding-left: 6em; }
+
+/* ═══════════════════════════════════════════════════════════════
+   CODE BLOCK — Copy Button
+   ═══════════════════════════════════════════════════════════════ */
+
+.blog-content ::ng-deep .code-copy-btn {
+  position: absolute;
+  top: 0.65rem;
+  right: 0.75rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 6px;
+  border: 1px solid rgba(87, 83, 78, 0.4);
+  background-color: rgba(28, 25, 23, 0.7);
+  color: #78716c;
+  cursor: pointer;
+  opacity: 0;
+  transition: all 0.2s ease;
+  backdrop-filter: blur(4px);
+  z-index: 10;
+}
+
+.blog-content ::ng-deep pre:hover .code-copy-btn {
+  opacity: 1;
+}
+
+.blog-content ::ng-deep .code-copy-btn:hover {
+  color: #fbbf24;
+  border-color: rgba(251, 191, 36, 0.4);
+  background-color: rgba(251, 191, 36, 0.08);
+}
+
+.blog-content ::ng-deep .code-copy-btn.copied {
+  color: #22c55e;
+  border-color: rgba(34, 197, 94, 0.4);
+  background-color: rgba(34, 197, 94, 0.08);
+  opacity: 1;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   HIGHLIGHT.JS — Dark theme token colors (Atom One Dark inspired)
+   ═══════════════════════════════════════════════════════════════ */
+
+.blog-content ::ng-deep .hljs {
+  background: transparent;
+  color: #e7e5e4;
+}
+
+/* Keywords: if, else, return, const, let, function, class, etc. */
+.blog-content ::ng-deep .hljs-keyword,
+.blog-content ::ng-deep .hljs-selector-tag,
+.blog-content ::ng-deep .hljs-built_in,
+.blog-content ::ng-deep .hljs-type {
+  color: #c678dd; /* purple */
+}
+
+/* Strings */
+.blog-content ::ng-deep .hljs-string,
+.blog-content ::ng-deep .hljs-template-variable,
+.blog-content ::ng-deep .hljs-addition {
+  color: #98c379; /* green */
+}
+
+/* Numbers and constants */
+.blog-content ::ng-deep .hljs-number,
+.blog-content ::ng-deep .hljs-literal {
+  color: #d19a66; /* orange */
+}
+
+/* Comments */
+.blog-content ::ng-deep .hljs-comment,
+.blog-content ::ng-deep .hljs-quote {
+  color: #5c6370; /* grey */
+  font-style: italic;
+}
+
+/* Function names */
+.blog-content ::ng-deep .hljs-title,
+.blog-content ::ng-deep .hljs-title.function_ {
+  color: #61afef; /* blue */
+}
+
+/* Variables, params */
+.blog-content ::ng-deep .hljs-variable,
+.blog-content ::ng-deep .hljs-params {
+  color: #e5c07b; /* yellow */
+}
+
+/* Attributes (HTML) */
+.blog-content ::ng-deep .hljs-attr,
+.blog-content ::ng-deep .hljs-attribute {
+  color: #d19a66; /* orange */
+}
+
+/* Tags (HTML/XML) */
+.blog-content ::ng-deep .hljs-tag {
+  color: #e06c75; /* red */
+}
+
+.blog-content ::ng-deep .hljs-name {
+  color: #e06c75; /* red */
+}
+
+/* Symbols, regex, meta */
+.blog-content ::ng-deep .hljs-symbol,
+.blog-content ::ng-deep .hljs-regexp {
+  color: #56b6c2; /* cyan */
+}
+
+.blog-content ::ng-deep .hljs-meta {
+  color: #61afef;
+}
+
+/* Deletion (diff) */
+.blog-content ::ng-deep .hljs-deletion {
+  color: #e06c75;
+}
+
+/* Emphasis */
+.blog-content ::ng-deep .hljs-emphasis {
+  font-style: italic;
+}
+
+.blog-content ::ng-deep .hljs-strong {
+  font-weight: 700;
+}
+
+/* Subst (template literals) */
+.blog-content ::ng-deep .hljs-subst {
+  color: #e7e5e4;
+}
+
+/* Selector (CSS) */
+.blog-content ::ng-deep .hljs-selector-class {
+  color: #e5c07b;
+}
+
+.blog-content ::ng-deep .hljs-selector-id {
+  color: #61afef;
+}
+
+.blog-content ::ng-deep .hljs-property {
+  color: #e06c75;
+}
+
+/* ── Selection ───────────────────────────────────────────────── */
+
+.blog-content ::ng-deep ::selection {
+  background-color: rgba(251, 191, 36, 0.25);
+  color: #fef3c7;
+}
+

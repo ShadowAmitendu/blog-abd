@@ -13,7 +13,25 @@
         intentional and sustainable.
       </p>
     }
-    <p class="text-sm text-stone-400">Email: hello@example.com</p>
-    <p class="text-xs text-stone-500">Open to feedback and collaborations.</p>
+    <p class="text-sm text-stone-400">
+      Email: <a [href]="'mailto:' + (config()?.contactEmail || 'hello@example.com')" class="text-amber-400 hover:text-amber-300 transition underline underline-offset-4">{{ config()?.contactEmail || 'hello@example.com' }}</a>
+    </p>
+    <p class="text-xs text-stone-500">{{ config()?.contactNote || 'Open to feedback and collaborations.' }}</p>
+
+    <!-- Social Links -->
+    <div class="flex items-center gap-5 pt-4">
+      <a href="https://github.com/amitendudhusiya" target="_blank" rel="noopener noreferrer" class="text-stone-400 hover:text-amber-400 transition transform hover:scale-110">
+        <span class="sr-only">GitHub</span>
+        <ng-icon name="bootstrapGithub" size="22"></ng-icon>
+      </a>
+      <a href="https://linkedin.com/in/amitendu" target="_blank" rel="noopener noreferrer" class="text-stone-400 hover:text-amber-400 transition transform hover:scale-110">
+        <span class="sr-only">LinkedIn</span>
+        <ng-icon name="bootstrapLinkedin" size="22"></ng-icon>
+      </a>
+      <a href="https://twitter.com/amitendudhusiya" target="_blank" rel="noopener noreferrer" class="text-stone-400 hover:text-amber-400 transition transform hover:scale-110">
+        <span class="sr-only">Twitter</span>
+        <ng-icon name="bootstrapTwitterX" size="22"></ng-icon>
+      </a>
+    </div>
   </section>
 </main>

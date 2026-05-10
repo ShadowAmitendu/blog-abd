@@ -19,6 +19,7 @@
     [authorTagline]="config()?.authorTagline || 'Author / Engineer'"
     [coverImage]="post.coverImage"
     [titleFont]="post.titleFont || ''"
+    [viewCount]="viewCount()"
   >
     <!-- RENDER PARSED MARKDOWN -->
     <div [innerHTML]="parsedBody"></div>

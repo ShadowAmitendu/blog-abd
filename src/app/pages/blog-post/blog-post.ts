@@ -7,6 +7,7 @@ import { Page } from '../../shared/components/page/page';
 import { IBlogPost } from '../../core/models/blog-post.interface';
 import { BlogFacade } from '../../core/services/blog-facade.service';
 import { SiteConfigService } from '../../core/services/site-config.service';
+import { ViewCounterService } from '../../core/services/view-counter';
 import { environment } from '../../../environments/environment';
 
 @Component({
@@ -20,6 +21,7 @@ export class BlogPostPage implements OnInit {
   private titleService = inject(Title);
   private blogService = inject(BlogFacade);
   private siteConfigService = inject(SiteConfigService);
+  private viewCounter = inject(ViewCounterService);
   private sanitizer = inject(DomSanitizer);
 
   config = this.siteConfigService.config;
@@ -27,6 +29,7 @@ export class BlogPostPage implements OnInit {
   post?: IBlogPost;
   parsedBody: SafeHtml | null = null;
   isLoading = signal(true);
+  viewCount = signal(0);
 
   async ngOnInit() {
     this.isLoading.set(true);
@@ -40,6 +43,11 @@ export class BlogPostPage implements OnInit {
         // Body is HTML from WYSIWYG editor
         const htmlBody = this.post.body.join('');
         this.parsedBody = this.sanitizer.bypassSecurityTrustHtml(htmlBody);
+
+        // Record view (non-blocking)
+        this.viewCounter.recordView(this.post.slug).then(count => {
+          this.viewCount.set(count);
+        });
       }
     }
     this.isLoading.set(false);

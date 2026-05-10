@@ -9,4 +9,6 @@ export interface ISiteConfig {
   readonly availableForWork: boolean;
   readonly authorAvatarUrl?: string;
   readonly authorTagline?: string;
+  readonly contactEmail?: string;
+  readonly contactNote?: string;
 }

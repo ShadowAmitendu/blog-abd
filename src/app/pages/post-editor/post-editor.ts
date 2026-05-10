@@ -9,6 +9,10 @@ import { Button } from '../../shared/components/button/button';
 import { FormField } from '../../shared/components/form-field/form-field';
 import { QuillModule } from 'ngx-quill';
 import { marked } from 'marked';
+import katex from 'katex';
+
+// Make katex globally available for Quill formula module
+(window as any).katex = katex;
 
 @Component({
   selector: 'app-post-editor',
@@ -52,7 +56,7 @@ export class PostEditor implements OnInit {
       [{ 'indent': '-1' }, { 'indent': '+1' }],
       [{ 'direction': 'rtl' }, { 'align': [] }],
       ['blockquote', 'code-block'],
-      ['link', 'image', 'video'],
+      ['link', 'image', 'video', 'formula'],
       ['clean']
     ]
   };
