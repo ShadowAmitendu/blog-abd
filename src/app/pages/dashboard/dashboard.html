@@ -199,8 +199,37 @@
               >
             </div>
           } @else {
+            <!-- MOBILE VIEW: Cards (hidden on md and up) -->
+            <div class="md:hidden space-y-4">
+              @for (post of paginatedPosts(); track post.$id) {
+                <div class="bg-stone-900/40 border border-stone-800/70 rounded-2xl p-5 shadow-lg">
+                  <div class="flex justify-between items-start mb-3">
+                    <h3 class="font-sans font-bold text-lg text-stone-200 leading-tight">
+                      {{ post.title }}
+                    </h3>
+                    <div class="flex items-center gap-1.5 text-stone-400 text-sm font-mono shrink-0 ml-4">
+                      <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.64 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.64 0-8.573-3.007-9.963-7.178z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                      </svg>
+                      {{ viewCounts().get(post.slug) || 0 }}
+                    </div>
+                  </div>
+                  <div class="flex items-center justify-between mt-6 pt-4 border-t border-stone-800/50">
+                    <span class="text-xs text-stone-500 font-mono uppercase tracking-wider">{{ post.date }}</span>
+                    <div class="flex items-center gap-4">
+                      <a [routerLink]="['/dashboard/post', post.$id]" 
+                         class="text-amber-400 hover:text-amber-300 font-bold uppercase text-xs tracking-widest">Edit</a>
+                      <button (click)="openDeleteModal(post)" 
+                              class="text-red-400 hover:text-red-300 font-bold uppercase text-xs tracking-widest">Delete</button>
+                    </div>
+                  </div>
+                </div>
+              }
+            </div>
+
+            <!-- DESKTOP VIEW: Table (hidden on mobile) -->
             <div
-              class="overflow-x-auto rounded-xl border border-stone-800/70 bg-stone-900/40 shadow-xl shadow-black/20"
+              class="hidden md:block overflow-x-auto rounded-xl border border-stone-800/70 bg-stone-900/40 shadow-xl shadow-black/20"
             >
               <table class="w-full text-left text-sm text-stone-300">
                 <thead class="bg-stone-800/50 text-xs uppercase tracking-widest text-stone-400">
@@ -214,11 +243,11 @@
                 <tbody class="divide-y divide-stone-800/50">
                   @for (post of paginatedPosts(); track post.$id) {
                     <tr class="hover:bg-stone-800/30 transition-colors">
-                      <td class="px-6 py-4 font-sans font-bold text-base text-stone-200">
-                        {{ post.title }}
+                      <td class="px-6 py-4 font-sans font-bold text-base text-stone-200 max-w-xs xl:max-w-md">
+                        <div class="truncate" [title]="post.title">{{ post.title }}</div>
                       </td>
-                      <td class="px-6 py-4 text-stone-400">{{ post.date }}</td>
-                      <td class="px-6 py-4 text-center">
+                      <td class="px-6 py-4 text-stone-400 whitespace-nowrap">{{ post.date }}</td>
+                      <td class="px-6 py-4 text-center whitespace-nowrap">
                         <span class="inline-flex items-center gap-1.5 text-stone-400">
                           <svg
                             class="w-3.5 h-3.5"
@@ -241,7 +270,7 @@
                           {{ viewCounts().get(post.slug) || 0 | number }}
                         </span>
                       </td>
-                      <td class="px-6 py-4 text-right space-x-4">
+                      <td class="px-6 py-4 text-right space-x-4 whitespace-nowrap">
                         <a
                           [routerLink]="['/dashboard/post', post.$id]"
                           class="text-amber-400 hover:text-amber-300 transition font-bold tracking-widest uppercase text-xs inline-block"
@@ -259,6 +288,7 @@
                 </tbody>
               </table>
             </div>
+          }
 
             <div
               class="mt-6 flex flex-col sm:flex-row items-center justify-between border-t border-stone-800/70 pt-6 gap-4"
@@ -298,9 +328,8 @@
                 </div>
               }
             </div>
-          }
-        </div>
-      }
+          </div>
+        }
 
       <!-- ========== SITE CONFIG TAB ========== -->
       @if (activeTab() === 'site_config') {
@@ -628,9 +657,17 @@
                   <app-button
                     type="submit"
                     variant="primary"
-                    [disabled]="passwordForm.invalid || isSaving()"
+                    [disabled]="passwordForm.invalid || passwordForm.pristine || isSaving()"
                   >
-                    {{ isSaving() ? 'Updating...' : 'Update Password' }}
+                    @if (isSaving()) {
+                      <svg class="animate-spin -ml-1 mr-2 h-4 w-4 text-stone-900 inline" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                      </svg>
+                      Updating...
+                    } @else {
+                      Update Password
+                    }
                   </app-button>
                 </div>
               </form>
@@ -697,7 +734,15 @@
                   (btnClick)="removeAuthenticator()"
                   [disabled]="isSaving()"
                 >
-                  {{ isSaving() ? 'Removing...' : 'Unlink Authenticator' }}
+                  @if (isSaving()) {
+                    <svg class="animate-spin -ml-1 mr-2 h-4 w-4 text-stone-900 inline" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                      <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                      <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                    </svg>
+                    Removing...
+                  } @else {
+                    Unlink Authenticator
+                  }
                 </app-button>
               </div>
             } @else {
@@ -707,7 +752,15 @@
                   (btnClick)="setupAuthenticator()"
                   [disabled]="isSaving()"
                 >
-                  {{ isSaving() ? 'Generating...' : '🔑 Configure Authenticator' }}
+                  @if (isSaving()) {
+                    <svg class="animate-spin -ml-1 mr-2 h-4 w-4 text-amber-400 inline" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                      <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                      <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                    </svg>
+                    Generating...
+                  } @else {
+                    🔑 Configure Authenticator
+                  }
                 </app-button>
               } @else {
                 <div class="flex flex-col lg:flex-row gap-8 items-start bg-stone-950/30 border border-stone-800/50 rounded-2xl p-6">
@@ -750,7 +803,15 @@
                         variant="primary"
                         [disabled]="authForm.invalid || isSaving()"
                       >
-                        {{ isSaving() ? 'Verify & Enable' : 'Verify & Enable' }}
+                        @if (isSaving()) {
+                          <svg class="animate-spin -ml-1 mr-2 h-4 w-4 text-stone-900 inline" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                          </svg>
+                          Verifying...
+                        } @else {
+                          Verify & Enable
+                        }
                       </app-button>
                     </form>
                   </div>
@@ -876,9 +937,17 @@
                   <app-button
                     type="submit"
                     variant="primary"
-                    [disabled]="emailForm.invalid || isSaving()"
+                    [disabled]="emailForm.invalid || emailForm.pristine || isSaving()"
                   >
-                    {{ isSaving() ? 'Saving...' : 'Update Email' }}
+                    @if (isSaving()) {
+                      <svg class="animate-spin -ml-1 mr-2 h-4 w-4 text-stone-900 inline" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                      </svg>
+                      Saving...
+                    } @else {
+                      Update Email
+                    }
                   </app-button>
                 </div>
               </form>
@@ -936,9 +1005,17 @@
                   <app-button
                     type="submit"
                     variant="primary"
-                    [disabled]="phoneForm.invalid || isSaving()"
+                    [disabled]="phoneForm.invalid || phoneForm.pristine || isSaving()"
                   >
-                    {{ isSaving() ? 'Saving...' : 'Update Phone' }}
+                    @if (isSaving()) {
+                      <svg class="animate-spin -ml-1 mr-2 h-4 w-4 text-stone-900 inline" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                      </svg>
+                      Saving...
+                    } @else {
+                      Update Phone
+                    }
                   </app-button>
                 </div>
               </form>

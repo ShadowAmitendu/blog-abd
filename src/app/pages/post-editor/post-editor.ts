@@ -31,11 +31,8 @@ export class PostEditor implements OnInit {
   isLoading = signal(false);
   isSaving = signal(false);
   selectedFile: File | null = null;
-  selectedAudioFile: File | null = null;
   currentCoverImageUrl = signal<string>('');
-  currentAudioUrl = signal<string>('');
   previewImageUrl = signal<string | null>(null);
-  previewAudioUrl = signal<string | null>(null);
   showSuccessModal = signal(false);
   errorMessage = signal('');
 
@@ -117,9 +114,6 @@ export class PostEditor implements OnInit {
         if (post.coverImage) {
           this.currentCoverImageUrl.set(post.coverImage);
         }
-        if (post.audioUrl) {
-          this.currentAudioUrl.set(post.audioUrl);
-        }
         // Load the selected font for preview
         this.loadPreviewFont();
       }
@@ -185,38 +179,16 @@ export class PostEditor implements OnInit {
     this.currentCoverImageUrl.set('');
   }
 
-  onAudioSelected(event: any) {
-    const file = event.target.files[0];
-    if (file) {
-      this.selectedAudioFile = file;
-      this.previewAudioUrl.set(URL.createObjectURL(file));
-    }
-  }
-
-  clearSelectedAudio() {
-    this.selectedAudioFile = null;
-    if (this.previewAudioUrl()) {
-      URL.revokeObjectURL(this.previewAudioUrl()!);
-      this.previewAudioUrl.set(null);
-    }
-    this.currentAudioUrl.set('');
-  }
-
   async onSave() {
     if (this.postForm.invalid) return;
 
     this.isSaving.set(true);
     try {
       let finalCoverImage = this.currentCoverImageUrl();
-      let finalAudioUrl = this.currentAudioUrl();
 
       if (this.selectedFile) {
         const nameHint = this.postForm.get('title')?.value || undefined;
         finalCoverImage = await this.blogService.uploadImage(this.selectedFile, { filenameHint: nameHint });
-      }
-
-      if (this.selectedAudioFile) {
-        finalAudioUrl = await this.blogService.uploadAudio(this.selectedAudioFile);
       }
 
       const formVal = this.postForm.value;
@@ -229,8 +201,7 @@ export class PostEditor implements OnInit {
         excerpt: formVal.excerpt!,
         body: [formVal.body!],
         coverImage: finalCoverImage || undefined,
-        titleFont: formVal.titleFont || undefined,
-        audioUrl: finalAudioUrl || undefined
+        titleFont: formVal.titleFont || undefined
       };
 
       if (this.isEditing && this.postId) {

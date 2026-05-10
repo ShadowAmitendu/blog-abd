@@ -16,7 +16,6 @@ export interface IBlogPost {
   readonly authorAvatar?: string;
   readonly coverImage?: string;
   readonly titleFont?: string;
-  readonly audioUrl?: string;
 }
 
 /**
@@ -34,7 +33,6 @@ export interface ICreatePostPayload {
   readonly authorName: string;
   readonly coverImage?: string;
   readonly titleFont?: string;
-  readonly audioUrl?: string;
 }
 
 /**

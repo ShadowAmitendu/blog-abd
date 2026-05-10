@@ -100,8 +100,7 @@ export class AuthService {
    */
   async login(email: string, passwordPlain: string): Promise<{ success: boolean; requiresMfa?: boolean }> {
     try {
-      const hashedPassword = await this.hashPassword(passwordPlain);
-      await this.appwrite.account.createEmailPasswordSession(email, hashedPassword);
+      await this.appwrite.account.createEmailPasswordSession(email, passwordPlain);
       localStorage.setItem('isLoggedIn', 'true');
       await this.checkSession();
       this.router.navigate(['/dashboard']);
@@ -193,9 +192,7 @@ export class AuthService {
    */
   async updatePassword(newPasswordPlain: string, oldPasswordPlain: string): Promise<boolean> {
     try {
-      const newHashed = await this.hashPassword(newPasswordPlain);
-      const oldHashed = await this.hashPassword(oldPasswordPlain);
-      await this.appwrite.account.updatePassword(newHashed, oldHashed);
+      await this.appwrite.account.updatePassword(newPasswordPlain, oldPasswordPlain);
       return true;
     } catch (error) {
       console.error('Password update failed:', error);
@@ -222,8 +219,7 @@ export class AuthService {
    */
   async updateEmail(email: string, passwordPlain: string): Promise<boolean> {
     try {
-      const hashedPassword = await this.hashPassword(passwordPlain);
-      await this.appwrite.account.updateEmail(email, hashedPassword);
+      await this.appwrite.account.updateEmail(email, passwordPlain);
       await this.checkSession();
       return true;
     } catch (error) {
@@ -251,8 +247,7 @@ export class AuthService {
    */
   async updatePhone(phone: string, passwordPlain: string): Promise<boolean> {
     try {
-      const hashedPassword = await this.hashPassword(passwordPlain);
-      await this.appwrite.account.updatePhone(phone, hashedPassword);
+      await this.appwrite.account.updatePhone(phone, passwordPlain);
       await this.checkSession();
       return true;
     } catch (error) {
@@ -307,16 +302,5 @@ export class AuthService {
    */
   async getAuthenticatorQr(uri: string): Promise<string> {
     return QRCode.toDataURL(uri, { width: 400, margin: 2 });
-  }
-  // ─── Private Helpers ──────────────────────────────────────────
-
-  /**
-   * Hashes a plaintext password using SHA-256.
-   */
-  private async hashPassword(password: string): Promise<string> {
-    const msgBuffer = new TextEncoder().encode(password);
-    const hashBuffer = await crypto.subtle.digest('SHA-256', msgBuffer);
-    const hashArray = Array.from(new Uint8Array(hashBuffer));
-    return hashArray.map((b) => b.toString(16).padStart(2, '0')).join('');
   }
 }
