@@ -127,7 +127,8 @@ export class Home implements OnInit {
   recentPosts = signal<IBlogPost[]>([]);
 
   async ngOnInit() {
-    const posts = await this.blogService.getPosts();
-    this.recentPosts.set(posts.slice(0, 3));
+    const allPosts = await this.blogService.getPosts();
+    const publishedPosts = allPosts.filter((p) => p.isPublished !== false);
+    this.recentPosts.set(publishedPosts.slice(0, 3));
   }
 }

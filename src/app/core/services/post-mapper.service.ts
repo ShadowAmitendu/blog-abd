@@ -36,6 +36,7 @@ export class PostMapper {
       authorAvatar: '/images/amitendu.jpg',
       coverImage: doc['coverImage'] || DEFAULT_COVER_IMAGE,
       titleFont: doc['titleFont'] || '',
+      isPublished: doc['isPublished'] ?? true,
     };
   }
 

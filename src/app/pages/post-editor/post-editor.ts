@@ -105,6 +105,7 @@ export class PostEditor implements OnInit {
     authorName: [this.auth.currentUser()?.name || 'Amitendu', Validators.required],
     excerpt: ['', Validators.required],
     body: ['', Validators.required],
+    isPublished: [true],
   });
 
   async ngOnInit() {
@@ -129,7 +130,8 @@ export class PostEditor implements OnInit {
             titleFont: post.titleFont || '',
             authorName: post.authorName,
             excerpt: post.excerpt,
-            body: bodyHtml
+            body: bodyHtml,
+            isPublished: post.isPublished ?? true
           });
         if (post.coverImage) {
           this.currentCoverImageUrl.set(post.coverImage);
@@ -361,7 +363,8 @@ export class PostEditor implements OnInit {
         excerpt: formVal.excerpt!,
         body: this.chunkBody(formVal.body!),
         coverImage: finalCoverImage || undefined,
-        titleFont: formVal.titleFont || undefined
+        titleFont: formVal.titleFont || undefined,
+        isPublished: formVal.isPublished ?? true
       };
 
       if (this.isEditing && this.postId) {

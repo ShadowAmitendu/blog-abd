@@ -42,9 +42,13 @@
             <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
             <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
           </svg>
-          Publishing...
+          {{ postForm.get('isPublished')?.value ? 'Publishing...' : 'Saving...' }}
         } @else {
-          {{ isEditing ? 'Update Post' : 'Publish Post' }}
+          @if (postForm.get('isPublished')?.value) {
+            {{ isEditing ? 'Update Post' : 'Publish Post' }}
+          } @else {
+            {{ isEditing ? 'Update Draft' : 'Save as Draft' }}
+          }
         }
       </app-button>
       
@@ -213,6 +217,18 @@
           </div>
         </div>
 
+        <!-- Published Toggle -->
+        <div class="flex items-center justify-between p-4 bg-stone-950 border border-stone-800 rounded-lg">
+          <div>
+            <p class="text-sm font-bold tracking-widest uppercase text-stone-200">Publish Post</p>
+            <p class="text-xs text-stone-500">If disabled, the post will be saved as a draft.</p>
+          </div>
+          <label class="relative inline-flex items-center cursor-pointer">
+            <input type="checkbox" formControlName="isPublished" class="sr-only peer">
+            <div class="w-11 h-6 bg-stone-800 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-stone-300 after:border-stone-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-amber-500"></div>
+          </label>
+        </div>
+
         <app-form-field
           label="Author Name"
           formControlName="authorName"
@@ -268,9 +284,13 @@
         <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
         <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
       </svg>
-      Publishing...
+      {{ postForm.get('isPublished')?.value ? 'Publishing...' : 'Saving...' }}
     } @else {
-      {{ isEditing ? 'Update Post' : 'Publish Post' }}
+      @if (postForm.get('isPublished')?.value) {
+        {{ isEditing ? 'Update Post' : 'Publish Post' }}
+      } @else {
+        {{ isEditing ? 'Update Draft' : 'Save as Draft' }}
+      }
     }
   </app-button>
   @if (postForm.invalid) {
@@ -285,7 +305,9 @@
       <div class="absolute inset-0 rounded-full border-4 border-stone-800"></div>
       <div class="absolute inset-0 rounded-full border-4 border-t-amber-400 animate-spin"></div>
     </div>
-    <p class="text-stone-300 font-serif text-xl">Publishing your post...</p>
+    <p class="text-stone-300 font-serif text-xl">
+      {{ postForm.get('isPublished')?.value ? 'Publishing your post...' : 'Saving your draft...' }}
+    </p>
     <p class="text-stone-500 text-sm mt-2">Compressing images &amp; saving to database</p>
   </div>
 }
@@ -300,9 +322,15 @@
         </svg>
       </div>
       <h2 class="text-2xl font-serif text-stone-100 font-bold mb-2">
-        {{ isEditing ? 'Post Updated!' : 'Post Published!' }}
+        @if (postForm.get('isPublished')?.value) {
+          {{ isEditing ? 'Post Updated!' : 'Post Published!' }}
+        } @else {
+          {{ isEditing ? 'Draft Updated!' : 'Draft Saved!' }}
+        }
       </h2>
-      <p class="text-stone-400 mb-8">Your post has been successfully {{ isEditing ? 'updated' : 'published' }} and is now live.</p>
+      <p class="text-stone-400 mb-8">
+        Your post has been successfully {{ isEditing ? 'updated' : (postForm.get('isPublished')?.value ? 'published' : 'saved as a draft') }}.
+      </p>
       <app-button variant="primary" size="lg" (btnClick)="goToDashboard()">
         Back to Dashboard
       </app-button>

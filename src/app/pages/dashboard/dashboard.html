@@ -206,6 +206,9 @@
                   <div class="flex justify-between items-start mb-3">
                     <h3 class="font-sans font-bold text-lg text-stone-200 leading-tight">
                       {{ post.title }}
+                      @if (!post.isPublished) {
+                        <span class="ml-2 inline-flex items-center rounded-md bg-stone-800 px-2 py-0.5 text-[10px] font-bold text-stone-300 ring-1 ring-inset ring-stone-700/50 uppercase tracking-widest align-middle">Draft</span>
+                      }
                     </h3>
                     <div class="flex items-center gap-1.5 text-stone-400 text-sm font-mono shrink-0 ml-4">
                       <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
@@ -244,7 +247,12 @@
                   @for (post of paginatedPosts(); track post.$id) {
                     <tr class="hover:bg-stone-800/30 transition-colors">
                       <td class="px-6 py-4 font-sans font-bold text-base text-stone-200 max-w-xs xl:max-w-md">
-                        <div class="truncate" [title]="post.title">{{ post.title }}</div>
+                        <div class="truncate flex items-center gap-2" [title]="post.title">
+                          <span class="truncate">{{ post.title }}</span>
+                          @if (!post.isPublished) {
+                            <span class="shrink-0 inline-flex items-center rounded-md bg-stone-800 px-2 py-0.5 text-[10px] font-bold text-stone-300 ring-1 ring-inset ring-stone-700/50 uppercase tracking-widest">Draft</span>
+                          }
+                        </div>
                       </td>
                       <td class="px-6 py-4 text-stone-400 whitespace-nowrap">{{ post.date }}</td>
                       <td class="px-6 py-4 text-center whitespace-nowrap">

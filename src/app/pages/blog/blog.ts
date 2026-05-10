@@ -50,7 +50,8 @@ export class Blog implements OnInit {
 
   async ngOnInit() {
     this.isLoading.set(true);
-    this.posts = await this.blogService.getPosts();
+    const allPosts = await this.blogService.getPosts();
+    this.posts = allPosts.filter(p => p.isPublished !== false);
     this.isLoading.set(false);
   }
 
