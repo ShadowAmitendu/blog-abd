@@ -5,11 +5,10 @@ import { SiteConfigService } from '../../../../core/services/site-config.service
 import { BlogFacade } from '../../../../core/services/blog-facade.service';
 import { Button } from '../../../../shared/components/button/button';
 import { FormField } from '../../../../shared/components/form-field/form-field';
-import { ImageCropper } from '../../../../shared/components/image-cropper/image-cropper';
 
 @Component({
   selector: 'app-site-content',
-  imports: [CommonModule, ReactiveFormsModule, Button, FormField, ImageCropper],
+  imports: [CommonModule, ReactiveFormsModule, Button, FormField],
   templateUrl: './site-content.html'
 })
 export class SiteContent {

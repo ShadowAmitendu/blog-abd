@@ -3,7 +3,7 @@ import { Component, ElementRef, OnInit, inject, Renderer2 } from '@angular/core'
 @Component({
   selector: 'app-giscus',
   standalone: true,
-  template: '<div class="giscus-container border border-stone-800/70 rounded-2xl p-6 bg-stone-900/40"></div>'
+  template: '<div class="giscus-container"></div>'
 })
 export class GiscusComponent implements OnInit {
   private el = inject(ElementRef);
@@ -12,10 +12,10 @@ export class GiscusComponent implements OnInit {
   ngOnInit(): void {
     const script = this.renderer.createElement('script');
     script.src = 'https://giscus.app/client.js';
-    script.setAttribute('data-repo', 'ShadowAmitendu/blog-abd'); // Adjust if this isn't the correct repo
-    script.setAttribute('data-repo-id', 'R_kgDOM7gOyw'); // Usually needed, but might fallback to repo
+    script.setAttribute('data-repo', 'ShadowAmitendu/comments');
+    script.setAttribute('data-repo-id', 'R_kgDOM7wZ8A');
     script.setAttribute('data-category', 'Announcements');
-    script.setAttribute('data-category-id', 'DIC_kwDOM7gOy84Cj1gO');
+    script.setAttribute('data-category-id', 'DIC_kwDOM7wZ8M4Cj12b');
     script.setAttribute('data-mapping', 'pathname');
     script.setAttribute('data-strict', '0');
     script.setAttribute('data-reactions-enabled', '1');
