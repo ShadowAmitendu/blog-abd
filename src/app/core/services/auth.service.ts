@@ -9,6 +9,9 @@ import QRCode from 'qrcode';
  *
  * Exposes reactive signals for the current user and loading state,
  * plus methods for login, logout, password updates, and session checks.
+ *
+ * Passwords are sent as plaintext over HTTPS — Appwrite handles
+ * secure Argon2 hashing on the server side.
  */
 @Injectable({
   providedIn: 'root'
@@ -98,9 +101,9 @@ export class AuthService {
    * Authenticates the user with email and password.
    * Redirects to /dashboard on success unless MFA is required.
    */
-  async login(email: string, passwordPlain: string): Promise<{ success: boolean; requiresMfa?: boolean }> {
+  async login(email: string, password: string): Promise<{ success: boolean; requiresMfa?: boolean }> {
     try {
-      await this.appwrite.account.createEmailPasswordSession(email, passwordPlain);
+      await this.appwrite.account.createEmailPasswordSession(email, password);
       localStorage.setItem('isLoggedIn', 'true');
       await this.checkSession();
       this.router.navigate(['/dashboard']);
@@ -190,9 +193,9 @@ export class AuthService {
   /**
    * Updates the user's password.
    */
-  async updatePassword(newPasswordPlain: string, oldPasswordPlain: string): Promise<boolean> {
+  async updatePassword(newPassword: string, oldPassword: string): Promise<boolean> {
     try {
-      await this.appwrite.account.updatePassword(newPasswordPlain, oldPasswordPlain);
+      await this.appwrite.account.updatePassword(newPassword, oldPassword);
       return true;
     } catch (error) {
       console.error('Password update failed:', error);
@@ -215,11 +218,11 @@ export class AuthService {
   }
 
   /**
-   * Updates the user's email. Requires the current password.
+   * Updates the user's email. Requires the current password for verification.
    */
-  async updateEmail(email: string, passwordPlain: string): Promise<boolean> {
+  async updateEmail(email: string, password: string): Promise<boolean> {
     try {
-      await this.appwrite.account.updateEmail(email, passwordPlain);
+      await this.appwrite.account.updateEmail(email, password);
       await this.checkSession();
       return true;
     } catch (error) {
@@ -245,9 +248,9 @@ export class AuthService {
    * Updates the user's phone number. Requires the current password.
    * Phone must be in E.164 format (e.g. +12065550100).
    */
-  async updatePhone(phone: string, passwordPlain: string): Promise<boolean> {
+  async updatePhone(phone: string, password: string): Promise<boolean> {
     try {
-      await this.appwrite.account.updatePhone(phone, passwordPlain);
+      await this.appwrite.account.updatePhone(phone, password);
       await this.checkSession();
       return true;
     } catch (error) {

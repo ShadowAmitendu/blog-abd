@@ -124,6 +124,12 @@ export class Dashboard implements OnInit {
     otp: ['', [Validators.required, Validators.minLength(6), Validators.maxLength(6)]]
   });
 
+  // Authenticator Removal (requires challenge verification first)
+  showRemoveAuthForm = signal(false);
+  removeAuthForm = this.fb.group({
+    otp: ['', [Validators.required, Validators.minLength(6), Validators.maxLength(6)]]
+  });
+
   mfaMessage = signal<{ type: 'success' | 'error', text: string } | null>(null);
 
   mfaRequired = computed(() => {
@@ -280,16 +286,43 @@ export class Dashboard implements OnInit {
     this.authForm.reset();
   }
 
-  async removeAuthenticator() {
+  /** Shows the OTP verification form required before removing an authenticator. */
+  startRemoveAuthenticator() {
+    this.showRemoveAuthForm.set(true);
+    this.authSetupMessage.set(null);
+    this.removeAuthForm.reset();
+  }
+
+  /** Hides the remove-authenticator verification form. */
+  cancelRemoveAuthenticator() {
+    this.showRemoveAuthForm.set(false);
+    this.authSetupMessage.set(null);
+    this.removeAuthForm.reset();
+  }
+
+  /**
+   * Verifies the TOTP code via an MFA challenge, then removes the authenticator.
+   * Appwrite requires a recently verified challenge before deletion.
+   */
+  async confirmRemoveAuthenticator() {
+    if (this.removeAuthForm.invalid) return;
     this.isSaving.set(true);
     this.authSetupMessage.set(null);
     try {
+      // Step 1: Create and verify an MFA challenge to satisfy Appwrite's security requirement
+      const { challengeId } = await this.auth.sendMfaChallenge();
+      await this.auth.verifyMfa(challengeId, this.removeAuthForm.value.otp!);
+
+      // Step 2: Now we can safely delete the authenticator
       await this.auth.removeAuthenticator();
+
       this.authSetupMessage.set({ type: 'success', text: 'Authenticator app successfully removed.' });
       this.authQrCode.set(null);
       this.authSecret.set(null);
+      this.showRemoveAuthForm.set(false);
+      this.removeAuthForm.reset();
     } catch (error: any) {
-      this.authSetupMessage.set({ type: 'error', text: error.message || 'Failed to remove authenticator.' });
+      this.authSetupMessage.set({ type: 'error', text: error.message || 'Invalid code or failed to remove authenticator.' });
     } finally {
       this.isSaving.set(false);
     }

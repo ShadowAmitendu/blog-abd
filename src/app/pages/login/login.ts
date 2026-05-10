@@ -49,6 +49,12 @@ export class Login {
   errorMsg = signal('');
   mfaChallengeId = signal<string | null>(null);
   mfaProviderType = signal<'totp' | 'email' | 'phone' | null>(null);
+  showPassword = signal(false);
+
+  /** Toggles password field visibility between text and dots. */
+  togglePasswordVisibility() {
+    this.showPassword.update(v => !v);
+  }
 
   async onSubmit() {
     if (this.loginForm.invalid) return;
@@ -90,5 +96,13 @@ export class Login {
     } finally {
       this.isSubmitting.set(false);
     }
+  }
+
+  /** Cancels MFA and goes back to the login form. */
+  cancelMfa() {
+    this.mfaChallengeId.set(null);
+    this.mfaProviderType.set(null);
+    this.errorMsg.set('');
+    this.mfaForm.reset();
   }
 }

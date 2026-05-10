@@ -724,27 +724,60 @@
             }
 
             @if (auth.mfaFactors()?.totp) {
-              <div class="bg-stone-950 border border-stone-800 rounded-xl p-5 flex flex-col md:flex-row items-center justify-between gap-4">
-                <div class="text-center md:text-left">
-                  <h3 class="text-stone-200 font-serif font-bold text-base mb-1">Your Authenticator is Connected</h3>
-                  <p class="text-xs text-stone-500">To switch apps or stop using TOTP, you can unlink the current authenticator.</p>
-                </div>
-                <app-button
-                  variant="danger"
-                  (btnClick)="removeAuthenticator()"
-                  [disabled]="isSaving()"
-                >
-                  @if (isSaving()) {
-                    <svg class="animate-spin -ml-1 mr-2 h-4 w-4 text-stone-900 inline" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                      <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-                      <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-                    </svg>
-                    Removing...
-                  } @else {
+              @if (!showRemoveAuthForm()) {
+                <!-- Default state: show status and Unlink button -->
+                <div class="bg-stone-950 border border-stone-800 rounded-xl p-5 flex flex-col md:flex-row items-center justify-between gap-4">
+                  <div class="text-center md:text-left">
+                    <h3 class="text-stone-200 font-serif font-bold text-base mb-1">Your Authenticator is Connected</h3>
+                    <p class="text-xs text-stone-500">To switch apps or stop using TOTP, you can unlink the current authenticator.</p>
+                  </div>
+                  <app-button
+                    variant="danger"
+                    (btnClick)="startRemoveAuthenticator()"
+                    [disabled]="isSaving()"
+                  >
                     Unlink Authenticator
-                  }
-                </app-button>
-              </div>
+                  </app-button>
+                </div>
+              } @else {
+                <!-- Verification step: ask for TOTP code before removing -->
+                <div class="bg-red-500/5 border border-red-500/30 rounded-xl p-6">
+                  <h3 class="text-red-400 font-serif font-bold text-base mb-2">Confirm Authenticator Removal</h3>
+                  <p class="text-xs text-stone-400 mb-5">
+                    For security, enter a 6-digit code from your authenticator app to confirm removal.
+                  </p>
+                  <form [formGroup]="removeAuthForm" (ngSubmit)="confirmRemoveAuthenticator()" class="space-y-4">
+                    <app-form-field
+                      label="Authenticator Code"
+                      placeholder="000000"
+                      formControlName="otp"
+                      fieldId="removeAuthOtp"
+                    ></app-form-field>
+                    <div class="flex items-center gap-3">
+                      <app-button
+                        type="submit"
+                        variant="danger"
+                        [disabled]="removeAuthForm.invalid || isSaving()"
+                      >
+                        @if (isSaving()) {
+                          <svg class="animate-spin -ml-1 mr-2 h-4 w-4 text-white inline" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                          </svg>
+                          Removing...
+                        } @else {
+                          Confirm Removal
+                        }
+                      </app-button>
+                      <app-button
+                        variant="ghost"
+                        (btnClick)="cancelRemoveAuthenticator()"
+                        [disabled]="isSaving()"
+                      >Cancel</app-button>
+                    </div>
+                  </form>
+                </div>
+              }
             } @else {
               @if (!authQrCode()) {
                 <app-button
