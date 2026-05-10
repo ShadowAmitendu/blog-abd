@@ -35,6 +35,7 @@ export class PostMapper {
       excerpt: doc['excerpt'],
       body: doc['body'] || [],
       authorName: doc['authorName'],
+      authorTagline: author?.tagline || '',
       readTime: doc['readTime'] || this.calculateReadTime(doc['body']),
       authorAvatar: author ? author.avatar : '/images/amitendu.jpg',
       coverImage: doc['coverImage'] || DEFAULT_COVER_IMAGE,

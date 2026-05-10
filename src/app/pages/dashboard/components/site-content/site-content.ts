@@ -24,17 +24,12 @@ export class SiteContent {
     heroSubtitle: ['', Validators.required],
     aboutText: ['', Validators.required],
     availableForWork: [false],
-    authorTagline: [''],
     contactEmail: [''],
     contactNote: ['']
   });
   
   isConfigSaving = signal(false);
   configUpdateMessage = signal<{ type: 'success' | 'error', text: string } | null>(null);
-
-  // Avatar cropper
-  showCropper = signal(false);
-  cropperImageSrc = signal('');
 
   constructor() {
     effect(() => {
@@ -45,7 +40,6 @@ export class SiteContent {
           heroSubtitle: conf.heroSubtitle,
           aboutText: conf.aboutText,
           availableForWork: conf.availableForWork,
-          authorTagline: conf.authorTagline || '',
           contactEmail: conf.contactEmail || '',
           contactNote: conf.contactNote || ''
         }, { emitEvent: false });
@@ -66,37 +60,5 @@ export class SiteContent {
     } finally {
       this.isConfigSaving.set(false);
     }
-  }
-
-  async onAvatarSelected(event: any) {
-    const file = event.target.files[0];
-    if (file && file.type.startsWith('image/')) {
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        this.cropperImageSrc.set(e.target?.result as string);
-        this.showCropper.set(true);
-      };
-      reader.readAsDataURL(file);
-    }
-  }
-
-  async onAvatarCropped(file: File) {
-    this.showCropper.set(false);
-    this.isConfigSaving.set(true);
-    this.configUpdateMessage.set(null);
-    try {
-      const imageUrl = await this.blogService.uploadImage(file, { maxSizeKB: 30, maxWidth: 400, maxHeight: 400 });
-      await this.siteConfig.updateConfig({ authorAvatarUrl: imageUrl });
-      this.configUpdateMessage.set({ type: 'success', text: 'Avatar successfully updated!' });
-    } catch (error: any) {
-      console.error(error);
-      this.configUpdateMessage.set({ type: 'error', text: 'Failed to upload avatar.' });
-    } finally {
-      this.isConfigSaving.set(false);
-    }
-  }
-
-  onCropperCancelled() {
-    this.showCropper.set(false);
   }
 }

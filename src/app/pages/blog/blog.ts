@@ -45,6 +45,9 @@ export class Blog implements OnInit {
   /** Full list of posts (fetched once on init). */
   posts: IBlogPost[] = [];
 
+  /** Current search query for live filtering. */
+  searchQuery = signal('');
+
   /** Whether the initial data load is in progress. */
   isLoading = signal(true);
 
@@ -55,8 +58,18 @@ export class Blog implements OnInit {
     this.isLoading.set(false);
   }
 
+  get filteredPosts(): IBlogPost[] {
+    const q = this.searchQuery().toLowerCase().trim();
+    if (!q) return this.posts;
+    return this.posts.filter(p => 
+      p.title.toLowerCase().includes(q) || 
+      p.excerpt.toLowerCase().includes(q) || 
+      p.tag.toLowerCase().includes(q)
+    );
+  }
+
   get totalPages(): number {
-    return Math.ceil(this.posts.length / this.pageSize) || 1;
+    return Math.ceil(this.filteredPosts.length / this.pageSize) || 1;
   }
 
   get pages(): number[] {
@@ -65,7 +78,13 @@ export class Blog implements OnInit {
 
   get pagedPosts() {
     const startIndex = (this.currentPage - 1) * this.pageSize;
-    return this.posts.slice(startIndex, startIndex + this.pageSize);
+    return this.filteredPosts.slice(startIndex, startIndex + this.pageSize);
+  }
+
+  setSearchQuery(event: Event): void {
+    const target = event.target as HTMLInputElement;
+    this.searchQuery.set(target.value);
+    this.currentPage = 1; // Reset to page 1 on search
   }
 
   setPage(page: number): void {

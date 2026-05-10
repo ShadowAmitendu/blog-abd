@@ -14,6 +14,7 @@ export interface IBlogPost {
   readonly readTime?: string;
   readonly authorName?: string;
   readonly authorAvatar?: string;
+  readonly authorTagline?: string;
   readonly coverImage?: string;
   readonly titleFont?: string;
   readonly isPublished?: boolean;

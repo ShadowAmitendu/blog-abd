@@ -4,6 +4,7 @@ import { Title } from '@angular/platform-browser';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import { Page } from '../../shared/components/page/page';
+import { GiscusComponent } from '../../shared/components/giscus/giscus';
 import { IBlogPost } from '../../core/models/blog-post.interface';
 import { BlogFacade } from '../../core/services/blog-facade.service';
 import { SiteConfigService } from '../../core/services/site-config.service';
@@ -12,7 +13,7 @@ import { environment } from '../../../environments/environment';
 
 @Component({
   selector: 'app-blog-post',
-  imports: [CommonModule, RouterLink, Page],
+  imports: [CommonModule, RouterLink, Page, GiscusComponent],
   templateUrl: './blog-post.html',
   styleUrl: './blog-post.css',
 })

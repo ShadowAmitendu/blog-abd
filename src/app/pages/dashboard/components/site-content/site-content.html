@@ -116,42 +116,6 @@
           </h2>
         </div>
         <div class="space-y-5">
-          <!-- Avatar Upload -->
-          <div>
-            <label
-              class="block text-sm text-stone-400 mb-2 font-bold tracking-widest uppercase"
-              >Author Avatar</label
-            >
-            <div class="flex items-center gap-4">
-              <div
-                class="w-14 h-14 rounded-full overflow-hidden border-2 border-stone-800 bg-stone-900 shrink-0"
-              >
-                <img
-                  [src]="config()?.authorAvatarUrl || '/images/amitendu.jpg'"
-                  alt="Avatar"
-                  class="w-full h-full object-cover"
-                />
-              </div>
-              <div class="flex-1">
-                <input
-                  type="file"
-                  (change)="onAvatarSelected($event)"
-                  accept="image/*"
-                  class="w-full text-sm text-stone-400 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:tracking-widest file:uppercase file:bg-stone-800 file:text-stone-200 hover:file:bg-stone-700 transition cursor-pointer bg-stone-950 border border-stone-800 rounded-lg"
-                />
-                <p class="text-[10px] text-stone-500 mt-1 uppercase tracking-widest">
-                  Square ratio recommended.
-                </p>
-              </div>
-            </div>
-          </div>
-          <app-form-field
-            label="Author Tagline"
-            placeholder="e.g. Writer & Software Engineer"
-            hint="Shown below your name on blog posts."
-            formControlName="authorTagline"
-            fieldId="authorTagline"
-          ></app-form-field>
           <app-form-field
             label="About Me Text"
             type="textarea"
@@ -206,15 +170,5 @@
         ></app-form-field>
       </div>
     </div>
-  </form>
+</form>
 </div>
-
-<!-- AVATAR CROPPER MODAL -->
-@if (showCropper()) {
-  <app-image-cropper
-    [imageSrc]="cropperImageSrc()"
-    (cropped)="onAvatarCropped($event)"
-    (cancelled)="onCropperCancelled()"
-  >
-  </app-image-cropper>
-}

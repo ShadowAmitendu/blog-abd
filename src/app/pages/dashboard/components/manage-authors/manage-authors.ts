@@ -23,7 +23,8 @@ export class ManageAuthors implements OnInit {
   authorForm = this.fb.group({
     id: [''],
     name: ['', Validators.required],
-    avatar: ['']
+    avatar: [''],
+    tagline: ['']
   });
   isAuthorModalOpen = signal(false);
   isAuthorSaving = signal(false);
@@ -51,7 +52,8 @@ export class ManageAuthors implements OnInit {
       this.authorForm.patchValue({
         id: author.$id,
         name: author.name,
-        avatar: author.avatar
+        avatar: author.avatar,
+        tagline: author.tagline || ''
       });
     } else {
       this.authorForm.reset();
@@ -71,9 +73,9 @@ export class ManageAuthors implements OnInit {
     try {
       const val = this.authorForm.value;
       if (val.id) {
-        await this.authorFacade.updateAuthor(val.id, { name: val.name!, avatar: val.avatar || '' });
+        await this.authorFacade.updateAuthor(val.id, { name: val.name!, avatar: val.avatar || '', tagline: val.tagline || '' });
       } else {
-        await this.authorFacade.createAuthor({ name: val.name!, avatar: val.avatar || '' });
+        await this.authorFacade.createAuthor({ name: val.name!, avatar: val.avatar || '', tagline: val.tagline || '' });
       }
       this.closeAuthorModal();
       await this.loadAuthors();
