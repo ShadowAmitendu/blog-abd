@@ -852,6 +852,140 @@
               }
             }
           </div>
+
+          <!-- Active Login Sessions Card -->
+          <div class="bg-stone-900/40 border border-stone-800/70 rounded-2xl p-6 md:p-8 shadow-2xl mt-6">
+            <div class="flex items-center justify-between mb-4 border-b border-stone-800/70 pb-4">
+              <div class="flex items-center gap-3">
+                <svg
+                  class="w-6 h-6 text-amber-400"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke-width="1.5"
+                  stroke="currentColor"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    d="M9 17.25v1.007a3 3 0 0 1-.879 2.122L7.5 21h9l-.621-.621A3 3 0 0 1 15 18.257V17.25m6-12V15a2.25 2.25 0 0 1-2.25 2.25H5.25A2.25 2.25 0 0 1 3 15V5.25A2.25 2.25 0 0 1 5.25 3h13.5A2.25 2.25 0 0 1 21 5.25Z"
+                  />
+                </svg>
+                <h2 class="text-lg font-serif text-amber-400 font-bold">Active Sessions</h2>
+              </div>
+              <app-button
+                variant="ghost"
+                size="sm"
+                (btnClick)="loadSessions()"
+                [disabled]="isSessionsLoading()"
+              >
+                @if (isSessionsLoading()) {
+                  <svg class="animate-spin h-4 w-4 text-amber-400 inline" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                  </svg>
+                } @else {
+                  Refresh
+                }
+              </app-button>
+            </div>
+
+            <p class="text-sm text-stone-400 mb-6 font-sans">
+              These are the devices and browsers currently logged into your account. Revoke any session you don't recognize.
+            </p>
+
+            @if (sessionMessage()) {
+              <div
+                class="mb-6 p-4 rounded-lg text-sm font-bold border"
+                [ngClass]="
+                  sessionMessage()?.type === 'success'
+                    ? 'bg-green-500/10 border-green-500/50 text-green-400'
+                    : 'bg-red-500/10 border-red-500/50 text-red-400'
+                "
+              >
+                {{ sessionMessage()?.text }}
+              </div>
+            }
+
+            @if (isSessionsLoading() && sessions().length === 0) {
+              <div class="animate-pulse flex items-center space-x-2 text-stone-400 py-6">
+                <div class="w-2 h-2 bg-amber-400 rounded-full"></div>
+                <div class="w-2 h-2 bg-amber-400 rounded-full"></div>
+                <div class="w-2 h-2 bg-amber-400 rounded-full"></div>
+              </div>
+            } @else if (sessions().length === 0) {
+              <div class="bg-stone-950 border border-stone-800 rounded-xl p-6 text-center">
+                <p class="text-stone-400 text-sm">No active sessions found.</p>
+              </div>
+            } @else {
+              <div class="space-y-3">
+                @for (session of sessions(); track session.$id) {
+                  <div
+                    class="bg-stone-950 border rounded-xl p-4 md:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 transition-colors"
+                    [ngClass]="session.current ? 'border-amber-400/30' : 'border-stone-800'"
+                  >
+                    <div class="flex items-start gap-4 min-w-0">
+                      <!-- Device Icon -->
+                      <div class="shrink-0 w-10 h-10 rounded-lg flex items-center justify-center" 
+                           [ngClass]="session.current ? 'bg-amber-400/10 text-amber-400' : 'bg-stone-800/50 text-stone-400'">
+                        @if ((session.deviceName || '').toLowerCase().includes('phone') || (session.deviceName || '').toLowerCase().includes('mobile') || session.clientType === 'mobile') {
+                          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 1.5H8.25A2.25 2.25 0 0 0 6 3.75v16.5a2.25 2.25 0 0 0 2.25 2.25h7.5A2.25 2.25 0 0 0 18 20.25V3.75a2.25 2.25 0 0 0-2.25-2.25H13.5m-3 0V3h3V1.5m-3 0h3" />
+                          </svg>
+                        } @else {
+                          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 17.25v1.007a3 3 0 0 1-.879 2.122L7.5 21h9l-.621-.621A3 3 0 0 1 15 18.257V17.25m6-12V15a2.25 2.25 0 0 1-2.25 2.25H5.25A2.25 2.25 0 0 1 3 15V5.25A2.25 2.25 0 0 1 5.25 3h13.5A2.25 2.25 0 0 1 21 5.25Z" />
+                          </svg>
+                        }
+                      </div>
+
+                      <!-- Session Details -->
+                      <div class="min-w-0">
+                        <div class="flex items-center gap-2 flex-wrap">
+                          <h3 class="text-stone-200 font-bold text-sm truncate">
+                            {{ session.clientName || 'Unknown Browser' }}
+                          </h3>
+                          @if (session.current) {
+                            <span class="shrink-0 inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-widest text-amber-400 bg-amber-400/10 border border-amber-400/30 px-2 py-0.5 rounded-full">
+                              <span class="w-1.5 h-1.5 bg-amber-400 rounded-full animate-pulse"></span>
+                              Current
+                            </span>
+                          }
+                        </div>
+                        <p class="text-xs text-stone-500 mt-1 truncate">
+                          {{ session.osName || 'Unknown OS' }}{{ session.deviceBrand ? ' · ' + session.deviceBrand : '' }}{{ session.deviceModel ? ' ' + session.deviceModel : '' }}
+                        </p>
+                        <div class="flex items-center gap-3 mt-2 flex-wrap">
+                          <span class="text-[10px] text-stone-500 font-mono uppercase tracking-wider">
+                            {{ session.ip || '—' }}
+                          </span>
+                          @if (session.countryName) {
+                            <span class="text-[10px] text-stone-500 uppercase tracking-wider">
+                              {{ session.countryName }}
+                            </span>
+                          }
+                          <span class="text-[10px] text-stone-600 uppercase tracking-wider">
+                            {{ formatSessionDate(session.$createdAt) }}
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+
+                    <!-- Action -->
+                    <div class="shrink-0 sm:ml-4">
+                      <app-button
+                        [variant]="session.current ? 'ghost' : 'danger'"
+                        size="sm"
+                        (btnClick)="openDeleteSessionModal(session)"
+                        [disabled]="isSaving()"
+                      >
+                        {{ session.current ? 'Logout' : 'Revoke' }}
+                      </app-button>
+                    </div>
+                  </div>
+                }
+              </div>
+            }
+          </div>
         </div>
       }
       <!-- ========== PROFILE TAB ========== -->
@@ -1091,6 +1225,49 @@
         <app-button variant="ghost" (btnClick)="closeDeleteModal()">Cancel</app-button>
         <app-button variant="danger" (btnClick)="confirmDelete()" [disabled]="isSaving()">
           {{ isSaving() ? 'Deleting...' : 'Delete Permanently' }}
+        </app-button>
+      </div>
+    </div>
+  </div>
+}
+
+<!-- REVOKE SESSION CONFIRMATION MODAL -->
+@if (isDeleteSessionModalOpen()) {
+  <div
+    class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-stone-950/80 backdrop-blur-sm"
+  >
+    <div
+      class="bg-stone-900 border border-stone-800/70 rounded-2xl p-6 md:p-8 w-full max-w-md shadow-2xl"
+    >
+      <h2 class="text-2xl font-serif font-bold mb-2" 
+          [ngClass]="sessionToDelete()?.current ? 'text-amber-400' : 'text-red-400'">
+        {{ sessionToDelete()?.current ? 'Logout?' : 'Revoke Session?' }}
+      </h2>
+      <p class="text-stone-300 mb-2">
+        @if (sessionToDelete()?.current) {
+          You are about to <span class="text-amber-400 font-bold">end your current session</span>. You will be logged out immediately.
+        } @else {
+          Are you sure you want to revoke this session? The device will be logged out immediately.
+        }
+      </p>
+      <div class="bg-stone-950 border border-stone-800 rounded-lg p-3 mb-6 mt-4">
+        <p class="text-sm text-stone-200 font-bold">{{ sessionToDelete()?.clientName || 'Unknown Browser' }}</p>
+        <p class="text-xs text-stone-500 mt-1">
+          {{ sessionToDelete()?.osName || 'Unknown OS' }} · {{ sessionToDelete()?.ip || '—' }}
+          @if (sessionToDelete()?.countryName) {
+            · {{ sessionToDelete()?.countryName }}
+          }
+        </p>
+      </div>
+
+      <div class="flex items-center justify-end gap-3">
+        <app-button variant="ghost" (btnClick)="closeDeleteSessionModal()">Cancel</app-button>
+        <app-button 
+          [variant]="sessionToDelete()?.current ? 'primary' : 'danger'" 
+          (btnClick)="confirmDeleteSession()" 
+          [disabled]="isSaving()"
+        >
+          {{ isSaving() ? 'Revoking...' : (sessionToDelete()?.current ? 'Logout Now' : 'Revoke Session') }}
         </app-button>
       </div>
     </div>

@@ -1,4 +1,5 @@
 import { Component, inject, signal, computed, OnInit, effect } from '@angular/core';
+import { Models } from 'appwrite';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -48,6 +49,10 @@ export class Dashboard implements OnInit {
   selectTab(tab: 'posts' | 'site_config' | 'settings' | 'profile') {
     this.activeTab.set(tab);
     this.isMobileMenuOpen.set(false);
+    // Auto-load sessions when switching to settings tab
+    if (tab === 'settings') {
+      this.loadSessions();
+    }
   }
   posts = signal<IBlogPost[]>([]);
   isLoading = signal(true);
@@ -140,6 +145,13 @@ export class Dashboard implements OnInit {
   // Modal states for delete only
   isDeleteModalOpen = signal(false);
   postToDelete = signal<IBlogPost | null>(null);
+
+  // Active Sessions
+  sessions = signal<Models.Session[]>([]);
+  isSessionsLoading = signal(false);
+  sessionMessage = signal<{ type: 'success' | 'error', text: string } | null>(null);
+  sessionToDelete = signal<Models.Session | null>(null);
+  isDeleteSessionModalOpen = signal(false);
 
   // Config Form
   config = this.siteConfig.config;
@@ -413,7 +425,7 @@ export class Dashboard implements OnInit {
     this.showCropper.set(false);
   }
 
-  // --- Delete ---
+  // --- Delete Post ---
   openDeleteModal(post: IBlogPost) {
     this.postToDelete.set(post);
     this.isDeleteModalOpen.set(true);
@@ -438,5 +450,69 @@ export class Dashboard implements OnInit {
     } finally {
       this.isSaving.set(false);
     }
+  }
+
+  // --- Active Sessions ---
+  async loadSessions() {
+    this.isSessionsLoading.set(true);
+    this.sessionMessage.set(null);
+    try {
+      const sessions = await this.auth.listSessions();
+      this.sessions.set(sessions);
+    } catch (error: any) {
+      this.sessionMessage.set({ type: 'error', text: 'Failed to load sessions.' });
+    } finally {
+      this.isSessionsLoading.set(false);
+    }
+  }
+
+  openDeleteSessionModal(session: Models.Session) {
+    this.sessionToDelete.set(session);
+    this.isDeleteSessionModalOpen.set(true);
+  }
+
+  closeDeleteSessionModal() {
+    this.isDeleteSessionModalOpen.set(false);
+    this.sessionToDelete.set(null);
+  }
+
+  async confirmDeleteSession() {
+    const session = this.sessionToDelete();
+    if (!session) return;
+
+    this.isSaving.set(true);
+    this.sessionMessage.set(null);
+    try {
+      await this.auth.deleteSession(session.$id);
+      // If the user deleted their current session, trigger a full logout
+      if (session.current) {
+        this.closeDeleteSessionModal();
+        await this.logout();
+        return;
+      }
+      this.sessionMessage.set({ type: 'success', text: 'Session revoked successfully.' });
+      this.closeDeleteSessionModal();
+      await this.loadSessions();
+    } catch (error: any) {
+      this.sessionMessage.set({ type: 'error', text: error.message || 'Failed to revoke session.' });
+    } finally {
+      this.isSaving.set(false);
+    }
+  }
+
+  /** Formats an ISO date string into a human-readable relative/absolute format. */
+  formatSessionDate(isoDate: string): string {
+    const date = new Date(isoDate);
+    const now = new Date();
+    const diffMs = now.getTime() - date.getTime();
+    const diffMins = Math.floor(diffMs / 60000);
+    const diffHours = Math.floor(diffMs / 3600000);
+    const diffDays = Math.floor(diffMs / 86400000);
+
+    if (diffMins < 1) return 'Just now';
+    if (diffMins < 60) return `${diffMins}m ago`;
+    if (diffHours < 24) return `${diffHours}h ago`;
+    if (diffDays < 7) return `${diffDays}d ago`;
+    return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
   }
 }

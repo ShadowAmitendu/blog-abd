@@ -121,7 +121,6 @@ export class AuthService {
         return { success: false, requiresMfa: true };
       }
 
-      console.error('Login failed:', error);
       throw error;
     }
   }
@@ -296,6 +295,32 @@ export class AuthService {
       return true;
     } catch (error) {
       console.error('Failed to remove authenticator:', error);
+      throw error;
+    }
+  }
+
+  /**
+   * Returns all active sessions for the current user.
+   */
+  async listSessions(): Promise<Models.Session[]> {
+    try {
+      const result = await this.appwrite.account.listSessions();
+      return result.sessions;
+    } catch (error) {
+      console.error('Failed to list sessions:', error);
+      throw error;
+    }
+  }
+
+  /**
+   * Deletes a specific session by its ID.
+   * Use 'current' to delete the current session (logout).
+   */
+  async deleteSession(sessionId: string): Promise<void> {
+    try {
+      await this.appwrite.account.deleteSession(sessionId);
+    } catch (error) {
+      console.error('Failed to delete session:', error);
       throw error;
     }
   }
