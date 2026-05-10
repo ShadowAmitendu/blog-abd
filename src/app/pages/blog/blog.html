@@ -18,23 +18,56 @@
       @for (post of pagedPosts; track post.slug) {
         <a
           [routerLink]="['/blog', post.slug]"
-          class="block w-full rounded-lg grid grid-cols-1 gap-2 px-4 py-5 transition-colors duration-200 hover:bg-stone-800/60 sm:grid-cols-[minmax(0,1fr)_120px_180px] sm:items-center sm:gap-4 no-underline focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-amber-400/60"
+          class="group block w-full rounded-xl px-4 py-6 transition-colors duration-200 hover:bg-stone-800/40 no-underline focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-amber-400/60"
         >
-          <span class="font-serif text-[32px] text-stone-100 sm:truncate">
-            {{ post.title }}
-          </span>
-          <div class="flex items-center justify-between gap-3 sm:contents">
-            <span
-              class="rounded-full border px-3 py-1 text-xs font-bold uppercase tracking-[0.3em] font-inter sm:justify-self-start"
-              [ngClass]="post.tagClass"
-            >
-              {{ post.tag }}
-            </span>
-            <span
-              class="text-right text-xs uppercase tracking-[0.2em] text-stone-400 font-jetbrains whitespace-nowrap sm:justify-self-end"
-            >
-              {{ post.date }}
-            </span>
+          <div class="flex gap-5">
+            <!-- Cover Image Thumbnail -->
+            @if (post.coverImage) {
+              <div class="hidden sm:block shrink-0 w-28 h-20 rounded-lg overflow-hidden bg-stone-800">
+                <img [src]="post.coverImage" [alt]="post.title" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
+              </div>
+            }
+
+            <!-- Text Content -->
+            <div class="flex-1 min-w-0">
+              <!-- Title -->
+              <h2 class="font-serif text-xl sm:text-2xl text-stone-100 group-hover:text-amber-400 transition-colors leading-snug line-clamp-1">
+                {{ post.title }}
+              </h2>
+
+              <!-- Excerpt -->
+              @if (post.excerpt) {
+                <p class="mt-1.5 text-sm text-stone-400 leading-relaxed font-sans line-clamp-2">
+                  {{ post.excerpt }}
+                </p>
+              }
+
+              <!-- Meta Row -->
+              <div class="mt-2.5 flex items-center flex-wrap gap-x-3 gap-y-1">
+                <span
+                  class="rounded-full border px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.25em] font-sans"
+                  [ngClass]="post.tagClass"
+                >
+                  {{ post.tag }}
+                </span>
+                <span class="text-[11px] uppercase tracking-[0.15em] text-stone-500 font-sans whitespace-nowrap">
+                  {{ post.date }}
+                </span>
+                @if (post.readTime) {
+                  <span class="text-stone-700 hidden sm:inline">·</span>
+                  <span class="hidden sm:inline text-[11px] uppercase tracking-[0.15em] text-stone-500 font-sans whitespace-nowrap">
+                    {{ post.readTime }}
+                  </span>
+                }
+              </div>
+            </div>
+
+            <!-- Arrow Indicator -->
+            <div class="hidden sm:flex items-center shrink-0 text-stone-700 group-hover:text-amber-400 transition-all group-hover:translate-x-1">
+              <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
+              </svg>
+            </div>
           </div>
         </a>
       }
