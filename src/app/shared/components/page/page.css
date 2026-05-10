@@ -627,5 +627,5 @@
 /* ========== AUDIO PLAYER ========== */  
 .audio-player-custom { height: 40px; border-radius: 8px; }  
 .audio-player-custom::-webkit-media-controls-panel { background-color: rgb(28 25 23 / 0.5); }  
-.audio-player-custom::-webkit-media-controls-play-button, .audio-player-custom::-webkit-media-controls-mute-button { background-color: rgb(251 191 36); border-radius: 50%%; }  
+.audio-player-custom::-webkit-media-controls-play-button, .audio-player-custom::-webkit-media-controls-mute-button { background-color: rgb(251 191 36); border-radius: 50%; }  
 .audio-player-custom::-webkit-media-controls-current-time-display, .audio-player-custom::-webkit-media-controls-time-remaining-display { color: rgb(214 211 209); } 

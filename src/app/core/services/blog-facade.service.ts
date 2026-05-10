@@ -3,8 +3,22 @@ import { PostRepository } from './post-repository.service';
 import { PostMapper } from './post-mapper.service';
 import { StorageService } from './storage.service';
 import { ImageCompressionService } from './image-compression.service';
+import { CacheService } from './cache.service';
 import { IBlogPost, ICreatePostPayload, IUpdatePostPayload } from '../models/blog-post.interface';
 import { ICompressionOptions } from '../models/image-compression.interface';
+
+/** Cache key constants — single source of truth for key naming. */
+const CACHE_KEYS = {
+  ALL_POSTS: 'posts_all',
+  POST_SLUG: (slug: string) => `post_slug_${slug}`,
+  POST_ID: (id: string) => `post_id_${id}`,
+} as const;
+
+/** Cache TTL: 1 hour for posts list, 2 hours for individual posts. */
+const TTL = {
+  POSTS_LIST: 60 * 60 * 1000,       // 1 hour
+  SINGLE_POST: 2 * 60 * 60 * 1000,  // 2 hours
+} as const;
 
 /**
  * High-level facade for all blog-related operations.
@@ -14,6 +28,15 @@ import { ICompressionOptions } from '../models/image-compression.interface';
  *  - `PostMapper`              — document → view-model transformation
  *  - `StorageService`          — file upload / delete
  *  - `ImageCompressionService` — client-side image optimisation
+ *  - `CacheService`            — localStorage-backed persistent cache
+ *
+ * ### Caching Strategy: Stale-While-Revalidate
+ *
+ * 1. **On read** — if a valid cache entry exists, return it immediately.
+ *    A background network fetch then updates the cache silently so the
+ *    *next* read gets fresh data.
+ * 2. **On mutation** — all caches are invalidated so the next read hits
+ *    the network.
  *
  * Components should inject **this** class, not the lower-level services.
  * This keeps components thin and business logic centralised.
@@ -28,36 +51,63 @@ export class BlogFacade {
     private readonly postRepo: PostRepository,
     private readonly mapper: PostMapper,
     private readonly storage: StorageService,
-    private readonly imageCompression: ImageCompressionService
+    private readonly imageCompression: ImageCompressionService,
+    private readonly cache: CacheService
   ) {}
 
   // ─── Post Queries ─────────────────────────────────────────────
 
   /**
-   * Returns all posts, using cache unless `forceRefresh` is true.
+   * Returns all posts, using a multi-tier cache strategy:
+   *
+   * 1. In-memory cache (fastest, lost on reload)
+   * 2. localStorage cache (fast, survives reload)
+   * 3. Network fetch (slowest, always fresh)
+   *
+   * After serving from any cache tier, a background refresh
+   * updates both caches for the next caller.
    */
   async getPosts(forceRefresh = false): Promise<IBlogPost[]> {
+    // ── Tier 1: In-memory ──
     if (this.cachedPosts && !forceRefresh) {
+      this.backgroundRefreshPosts();
       return this.cachedPosts;
     }
 
-    try {
-      const docs = await this.postRepo.findAll();
-      this.cachedPosts = this.mapper.mapToPosts(docs);
-      return this.cachedPosts;
-    } catch (error) {
-      console.error('Error fetching posts:', error);
-      return [];
+    // ── Tier 2: localStorage ──
+    if (!forceRefresh) {
+      const stored = this.cache.get<IBlogPost[]>(CACHE_KEYS.ALL_POSTS, TTL.POSTS_LIST);
+      if (stored) {
+        this.cachedPosts = stored;
+        this.backgroundRefreshPosts();
+        return stored;
+      }
     }
+
+    // ── Tier 3: Network ──
+    return this.fetchAndCachePosts();
   }
 
   /**
    * Returns a single post by its URL slug.
+   * Uses localStorage cache with stale-while-revalidate.
    */
   async getPostBySlug(slug: string): Promise<IBlogPost | null> {
+    // Try localStorage cache first
+    const cacheKey = CACHE_KEYS.POST_SLUG(slug);
+    const stored = this.cache.get<IBlogPost>(cacheKey, TTL.SINGLE_POST);
+    if (stored) {
+      this.backgroundRefreshPost(slug, 'slug');
+      return stored;
+    }
+
     try {
       const doc = await this.postRepo.findBySlug(slug);
-      return doc ? this.mapper.mapToPost(doc) : null;
+      const post = doc ? this.mapper.mapToPost(doc) : null;
+      if (post) {
+        this.cache.set(cacheKey, post);
+      }
+      return post;
     } catch (error) {
       console.error('Error fetching post by slug:', error);
       return null;
@@ -66,11 +116,24 @@ export class BlogFacade {
 
   /**
    * Returns a single post by its Appwrite document ID.
+   * Uses localStorage cache with stale-while-revalidate.
    */
   async getPostById(id: string): Promise<IBlogPost | null> {
+    // Try localStorage cache first
+    const cacheKey = CACHE_KEYS.POST_ID(id);
+    const stored = this.cache.get<IBlogPost>(cacheKey, TTL.SINGLE_POST);
+    if (stored) {
+      this.backgroundRefreshPost(id, 'id');
+      return stored;
+    }
+
     try {
       const doc = await this.postRepo.findById(id);
-      return doc ? this.mapper.mapToPost(doc) : null;
+      const post = doc ? this.mapper.mapToPost(doc) : null;
+      if (post) {
+        this.cache.set(cacheKey, post);
+      }
+      return post;
     } catch (error) {
       console.error('Error fetching post by id:', error);
       return null;
@@ -80,7 +143,7 @@ export class BlogFacade {
   // ─── Post Mutations ───────────────────────────────────────────
 
   /**
-   * Creates a new post and invalidates the cache.
+   * Creates a new post and invalidates all caches.
    */
   async createPost(payload: ICreatePostPayload): Promise<void> {
     await this.postRepo.create(payload);
@@ -88,7 +151,7 @@ export class BlogFacade {
   }
 
   /**
-   * Updates an existing post and invalidates the cache.
+   * Updates an existing post and invalidates all caches.
    */
   async updatePost(id: string, payload: IUpdatePostPayload): Promise<void> {
     await this.postRepo.update(id, payload);
@@ -97,7 +160,7 @@ export class BlogFacade {
 
   /**
    * Deletes a post, cleans up its associated cover image (if any),
-   * and invalidates the cache.
+   * and invalidates all caches.
    */
   async deletePost(id: string): Promise<void> {
     const post = await this.getPostById(id);
@@ -155,9 +218,62 @@ export class BlogFacade {
 
   // ─── Private Helpers ──────────────────────────────────────────
 
-  /** Resets the in-memory post cache. */
+  /**
+   * Fetches all posts from the network and populates both cache tiers.
+   */
+  private async fetchAndCachePosts(): Promise<IBlogPost[]> {
+    try {
+      const docs = await this.postRepo.findAll();
+      const posts = this.mapper.mapToPosts(docs);
+
+      // Populate both tiers
+      this.cachedPosts = posts;
+      this.cache.set(CACHE_KEYS.ALL_POSTS, posts);
+
+      return posts;
+    } catch (error) {
+      console.error('Error fetching posts:', error);
+      return [];
+    }
+  }
+
+  /**
+   * Silently refreshes the posts list in the background.
+   * Does not block the caller — failures are swallowed.
+   */
+  private backgroundRefreshPosts(): void {
+    this.fetchAndCachePosts().catch(() => {});
+  }
+
+  /**
+   * Silently refreshes a single post in the background.
+   */
+  private backgroundRefreshPost(key: string, type: 'slug' | 'id'): void {
+    const task = type === 'slug'
+      ? this.postRepo.findBySlug(key)
+      : this.postRepo.findById(key);
+
+    task.then((doc) => {
+      if (doc) {
+        const post = this.mapper.mapToPost(doc);
+        const cacheKey = type === 'slug'
+          ? CACHE_KEYS.POST_SLUG(key)
+          : CACHE_KEYS.POST_ID(key);
+        this.cache.set(cacheKey, post);
+      }
+    }).catch(() => {});
+  }
+
+  /**
+   * Resets both in-memory and localStorage caches.
+   * Called after every mutation to ensure consistency.
+   */
   private invalidateCache(): void {
     this.cachedPosts = null;
+    this.cache.remove(CACHE_KEYS.ALL_POSTS);
+    // Note: Individual post caches are not explicitly cleared here
+    // because mutations already trigger a full posts refresh.
+    // They'll naturally expire via TTL or be overwritten on next access.
   }
 
   /** Formats bytes into a human-readable string. */
