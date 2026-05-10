@@ -103,7 +103,7 @@ export class AuthService {
    */
   async login(email: string, password: string): Promise<{ success: boolean; requiresMfa?: boolean }> {
     try {
-      await this.appwrite.account.createEmailPasswordSession(email, password);
+      await this.appwrite.account.createEmailPasswordSession({ email, password });
       localStorage.setItem('isLoggedIn', 'true');
       await this.checkSession();
       this.router.navigate(['/dashboard']);
@@ -149,7 +149,7 @@ export class AuthService {
         throw new Error('No valid MFA factors found for this account.');
       }
 
-      const challenge = await this.appwrite.account.createMfaChallenge(factorType);
+      const challenge = await this.appwrite.account.createMFAChallenge({ factor: factorType });
       return { challengeId: challenge.$id, providerType };
     } catch (error) {
       console.error('Failed to initiate MFA challenge:', error);
@@ -162,7 +162,7 @@ export class AuthService {
    */
   async verifyMfa(challengeId: string, otp: string): Promise<boolean> {
     try {
-      await this.appwrite.account.updateMfaChallenge(challengeId, otp);
+      await this.appwrite.account.updateMFAChallenge({ challengeId, otp });
       localStorage.setItem('isLoggedIn', 'true');
       await this.checkSession();
       this.router.navigate(['/dashboard']);
@@ -178,7 +178,7 @@ export class AuthService {
    */
   async logout(): Promise<void> {
     try {
-      await this.appwrite.account.deleteSession('current');
+      await this.appwrite.account.deleteSession({ sessionId: 'current' });
     } catch (error) {
       console.error('Logout failed:', error);
     } finally {
@@ -194,7 +194,7 @@ export class AuthService {
    */
   async updatePassword(newPassword: string, oldPassword: string): Promise<boolean> {
     try {
-      await this.appwrite.account.updatePassword(newPassword, oldPassword);
+      await this.appwrite.account.updatePassword({ password: newPassword, oldPassword });
       return true;
     } catch (error) {
       console.error('Password update failed:', error);
@@ -207,7 +207,7 @@ export class AuthService {
    */
   async updateName(name: string): Promise<boolean> {
     try {
-      await this.appwrite.account.updateName(name);
+      await this.appwrite.account.updateName({ name });
       await this.checkSession();
       return true;
     } catch (error) {
@@ -221,7 +221,7 @@ export class AuthService {
    */
   async updateEmail(email: string, password: string): Promise<boolean> {
     try {
-      await this.appwrite.account.updateEmail(email, password);
+      await this.appwrite.account.updateEmail({ email, password });
       await this.checkSession();
       return true;
     } catch (error) {
@@ -235,7 +235,7 @@ export class AuthService {
    */
   async updateMfa(enable: boolean): Promise<boolean> {
     try {
-      await this.appwrite.account.updateMFA(enable);
+      await this.appwrite.account.updateMFA({ mfa: enable });
       await this.checkSession();
       return true;
     } catch (error) {
@@ -249,7 +249,7 @@ export class AuthService {
    */
   async updatePhone(phone: string, password: string): Promise<boolean> {
     try {
-      await this.appwrite.account.updatePhone(phone, password);
+      await this.appwrite.account.updatePhone({ phone, password });
       await this.checkSession();
       return true;
     } catch (error) {
@@ -264,7 +264,7 @@ export class AuthService {
   async addAuthenticator() {
     try {
       // Create an authenticator; returns secret and URI (for QR code)
-      return await this.appwrite.account.createMfaAuthenticator(AuthenticatorType.Totp);
+      return await this.appwrite.account.createMFAAuthenticator({ type: AuthenticatorType.Totp });
     } catch (error) {
       console.error('Failed to create authenticator:', error);
       throw error;
@@ -276,7 +276,7 @@ export class AuthService {
    */
   async verifyAuthenticator(otp: string): Promise<boolean> {
     try {
-      await this.appwrite.account.updateMfaAuthenticator(AuthenticatorType.Totp, otp);
+      await this.appwrite.account.updateMFAAuthenticator({ type: AuthenticatorType.Totp, otp });
       await this.checkSession();
       return true;
     } catch (error) {
@@ -290,7 +290,7 @@ export class AuthService {
    */
   async removeAuthenticator(): Promise<boolean> {
     try {
-      await this.appwrite.account.deleteMFAAuthenticator(AuthenticatorType.Totp);
+      await this.appwrite.account.deleteMFAAuthenticator({ type: AuthenticatorType.Totp });
       await this.checkSession();
       return true;
     } catch (error) {
@@ -318,7 +318,7 @@ export class AuthService {
    */
   async deleteSession(sessionId: string): Promise<void> {
     try {
-      await this.appwrite.account.deleteSession(sessionId);
+      await this.appwrite.account.deleteSession({ sessionId });
     } catch (error) {
       console.error('Failed to delete session:', error);
       throw error;
