@@ -4,12 +4,14 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, ActivatedRoute, RouterLink } from '@angular/router';
 import { AuthService } from '../../core/services/auth.service';
 import { BlogFacade } from '../../core/services/blog-facade.service';
+import { ImageCompressionService } from '../../core/services/image-compression.service';
 import { ICreatePostPayload } from '../../core/models/blog-post.interface';
 import { Button } from '../../shared/components/button/button';
 import { FormField } from '../../shared/components/form-field/form-field';
-import { QuillModule } from 'ngx-quill';
+import { QuillModule, QuillEditorComponent } from 'ngx-quill';
 import { marked } from 'marked';
 import katex from 'katex';
+import Quill from 'quill';
 
 // Make katex globally available for Quill formula module
 (window as any).katex = katex;
@@ -38,6 +40,7 @@ import katex from 'katex';
 export class PostEditor implements OnInit {
   private fb = inject(FormBuilder);
   private blogService = inject(BlogFacade);
+  private imageCompression = inject(ImageCompressionService);
   private auth = inject(AuthService);
   private router = inject(Router);
   private route = inject(ActivatedRoute);
@@ -49,6 +52,7 @@ export class PostEditor implements OnInit {
   selectedFile: File | null = null;
   currentCoverImageUrl = signal<string>('');
   previewImageUrl = signal<string | null>(null);
+  private quillInstance: Quill | null = null;
   showSuccessModal = signal(false);
   errorMessage = signal('');
 
@@ -113,7 +117,7 @@ export class PostEditor implements OnInit {
       const post = await this.blogService.getPostById(this.postId);
       if (post) {
           // Convert legacy markdown body to HTML for Quill
-          const rawBody = post.body.join('\n\n');
+          const rawBody = post.body.join('');
           const isHtml = rawBody.trimStart().startsWith('<');
           const bodyHtml = isHtml ? rawBody : await marked.parse(rawBody);
 
@@ -178,6 +182,143 @@ export class PostEditor implements OnInit {
   }
 
 
+  /**
+   * Called when the Quill editor instance is created.
+   * Registers a custom image handler that compresses images to 40-60KB.
+   */
+  onEditorCreated(editor: Quill) {
+    this.quillInstance = editor;
+
+    const toolbar = editor.getModule('toolbar') as any;
+    toolbar.addHandler('image', () => this.quillImageHandler());
+  }
+
+  /**
+   * Custom Quill image handler:
+   * Opens a file picker, compresses the selected image to 40-60KB,
+   * and inserts the compressed base64 data URI into the editor.
+   */
+  private quillImageHandler() {
+    const input = document.createElement('input');
+    input.setAttribute('type', 'file');
+    input.setAttribute('accept', 'image/*');
+    input.click();
+
+    input.onchange = async () => {
+      const file = input.files?.[0];
+      if (!file || !this.quillInstance) return;
+
+      try {
+        const compressedDataUrl = await this.compressToTargetRange(
+          file,
+          40,   // minKB
+          60    // maxKB
+        );
+
+        const range = this.quillInstance.getSelection(true);
+        this.quillInstance.insertEmbed(range.index, 'image', compressedDataUrl);
+        this.quillInstance.setSelection(range.index + 1, 0);
+      } catch (err) {
+        console.error('Body image compression failed:', err);
+        this.errorMessage.set('Image compression failed. Please try a smaller image.');
+      }
+    };
+  }
+
+  /**
+   * Compresses an image file to fit within a target KB range.
+   *
+   * Uses an iterative approach:
+   * 1. Start at quality 0.8 and reduce quality by 0.05 per pass
+   * 2. If quality drops below 0.2, start reducing dimensions by 15%
+   * 3. Returns a base64 data URL of the compressed JPEG
+   *
+   * @param file   Raw image file
+   * @param minKB  Minimum acceptable size (40KB)
+   * @param maxKB  Maximum acceptable size (60KB)
+   */
+  private compressToTargetRange(
+    file: File,
+    minKB: number,
+    maxKB: number
+  ): Promise<string> {
+    return new Promise((resolve, reject) => {
+      const img = new Image();
+      const url = URL.createObjectURL(file);
+
+      img.onload = () => {
+        URL.revokeObjectURL(url);
+
+        const canvas = document.createElement('canvas');
+        const ctx = canvas.getContext('2d');
+        if (!ctx) { reject('Canvas context unavailable'); return; }
+
+        // Start with reasonable max dimensions for body images
+        const MAX_DIM = 1200;
+        let width = img.width;
+        let height = img.height;
+
+        if (width > MAX_DIM || height > MAX_DIM) {
+          const ratio = Math.min(MAX_DIM / width, MAX_DIM / height);
+          width = Math.round(width * ratio);
+          height = Math.round(height * ratio);
+        }
+
+        canvas.width = width;
+        canvas.height = height;
+        ctx.drawImage(img, 0, 0, width, height);
+
+        const targetMax = maxKB * 1024;
+        const targetMin = minKB * 1024;
+        let quality = 0.8;
+        let dataUrl = canvas.toDataURL('image/jpeg', quality);
+        let size = this.dataUrlToBytes(dataUrl);
+        let attempts = 0;
+
+        // Iteratively reduce until within range or max attempts
+        while (size > targetMax && attempts < 15) {
+          attempts++;
+
+          if (quality > 0.2) {
+            quality -= 0.05;
+          } else {
+            // Reduce canvas dimensions by 15%
+            width = Math.round(width * 0.85);
+            height = Math.round(height * 0.85);
+            canvas.width = width;
+            canvas.height = height;
+            ctx.drawImage(img, 0, 0, width, height);
+          }
+
+          dataUrl = canvas.toDataURL('image/jpeg', quality);
+          size = this.dataUrlToBytes(dataUrl);
+        }
+
+        // If the file is naturally smaller than minKB, that's fine — 
+        // we only enforce the max. Don't upscale quality.
+        const finalKB = (size / 1024).toFixed(1);
+        console.log(
+          `Body image compressed: ${(file.size / 1024).toFixed(1)}KB → ${finalKB}KB ` +
+          `(quality: ${quality.toFixed(2)}, ${width}×${height})`
+        );
+
+        resolve(dataUrl);
+      };
+
+      img.onerror = () => {
+        URL.revokeObjectURL(url);
+        reject('Failed to load image');
+      };
+      img.src = url;
+    });
+  }
+
+  /** Estimates the decoded byte size of a base64 data URL. */
+  private dataUrlToBytes(dataUrl: string): number {
+    const base64 = dataUrl.split(',')[1] || '';
+    return Math.round((base64.length * 3) / 4);
+  }
+
   async onFileSelected(event: any) {
     const file = event.target.files[0];
     if (file) {
@@ -204,7 +345,10 @@ export class PostEditor implements OnInit {
 
       if (this.selectedFile) {
         const nameHint = this.postForm.get('title')?.value || undefined;
-        finalCoverImage = await this.blogService.uploadImage(this.selectedFile, { filenameHint: nameHint });
+        finalCoverImage = await this.blogService.uploadImage(this.selectedFile, {
+          filenameHint: nameHint,
+          maxSizeKB: 100  // Banner image: max 100KB
+        });
       }
 
       const formVal = this.postForm.value;
@@ -215,7 +359,7 @@ export class PostEditor implements OnInit {
         tagClass: formVal.tagClass!,
         authorName: formVal.authorName!,
         excerpt: formVal.excerpt!,
-        body: [formVal.body!],
+        body: this.chunkBody(formVal.body!),
         coverImage: finalCoverImage || undefined,
         titleFont: formVal.titleFont || undefined
       };
@@ -233,6 +377,21 @@ export class PostEditor implements OnInit {
       this.errorMessage.set(error.message || 'Something went wrong. Please try again.');
       this.isSaving.set(false);
     }
+  }
+
+  /**
+   * Splits a body string into chunks that fit Appwrite's
+   * per-element string attribute limit (65 535 chars).
+   */
+  private chunkBody(body: string): string[] {
+    const MAX_CHUNK = 65535;
+    if (body.length <= MAX_CHUNK) return [body];
+
+    const chunks: string[] = [];
+    for (let i = 0; i < body.length; i += MAX_CHUNK) {
+      chunks.push(body.slice(i, i + MAX_CHUNK));
+    }
+    return chunks;
   }
 
   goToDashboard() {
