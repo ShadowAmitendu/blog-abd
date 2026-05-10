@@ -3,9 +3,9 @@ import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { AuthService } from '../../core/services/auth.service';
-import { BlogService } from '../../core/services/blog.service';
+import { BlogFacade } from '../../core/services/blog-facade.service';
 import { SiteConfigService } from '../../core/services/site-config.service';
-import { BlogPost } from '../../core/models/blog.model';
+import { IBlogPost } from '../../core/models/blog-post.interface';
 import { Button } from '../../shared/components/button/button';
 import { ImageCropper } from '../../shared/components/image-cropper/image-cropper';
 
@@ -16,12 +16,12 @@ import { ImageCropper } from '../../shared/components/image-cropper/image-croppe
 })
 export class Dashboard implements OnInit {
   auth = inject(AuthService);
-  private blogService = inject(BlogService);
+  private blogService = inject(BlogFacade);
   private siteConfig = inject(SiteConfigService);
   private fb = inject(FormBuilder);
 
   activeTab = signal<'posts' | 'site_config' | 'settings'>('posts');
-  posts = signal<BlogPost[]>([]);
+  posts = signal<IBlogPost[]>([]);
   isLoading = signal(true);
   isSaving = signal(false);
 
@@ -61,7 +61,7 @@ export class Dashboard implements OnInit {
 
   // Modal states for delete only
   isDeleteModalOpen = signal(false);
-  postToDelete = signal<BlogPost | null>(null);
+  postToDelete = signal<IBlogPost | null>(null);
 
   // Config Form
   config = this.siteConfig.config;
@@ -176,7 +176,7 @@ export class Dashboard implements OnInit {
   }
 
   // --- Delete ---
-  openDeleteModal(post: BlogPost) {
+  openDeleteModal(post: IBlogPost) {
     this.postToDelete.set(post);
     this.isDeleteModalOpen.set(true);
   }

@@ -3,8 +3,8 @@ import { CommonModule } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, ActivatedRoute, RouterLink } from '@angular/router';
 import { AuthService } from '../../core/services/auth.service';
-import { BlogService } from '../../core/services/blog.service';
-import { BlogPost } from '../../core/models/blog.model';
+import { BlogFacade } from '../../core/services/blog-facade.service';
+import { ICreatePostPayload } from '../../core/models/blog-post.interface';
 import { Button } from '../../shared/components/button/button';
 import { QuillModule } from 'ngx-quill';
 import { marked } from 'marked';
@@ -16,7 +16,7 @@ import { marked } from 'marked';
 })
 export class PostEditor implements OnInit {
   private fb = inject(FormBuilder);
-  private blogService = inject(BlogService);
+  private blogService = inject(BlogFacade);
   private auth = inject(AuthService);
   private router = inject(Router);
   private route = inject(ActivatedRoute);
@@ -183,11 +183,11 @@ export class PostEditor implements OnInit {
 
       if (this.selectedFile) {
         const nameHint = this.postForm.get('title')?.value || undefined;
-        finalCoverImage = await this.blogService.uploadImage(this.selectedFile, nameHint);
+        finalCoverImage = await this.blogService.uploadImage(this.selectedFile, { filenameHint: nameHint });
       }
 
       const formVal = this.postForm.value;
-      const postData: Partial<BlogPost> = {
+      const postData: ICreatePostPayload = {
         title: formVal.title!,
         slug: formVal.slug!,
         tag: formVal.tag!,

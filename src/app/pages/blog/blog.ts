@@ -1,8 +1,8 @@
 import { CommonModule } from '@angular/common';
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { BlogPost } from '../../core/models/blog.model';
-import { BlogService } from '../../core/services/blog.service';
+import { IBlogPost } from '../../core/models/blog-post.interface';
+import { BlogFacade } from '../../core/services/blog-facade.service';
 import { NgIconComponent, provideIcons } from '@ng-icons/core';
 import {
   heroChevronDoubleLeftSolid,
@@ -26,11 +26,11 @@ import {
   styleUrl: './blog.css',
 })
 export class Blog implements OnInit {
-  private blogService = inject(BlogService);
+  private blogService = inject(BlogFacade);
 
   readonly pageSize = 6;
   currentPage = 1;
-  posts: BlogPost[] = [];
+  posts: IBlogPost[] = [];
   isLoading = signal(true);
 
   async ngOnInit() {

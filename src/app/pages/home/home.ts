@@ -3,8 +3,8 @@ import { RouterLink } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { environment } from '../../../environments/environment';
 import { SiteConfigService } from '../../core/services/site-config.service';
-import { BlogService } from '../../core/services/blog.service';
-import { BlogPost } from '../../core/models/blog.model';
+import { BlogFacade } from '../../core/services/blog-facade.service';
+import { IBlogPost } from '../../core/models/blog-post.interface';
 
 @Component({
   selector: 'app-home',
@@ -112,9 +112,9 @@ import { BlogPost } from '../../core/models/blog.model';
 export class Home implements OnInit {
   readonly siteName = environment.siteName;
   private siteConfig = inject(SiteConfigService);
-  private blogService = inject(BlogService);
+  private blogService = inject(BlogFacade);
   config = this.siteConfig.config;
-  recentPosts = signal<BlogPost[]>([]);
+  recentPosts = signal<IBlogPost[]>([]);
 
   async ngOnInit() {
     const posts = await this.blogService.getPosts();

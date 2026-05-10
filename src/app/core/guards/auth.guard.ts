@@ -2,26 +2,15 @@ import { inject } from '@angular/core';
 import { CanActivateFn, Router } from '@angular/router';
 import { AuthService } from '../services/auth.service';
 
-export const authGuard: CanActivateFn = async (route, state) => {
-  const authService = inject(AuthService);
+/**
+ * Route guard that ensures only authenticated users can access
+ * protected routes. Redirects unauthenticated users to the home page.
+ */
+export const authGuard: CanActivateFn = async () => {
+  const auth = inject(AuthService);
   const router = inject(Router);
 
-  // If already loaded, we can just check the user
-  if (!authService.isLoading()) {
-      if (authService.currentUser()) {
-        return true;
-      } else {
-        return router.parseUrl('/');
-      }
-  }
-
-  // Wait for session check to complete
-  try {
-    const user = await authService['appwrite'].account.get();
-    authService.currentUser.set(user);
-    return true;
-  } catch {
-    authService.currentUser.set(null);
-    return router.parseUrl('/');
-  }
+  // Use the public API — no reaching into private internals
+  const user = await auth.waitForSession();
+  return user ? true : router.parseUrl('/');
 };

@@ -4,8 +4,8 @@ import { Title } from '@angular/platform-browser';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import { Page } from '../../shared/components/page/page';
-import { BlogPost } from '../../core/models/blog.model';
-import { BlogService } from '../../core/services/blog.service';
+import { IBlogPost } from '../../core/models/blog-post.interface';
+import { BlogFacade } from '../../core/services/blog-facade.service';
 import { SiteConfigService } from '../../core/services/site-config.service';
 import { environment } from '../../../environments/environment';
 
@@ -18,13 +18,13 @@ import { environment } from '../../../environments/environment';
 export class BlogPostPage implements OnInit {
   private route = inject(ActivatedRoute);
   private titleService = inject(Title);
-  private blogService = inject(BlogService);
+  private blogService = inject(BlogFacade);
   private siteConfigService = inject(SiteConfigService);
   private sanitizer = inject(DomSanitizer);
 
   config = this.siteConfigService.config;
 
-  post?: BlogPost;
+  post?: IBlogPost;
   parsedBody: SafeHtml | null = null;
   isLoading = signal(true);
 
