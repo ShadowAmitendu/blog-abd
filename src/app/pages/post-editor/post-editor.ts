@@ -6,6 +6,8 @@ import { AuthService } from '../../core/services/auth.service';
 import { BlogFacade } from '../../core/services/blog-facade.service';
 import { ImageCompressionService } from '../../core/services/image-compression.service';
 import { ICreatePostPayload } from '../../core/models/blog-post.interface';
+import { IAuthor } from '../../core/models/author.interface';
+import { AuthorFacade } from '../../core/services/author-facade.service';
 import { Button } from '../../shared/components/button/button';
 import { FormField } from '../../shared/components/form-field/form-field';
 import { QuillModule, QuillEditorComponent } from 'ngx-quill';
@@ -44,6 +46,7 @@ export class PostEditor implements OnInit {
   private auth = inject(AuthService);
   private router = inject(Router);
   private route = inject(ActivatedRoute);
+  private authorFacade = inject(AuthorFacade);
 
   isEditing = false;
   postId: string | null = null;
@@ -64,6 +67,8 @@ export class PostEditor implements OnInit {
     { label: 'Violet (Purple)', value: 'border-violet-400/40 text-violet-200 bg-violet-500/10' },
     { label: 'Stone (Neutral)', value: 'border-stone-400/40 text-stone-200 bg-stone-500/10' },
   ];
+
+  authorOptions: IAuthor[] = [];
 
   quillModules = {
     toolbar: [
@@ -110,6 +115,7 @@ export class PostEditor implements OnInit {
 
   async ngOnInit() {
     this.setupSlugAutoGeneration();
+    this.authorOptions = await this.authorFacade.getAuthors();
 
     this.postId = this.route.snapshot.paramMap.get('id');
     if (this.postId) {
@@ -147,6 +153,13 @@ export class PostEditor implements OnInit {
     const val = this.postForm.get('titleFont')?.value || '';
     const match = this.titleFontOptions.find(f => f.value === val);
     return match ? match.family : 'CMU Serif, serif';
+  }
+
+  getSelectedAuthorAvatar(): string {
+    if (!this.authorOptions.length) return '/images/guest.jpg';
+    const authorName = this.postForm.get('authorName')?.value;
+    const author = this.authorOptions.find(a => a.name === authorName);
+    return author ? author.avatar : this.authorOptions[0].avatar;
   }
 
   loadPreviewFont() {

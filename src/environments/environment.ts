@@ -7,6 +7,7 @@ export const environment: IEnvironment = {
   siteName: "Amitendu's Log",
   databaseId: '69ff47e50000fec28e80',
   postsCollectionId: 'blog_db',
+  authorsCollectionId: 'authors',
   bucketId: '69ff54350014ef93e398',
   userId: '69ff4ad30035ca1b657e',
   socialLinks: [

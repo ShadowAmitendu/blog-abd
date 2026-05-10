@@ -4,6 +4,7 @@ import { PostMapper } from './post-mapper.service';
 import { StorageService } from './storage.service';
 import { ImageCompressionService } from './image-compression.service';
 import { CacheService } from './cache.service';
+import { AuthorFacade } from './author-facade.service';
 import { IBlogPost, ICreatePostPayload, IUpdatePostPayload } from '../models/blog-post.interface';
 import { ICompressionOptions } from '../models/image-compression.interface';
 
@@ -52,7 +53,8 @@ export class BlogFacade {
     private readonly mapper: PostMapper,
     private readonly storage: StorageService,
     private readonly imageCompression: ImageCompressionService,
-    private readonly cache: CacheService
+    private readonly cache: CacheService,
+    private readonly authorFacade: AuthorFacade
   ) {}
 
   // ─── Post Queries ─────────────────────────────────────────────
@@ -103,7 +105,8 @@ export class BlogFacade {
 
     try {
       const doc = await this.postRepo.findBySlug(slug);
-      const post = doc ? this.mapper.mapToPost(doc) : null;
+      const authors = await this.authorFacade.getAuthors();
+      const post = doc ? this.mapper.mapToPost(doc, authors) : null;
       if (post) {
         this.cache.set(cacheKey, post);
       }
@@ -129,7 +132,8 @@ export class BlogFacade {
 
     try {
       const doc = await this.postRepo.findById(id);
-      const post = doc ? this.mapper.mapToPost(doc) : null;
+      const authors = await this.authorFacade.getAuthors();
+      const post = doc ? this.mapper.mapToPost(doc, authors) : null;
       if (post) {
         this.cache.set(cacheKey, post);
       }
@@ -224,7 +228,8 @@ export class BlogFacade {
   private async fetchAndCachePosts(): Promise<IBlogPost[]> {
     try {
       const docs = await this.postRepo.findAll();
-      const posts = this.mapper.mapToPosts(docs);
+      const authors = await this.authorFacade.getAuthors();
+      const posts = this.mapper.mapToPosts(docs, authors);
 
       // Populate both tiers
       this.cachedPosts = posts;
@@ -253,9 +258,10 @@ export class BlogFacade {
       ? this.postRepo.findBySlug(key)
       : this.postRepo.findById(key);
 
-    task.then((doc) => {
+    task.then(async (doc) => {
       if (doc) {
-        const post = this.mapper.mapToPost(doc);
+        const authors = await this.authorFacade.getAuthors();
+        const post = this.mapper.mapToPost(doc, authors);
         const cacheKey = type === 'slug'
           ? CACHE_KEYS.POST_SLUG(key)
           : CACHE_KEYS.POST_ID(key);

@@ -1,0 +1,127 @@
+import { Component, inject, signal, OnInit } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { AuthorFacade } from '../../../../core/services/author-facade.service';
+import { IAuthor } from '../../../../core/models/author.interface';
+import { Button } from '../../../../shared/components/button/button';
+import { FormField } from '../../../../shared/components/form-field/form-field';
+
+@Component({
+  selector: 'app-manage-authors',
+  imports: [CommonModule, ReactiveFormsModule, Button, FormField],
+  templateUrl: './manage-authors.html'
+})
+export class ManageAuthors implements OnInit {
+  private authorFacade = inject(AuthorFacade);
+  private fb = inject(FormBuilder);
+
+  authorsList = signal<IAuthor[]>([]);
+  isAuthorsLoading = signal(true);
+  authorToDelete = signal<IAuthor | null>(null);
+  isDeleteAuthorModalOpen = signal(false);
+
+  authorForm = this.fb.group({
+    id: [''],
+    name: ['', Validators.required],
+    avatar: ['']
+  });
+  isAuthorModalOpen = signal(false);
+  isAuthorSaving = signal(false);
+  authorUpdateMessage = signal<{ type: 'success' | 'error', text: string } | null>(null);
+
+  async ngOnInit() {
+    await this.loadAuthors();
+  }
+
+  async loadAuthors() {
+    this.isAuthorsLoading.set(true);
+    try {
+      const authors = await this.authorFacade.getAuthors();
+      this.authorsList.set(authors);
+    } catch (error) {
+      console.error(error);
+    } finally {
+      this.isAuthorsLoading.set(false);
+    }
+  }
+
+  openAuthorModal(author?: IAuthor) {
+    this.authorUpdateMessage.set(null);
+    if (author) {
+      this.authorForm.patchValue({
+        id: author.$id,
+        name: author.name,
+        avatar: author.avatar
+      });
+    } else {
+      this.authorForm.reset();
+    }
+    this.isAuthorModalOpen.set(true);
+  }
+
+  closeAuthorModal() {
+    this.isAuthorModalOpen.set(false);
+    this.authorForm.reset();
+  }
+
+  async onSaveAuthor() {
+    if (this.authorForm.invalid) return;
+    this.isAuthorSaving.set(true);
+    this.authorUpdateMessage.set(null);
+    try {
+      const val = this.authorForm.value;
+      if (val.id) {
+        await this.authorFacade.updateAuthor(val.id, { name: val.name!, avatar: val.avatar || '' });
+      } else {
+        await this.authorFacade.createAuthor({ name: val.name!, avatar: val.avatar || '' });
+      }
+      this.closeAuthorModal();
+      await this.loadAuthors();
+    } catch (e: any) {
+      this.authorUpdateMessage.set({ type: 'error', text: e.message || 'Failed to save author' });
+    } finally {
+      this.isAuthorSaving.set(false);
+    }
+  }
+
+  openDeleteAuthorModal(author: IAuthor) {
+    this.authorToDelete.set(author);
+    this.isDeleteAuthorModalOpen.set(true);
+  }
+
+  closeDeleteAuthorModal() {
+    this.isDeleteAuthorModalOpen.set(false);
+    this.authorToDelete.set(null);
+  }
+
+  async confirmDeleteAuthor() {
+    const author = this.authorToDelete();
+    if (!author || !author.$id) return;
+    this.isAuthorSaving.set(true);
+    try {
+      await this.authorFacade.deleteAuthor(author.$id);
+      this.closeDeleteAuthorModal();
+      await this.loadAuthors();
+    } catch (error) {
+      console.error(error);
+    } finally {
+      this.isAuthorSaving.set(false);
+    }
+  }
+
+  async onAuthorAvatarSelected(event: any) {
+    const file = event.target.files[0];
+    if (file) {
+      this.isAuthorSaving.set(true);
+      try {
+        const url = await this.authorFacade.uploadAvatar(file);
+        this.authorForm.patchValue({ avatar: url });
+      } catch (e) {
+        console.error(e);
+        this.authorUpdateMessage.set({ type: 'error', text: 'Failed to upload avatar' });
+      } finally {
+        this.isAuthorSaving.set(false);
+      }
+    }
+  }
+}

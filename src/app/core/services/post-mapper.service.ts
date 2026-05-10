@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
 import { IBlogPost } from '../models/blog-post.interface';
+import { IAuthor } from '../models/author.interface';
 
 /** Default fallback cover image when none is provided. */
 const DEFAULT_COVER_IMAGE =
@@ -21,7 +22,9 @@ export class PostMapper {
   /**
    * Maps a raw Appwrite document to an `IBlogPost` view model.
    */
-  mapToPost(doc: Record<string, any>): IBlogPost {
+  mapToPost(doc: Record<string, any>, authors: IAuthor[] = []): IBlogPost {
+    const author = authors.find(a => a.name === doc['authorName']);
+
     return {
       $id: doc['$id'],
       slug: doc['slug'],
@@ -33,7 +36,7 @@ export class PostMapper {
       body: doc['body'] || [],
       authorName: doc['authorName'],
       readTime: doc['readTime'] || this.calculateReadTime(doc['body']),
-      authorAvatar: '/images/amitendu.jpg',
+      authorAvatar: author ? author.avatar : '/images/amitendu.jpg',
       coverImage: doc['coverImage'] || DEFAULT_COVER_IMAGE,
       titleFont: doc['titleFont'] || '',
       isPublished: doc['isPublished'] ?? true,
@@ -43,8 +46,8 @@ export class PostMapper {
   /**
    * Maps an array of raw documents to an array of `IBlogPost` view models.
    */
-  mapToPosts(docs: Record<string, any>[]): IBlogPost[] {
-    return docs.map((doc) => this.mapToPost(doc));
+  mapToPosts(docs: Record<string, any>[], authors: IAuthor[] = []): IBlogPost[] {
+    return docs.map((doc) => this.mapToPost(doc, authors));
   }
 
   // ─── Private Helpers ──────────────────────────────────────────

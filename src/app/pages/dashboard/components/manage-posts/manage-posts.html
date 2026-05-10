@@ -1,0 +1,200 @@
+<div class="max-w-5xl mx-auto">
+  <div class="flex items-center justify-between mb-8 border-b border-stone-800/70 pb-6">
+    <div>
+      <h1 class="text-3xl font-serif text-stone-100 font-bold">Posts</h1>
+      <p class="text-stone-400 text-sm mt-1 font-sans">
+        Create, edit, and manage your published articles.
+      </p>
+    </div>
+    <a
+      routerLink="/dashboard/post/new"
+      class="bg-amber-400 text-stone-950 px-5 py-2.5 rounded-lg font-bold text-sm hover:bg-amber-300 transition shadow-lg shadow-amber-400/10 tracking-widest uppercase shrink-0 ml-4"
+    >
+      + New Post
+    </a>
+  </div>
+
+  <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 mb-8">
+    <div class="bg-stone-900/40 border border-stone-800/70 rounded-2xl p-6">
+      <h3 class="text-sm font-bold text-stone-400 mb-1 uppercase tracking-widest">
+        Total Published
+      </h3>
+      <p class="text-4xl font-serif text-amber-400">{{ posts().length }}</p>
+    </div>
+    <div class="bg-stone-900/40 border border-stone-800/70 rounded-2xl p-6">
+      <h3 class="text-sm font-bold text-stone-400 mb-1 uppercase tracking-widest">
+        Total Views
+      </h3>
+      <p class="text-4xl font-serif text-amber-400">{{ totalViews() | number }}</p>
+    </div>
+  </div>
+
+  @if (isLoading()) {
+    <div class="animate-pulse flex items-center space-x-2 text-stone-400 py-6">
+      <div class="w-2 h-2 bg-amber-400 rounded-full"></div>
+      <div class="w-2 h-2 bg-amber-400 rounded-full"></div>
+      <div class="w-2 h-2 bg-amber-400 rounded-full"></div>
+    </div>
+  } @else if (posts().length === 0) {
+    <div class="bg-stone-900/30 border border-stone-800/50 p-12 text-center rounded-xl">
+      <p class="text-stone-400 mb-4 font-serif text-xl">No posts published yet.</p>
+      <a
+        routerLink="/dashboard/post/new"
+        class="text-amber-400 hover:text-amber-300 font-bold underline underline-offset-4 tracking-widest uppercase text-sm"
+        >Write your first post</a
+      >
+    </div>
+  } @else {
+    <!-- MOBILE VIEW: Cards (hidden on md and up) -->
+    <div class="md:hidden space-y-4">
+      @for (post of paginatedPosts(); track post.$id) {
+        <div class="bg-stone-900/40 border border-stone-800/70 rounded-2xl p-5 shadow-lg">
+          <div class="flex justify-between items-start mb-3">
+            <h3 class="font-sans font-bold text-lg text-stone-200 leading-tight">
+              {{ post.title }}
+              @if (!post.isPublished) {
+                <span class="ml-2 inline-flex items-center rounded-md bg-stone-800 px-2 py-0.5 text-[10px] font-bold text-stone-300 ring-1 ring-inset ring-stone-700/50 uppercase tracking-widest align-middle">Draft</span>
+              }
+            </h3>
+            <div class="flex items-center gap-1.5 text-stone-400 text-sm font-mono shrink-0 ml-4">
+              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.64 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.64 0-8.573-3.007-9.963-7.178z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+              </svg>
+              {{ viewCounts().get(post.slug) || 0 }}
+            </div>
+          </div>
+          <div class="flex items-center justify-between mt-6 pt-4 border-t border-stone-800/50">
+            <span class="text-xs text-stone-500 font-mono uppercase tracking-wider">{{ post.date }}</span>
+            <div class="flex items-center gap-4">
+              <a [routerLink]="['/dashboard/post', post.$id]" 
+                 class="text-amber-400 hover:text-amber-300 font-bold uppercase text-xs tracking-widest">Edit</a>
+              <button (click)="openDeleteModal(post)" 
+                      class="text-red-400 hover:text-red-300 font-bold uppercase text-xs tracking-widest">Delete</button>
+            </div>
+          </div>
+        </div>
+      }
+    </div>
+
+    <!-- DESKTOP VIEW: Table (hidden on mobile) -->
+    <div
+      class="hidden md:block overflow-x-auto rounded-xl border border-stone-800/70 bg-stone-900/40 shadow-xl shadow-black/20"
+    >
+      <table class="w-full text-left text-sm text-stone-300">
+        <thead class="bg-stone-800/50 text-xs uppercase tracking-widest text-stone-400">
+          <tr>
+            <th class="px-6 py-4">Title</th>
+            <th class="px-6 py-4">Date</th>
+            <th class="px-6 py-4 text-center">Views</th>
+            <th class="px-6 py-4 text-right">Actions</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-stone-800/50">
+          @for (post of paginatedPosts(); track post.$id) {
+            <tr class="hover:bg-stone-800/30 transition-colors">
+              <td class="px-6 py-4 font-sans font-bold text-base text-stone-200 max-w-xs xl:max-w-md">
+                <div class="truncate flex items-center gap-2" [title]="post.title">
+                  <span class="truncate">{{ post.title }}</span>
+                  @if (!post.isPublished) {
+                    <span class="shrink-0 inline-flex items-center rounded-md bg-stone-800 px-2 py-0.5 text-[10px] font-bold text-stone-300 ring-1 ring-inset ring-stone-700/50 uppercase tracking-widest">Draft</span>
+                  }
+                </div>
+              </td>
+              <td class="px-6 py-4 text-stone-400 whitespace-nowrap">{{ post.date }}</td>
+              <td class="px-6 py-4 text-center whitespace-nowrap">
+                <span class="inline-flex items-center gap-1.5 text-stone-400">
+                  <svg
+                    class="w-3.5 h-3.5"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke-width="2"
+                    stroke="currentColor"
+                  >
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.64 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.64 0-8.573-3.007-9.963-7.178z"
+                    />
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
+                    />
+                  </svg>
+                  {{ viewCounts().get(post.slug) || 0 | number }}
+                </span>
+              </td>
+              <td class="px-6 py-4 text-right space-x-4 whitespace-nowrap">
+                <a
+                  [routerLink]="['/dashboard/post', post.$id]"
+                  class="text-amber-400 hover:text-amber-300 transition font-bold tracking-widest uppercase text-xs inline-block"
+                  >Edit</a
+                >
+                <button
+                  (click)="openDeleteModal(post)"
+                  class="text-red-400 hover:text-red-300 transition font-bold tracking-widest uppercase text-xs"
+                >
+                  Delete
+                </button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+
+  <div class="mt-6 flex flex-col sm:flex-row items-center justify-between border-t border-stone-800/70 pt-6 gap-4">
+    <div class="flex items-center gap-4">
+      <label class="text-xs text-stone-400 font-bold uppercase tracking-widest">Show</label>
+      <select
+        (change)="setPageSize($event)"
+        class="bg-stone-900 border border-stone-700 text-stone-200 text-sm rounded-lg focus:outline-none focus:ring-1 focus:ring-amber-400 focus:border-amber-400 block px-3 py-2 cursor-pointer"
+      >
+        <option value="15">15 posts</option>
+        <option value="-1">All posts</option>
+      </select>
+    </div>
+
+    @if (totalPages() > 1) {
+      <div class="flex items-center gap-2">
+        <app-button
+          variant="outline"
+          size="sm"
+          (btnClick)="setPage(currentPage() - 1)"
+          [disabled]="currentPage() === 1"
+          >Prev</app-button
+        >
+        <span class="text-stone-400 text-xs font-bold uppercase tracking-widest px-2"
+          >Page {{ currentPage() }} of {{ totalPages() }}</span
+        >
+        <app-button
+          variant="outline"
+          size="sm"
+          (btnClick)="setPage(currentPage() + 1)"
+          [disabled]="currentPage() === totalPages()"
+          >Next</app-button
+        >
+      </div>
+    }
+  </div>
+</div>
+
+<!-- DELETE CONFIRMATION MODAL -->
+@if (isDeleteModalOpen()) {
+  <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-stone-950/80 backdrop-blur-sm">
+    <div class="bg-stone-900 border border-stone-800/70 rounded-2xl p-6 md:p-8 w-full max-w-md shadow-2xl">
+      <h2 class="text-2xl font-serif text-red-400 font-bold mb-2">Delete Post?</h2>
+      <p class="text-stone-300 mb-6">
+        Are you sure you want to delete "<span class="text-stone-100 font-serif">{{ postToDelete()?.title }}</span>"? This action cannot be undone.
+      </p>
+
+      <div class="flex items-center justify-end gap-3">
+        <app-button variant="ghost" (btnClick)="closeDeleteModal()">Cancel</app-button>
+        <app-button variant="danger" (btnClick)="confirmDelete()" [disabled]="isSaving()">
+          {{ isSaving() ? 'Deleting...' : 'Delete Permanently' }}
+        </app-button>
+      </div>
+    </div>
+  </div>
+}

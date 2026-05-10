@@ -229,11 +229,24 @@
           </label>
         </div>
 
-        <app-form-field
-          label="Author Name"
-          formControlName="authorName"
-          fieldId="authorName"
-        ></app-form-field>
+        <div>
+          <label class="block text-sm text-stone-400 mb-1 font-bold tracking-widest uppercase"
+            >Author</label
+          >
+          <div class="flex items-center gap-4">
+            <img [src]="getSelectedAuthorAvatar()" 
+                 class="w-10 h-10 rounded-full border border-stone-800 object-cover" 
+                 alt="Author Avatar" />
+            <select
+              formControlName="authorName"
+              class="w-full bg-stone-950 border border-stone-800 rounded-lg px-4 py-3 text-stone-200 focus:outline-none focus:border-amber-400/50 cursor-pointer"
+            >
+              @for (author of authorOptions; track author.name) {
+                <option [value]="author.name">{{ author.name }}</option>
+              }
+            </select>
+          </div>
+        </div>
 
         <app-form-field
           label="Excerpt"

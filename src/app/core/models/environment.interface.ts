@@ -9,6 +9,7 @@ export interface IEnvironment {
   readonly siteName: string;
   readonly databaseId: string;
   readonly postsCollectionId: string;
+  readonly authorsCollectionId: string;
   readonly bucketId: string;
   readonly userId: string;
   readonly socialLinks?: {
