@@ -32,6 +32,20 @@ hljs.registerLanguage('markdown', markdown);
 hljs.registerLanguage('csharp', csharp);
 hljs.registerLanguage('go', go);
 
+/**
+ * Full-width editorial blog post layout component.
+ *
+ * Renders a magazine-style article page with:
+ * - A hero section (cover image with gradient overlay, or text-only fallback).
+ * - Title with optional custom Google Font (loaded dynamically).
+ * - Author byline with avatar and tagline.
+ * - Floating social share sidebar (desktop) and bottom share bar.
+ * - Automatic syntax highlighting via highlight.js and KaTeX formula rendering.
+ * - "Copy code" buttons injected into every `<pre><code>` block.
+ *
+ * Content is projected via `<ng-content>` — the component wraps the
+ * body HTML produced by the Quill WYSIWYG editor.
+ */
 @Component({
   selector: 'app-page',
   imports: [CommonModule, RouterLink],

@@ -11,6 +11,16 @@ import { Button } from '../../shared/components/button/button';
   imports: [CommonModule, ReactiveFormsModule, Button],
   templateUrl: './login.html'
 })
+/**
+ * Admin login page with email/password authentication and MFA support.
+ *
+ * Hidden behind an obscure URL (`/gatekeeper-access-798x`) and excluded
+ * from search engine indexing via a `noindex` meta tag. On successful
+ * login, redirects to the dashboard. If the account has MFA enabled,
+ * presents a secondary OTP form for TOTP or email-based verification.
+ *
+ * Automatically redirects already-authenticated users to `/dashboard`.
+ */
 export class Login {
   private fb = inject(FormBuilder);
   private auth = inject(AuthService);

@@ -1,6 +1,24 @@
 import { Component, ElementRef, EventEmitter, Input, Output, ViewChild, AfterViewInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 
+/**
+ * Interactive circular image cropper modal.
+ *
+ * Presents a full-screen overlay where the user can drag, zoom,
+ * and crop an image into a 400×400 circular avatar. The cropped
+ * result is emitted as a JPEG `File` via the `cropped` output.
+ *
+ * Supports both mouse and touch interactions for mobile use.
+ *
+ * @example
+ * ```html
+ * <app-image-cropper
+ *   [imageSrc]="base64Image"
+ *   (cropped)="onCrop($event)"
+ *   (cancelled)="onCancel()"
+ * ></app-image-cropper>
+ * ```
+ */
 @Component({
   selector: 'app-image-cropper',
   standalone: true,

@@ -109,6 +109,16 @@ import { IBlogPost } from '../../core/models/blog-post.interface';
     }
   `,
 })
+/**
+ * Landing page component.
+ *
+ * Displays a full-height hero section with the site title, tagline,
+ * an "Available for Work" badge (configurable via the admin dashboard),
+ * and a grid of the three most recent blog posts as article cards.
+ *
+ * Data is pulled from {@link SiteConfigService} for dynamic hero content
+ * and {@link BlogFacade} for the latest posts.
+ */
 export class Home implements OnInit {
   readonly siteName = environment.siteName;
   private siteConfig = inject(SiteConfigService);

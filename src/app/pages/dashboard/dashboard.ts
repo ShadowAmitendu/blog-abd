@@ -16,6 +16,25 @@ import { ViewCounterService } from '../../core/services/view-counter';
   imports: [CommonModule, RouterLink, ReactiveFormsModule, Button, ImageCropper, FormField],
   templateUrl: './dashboard.html'
 })
+/**
+ * Admin dashboard — the central hub for managing the blog.
+ *
+ * Organised into four tabbed sections:
+ * 1. **Manage Posts** — Paginated post list with view counts, edit/delete
+ *    actions, and a responsive card layout for mobile.
+ * 2. **Site Content** — Edit hero section, about text, author avatar,
+ *    contact info, and the "Available for Work" badge.
+ * 3. **Security Settings** — MFA toggle, TOTP authenticator setup/removal,
+ *    and password change.
+ * 4. **My Profile** — Update display name, email, and phone number.
+ *
+ * All forms use Angular Reactive Forms with pristine-state checks
+ * on submit buttons and inline spinner feedback during async saves.
+ *
+ * Protected by {@link authGuard}. If the user has MFA enabled but
+ * hasn't completed verification, a challenge prompt is shown instead
+ * of the dashboard content.
+ */
 export class Dashboard implements OnInit {
   auth = inject(AuthService);
   private blogService = inject(BlogFacade);

@@ -1,20 +1,45 @@
 import { Component, Input, Output, EventEmitter } from '@angular/core';
 import { CommonModule } from '@angular/common';
 
+/**
+ * Reusable styled button component with variant and size system.
+ *
+ * Supports five visual variants (`primary`, `secondary`, `danger`,
+ * `ghost`, `outline`) and three sizes (`sm`, `md`, `lg`).
+ * Emits a `btnClick` event on interaction while respecting the
+ * `disabled` state.
+ *
+ * @example
+ * ```html
+ * <app-button variant="primary" size="lg" (btnClick)="save()">Save</app-button>
+ * <app-button variant="danger" [disabled]="true">Delete</app-button>
+ * ```
+ */
 @Component({
   selector: 'app-button',
   imports: [CommonModule],
   templateUrl: './button.html'
 })
 export class Button {
+  /** Visual style variant. */
   @Input() variant: 'primary' | 'secondary' | 'danger' | 'ghost' | 'outline' = 'primary';
+
+  /** Dimensional size. */
   @Input() size: 'sm' | 'md' | 'lg' = 'md';
+
+  /** Native button type attribute. */
   @Input() type: 'button' | 'submit' | 'reset' = 'button';
+
+  /** Whether the button is disabled (prevents click events). */
   @Input() disabled = false;
+
+  /** Additional CSS classes appended to the computed class string. */
   @Input() customClass = '';
-  
+
+  /** Emitted when the button is clicked (only if not disabled). */
   @Output() btnClick = new EventEmitter<Event>();
 
+  /** Computes the full Tailwind class string from variant + size + custom. */
   get buttonClasses(): string {
     const base = 'inline-flex items-center justify-center font-bold tracking-widest uppercase transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed';
     

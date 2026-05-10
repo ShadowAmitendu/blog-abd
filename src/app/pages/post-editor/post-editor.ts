@@ -19,6 +19,22 @@ import katex from 'katex';
   imports: [CommonModule, ReactiveFormsModule, RouterLink, Button, QuillModule, FormField],
   templateUrl: './post-editor.html'
 })
+/**
+ * WYSIWYG blog post editor (create & edit).
+ *
+ * Features:
+ * - Rich text editing via Quill with full toolbar (fonts, colours,
+ *   code blocks, formulas, images, video embeds).
+ * - Automatic slug generation from the title (new posts only).
+ * - Cover image upload with client-side compression.
+ * - Custom title font selection with live Google Fonts preview.
+ * - Tag colour picker with predefined palette.
+ * - Legacy Markdown body auto-conversion to HTML on edit.
+ *
+ * Reused for both `/dashboard/post/new` and `/dashboard/post/:id`.
+ * Determines create vs. update mode based on the presence of a
+ * route parameter.
+ */
 export class PostEditor implements OnInit {
   private fb = inject(FormBuilder);
   private blogService = inject(BlogFacade);

@@ -9,6 +9,15 @@ import { Dashboard } from './pages/dashboard/dashboard';
 import { PostEditor } from './pages/post-editor/post-editor';
 import { authGuard } from './core/guards/auth.guard';
 
+/**
+ * Application route table.
+ *
+ * - **Public routes:** Home, Blog listing, individual Blog Post, About.
+ * - **Auth routes:** Login portal (hidden URL), Dashboard, Post Editor.
+ * - **Guarded routes:** Dashboard and Post Editor require authentication
+ *   via {@link authGuard}.
+ * - **Wildcard:** Unmatched URLs render the 404 page.
+ */
 export const routes: Routes = [
   { path: '', component: Home, pathMatch: 'full', title: 'Home' },
   { path: 'about', component: About, title: 'About' },

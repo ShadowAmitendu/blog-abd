@@ -49,4 +49,11 @@ import { RouterLink } from '@angular/router';
     }
   `,
 })
+/**
+ * 404 — Page Not Found.
+ *
+ * Displayed by the wildcard route when no other route matches.
+ * Renders a large typographic "404" with links back to the home
+ * page and blog index.
+ */
 export class NotFound {}

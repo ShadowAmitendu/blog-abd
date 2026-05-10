@@ -12,6 +12,14 @@ import { simpleInstagram, simpleYoutube, simplePeerlist } from '@ng-icons/simple
   templateUrl: './about.html',
   styleUrl: './about.css',
 })
+/**
+ * About / Author page.
+ *
+ * Renders the author biography, social media links (GitHub, LinkedIn,
+ * Twitter, Instagram, YouTube, Peerlist), and contact information.
+ * All content is driven by {@link SiteConfigService} so it can be
+ * updated from the admin dashboard without code changes.
+ */
 export class About {
   readonly siteName = environment.siteName;
   readonly socialLinks = environment.socialLinks;

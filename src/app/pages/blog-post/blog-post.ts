@@ -16,6 +16,14 @@ import { environment } from '../../../environments/environment';
   templateUrl: './blog-post.html',
   styleUrl: './blog-post.css',
 })
+/**
+ * Individual blog post reader page.
+ *
+ * Resolves the post by URL slug, sets the document title, sanitises
+ * the WYSIWYG HTML body for rendering, and records a page view via
+ * the {@link ViewCounterService}. Delegates presentation to the
+ * shared {@link Page} layout component.
+ */
 export class BlogPostPage implements OnInit {
   private route = inject(ActivatedRoute);
   private titleService = inject(Title);

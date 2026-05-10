@@ -25,12 +25,27 @@ import {
   templateUrl: './blog.html',
   styleUrl: './blog.css',
 })
+/**
+ * Blog index page with paginated post listing.
+ *
+ * Fetches all posts from {@link BlogFacade} and displays them in a
+ * responsive card grid with client-side pagination (6 posts per page).
+ * Each card shows the cover image, tag, title, excerpt, date, and
+ * estimated read time.
+ */
 export class Blog implements OnInit {
   private blogService = inject(BlogFacade);
 
+  /** Number of posts displayed per page. */
   readonly pageSize = 6;
+
+  /** Current 1-based page index. */
   currentPage = 1;
+
+  /** Full list of posts (fetched once on init). */
   posts: IBlogPost[] = [];
+
+  /** Whether the initial data load is in progress. */
   isLoading = signal(true);
 
   async ngOnInit() {
