@@ -48,6 +48,9 @@ export class Blog implements OnInit {
   /** Current search query for live filtering. */
   searchQuery = signal('');
 
+  /** Toggle state for mobile search bar visibility */
+  isSearchVisibleMobile = signal(false);
+
   /** Whether the initial data load is in progress. */
   isLoading = signal(true);
 
@@ -62,9 +65,9 @@ export class Blog implements OnInit {
     const q = this.searchQuery().toLowerCase().trim();
     if (!q) return this.posts;
     return this.posts.filter(p => 
-      p.title.toLowerCase().includes(q) || 
-      p.excerpt.toLowerCase().includes(q) || 
-      p.tag.toLowerCase().includes(q)
+      (p.title || '').toLowerCase().includes(q) || 
+      (p.excerpt || '').toLowerCase().includes(q) || 
+      (p.tag || '').toLowerCase().includes(q)
     );
   }
 
@@ -85,6 +88,14 @@ export class Blog implements OnInit {
     const target = event.target as HTMLInputElement;
     this.searchQuery.set(target.value);
     this.currentPage = 1; // Reset to page 1 on search
+  }
+
+  toggleMobileSearch(): void {
+    this.isSearchVisibleMobile.set(!this.isSearchVisibleMobile());
+    // If closed, clear the search query so posts return
+    if (!this.isSearchVisibleMobile()) {
+      this.searchQuery.set('');
+    }
   }
 
   setPage(page: number): void {
