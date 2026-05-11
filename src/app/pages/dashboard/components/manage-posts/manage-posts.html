@@ -1,40 +1,80 @@
 <div class="max-w-5xl mx-auto space-y-10 snappy-content">
   <!-- HEADER SECTION -->
-  <div class="relative overflow-hidden rounded-3xl bg-stone-900 border border-stone-800 p-8 md:p-12 shadow-2xl">
-    <div class="relative z-10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-8">
+  <div
+    class="relative overflow-hidden rounded-3xl bg-stone-900 border border-stone-800 p-8 md:p-12 shadow-2xl"
+  >
+    <div
+      class="relative z-10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-8"
+    >
       <div>
-        <h1 class="text-4xl font-serif font-bold text-stone-100 tracking-tight mb-4">Editorial <span class="text-stone-500">Archive</span></h1>
+        <h1 class="text-4xl font-serif font-bold text-stone-100 tracking-tight mb-4">
+          Editorial <span class="text-stone-500">Archive</span>
+        </h1>
         <p class="text-stone-400 text-sm max-w-md leading-relaxed">
-          Manage your publication pipeline, track audience engagement telemetry, and curate your digital stories.
+          Manage your publication pipeline, track audience engagement telemetry, and curate your
+          digital stories.
         </p>
       </div>
-      <a
-        [routerLink]="auth.currentUser()?.labels?.includes('admin') ? '/dashboard/post/new' : '/guest-dashboard/post/new'"
-        class="inline-flex items-center justify-center px-6 py-3 bg-stone-100 text-stone-950 text-xs font-black uppercase tracking-widest rounded-2xl hover:bg-white transition-all shadow-xl hover:scale-105 active:scale-95"
-      >
-        <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
-          <path d="M12 4.5v15m7.5-7.5h-15" stroke-linecap="round" stroke-linejoin="round" />
-        </svg>
-        New Publication
-      </a>
+      @if (canCreate) {
+        <a
+          [routerLink]="
+            auth.currentUser()?.labels?.includes('admin')
+              ? '/dashboard/post/new'
+              : '/guest-dashboard/post/new'
+          "
+          class="inline-flex items-center justify-center px-6 py-3 bg-stone-100 text-stone-950 text-xs font-black uppercase tracking-widest rounded-2xl hover:bg-white transition-all shadow-xl hover:scale-105 active:scale-95"
+        >
+          <svg
+            class="w-4 h-4 mr-2"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="3"
+            viewBox="0 0 24 24"
+          >
+            <path d="M12 4.5v15m7.5-7.5h-15" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+          New Publication
+        </a>
+      } @else {
+        <div
+          aria-disabled="true"
+          class="inline-flex items-center justify-center px-6 py-3 bg-stone-900/60 text-stone-500 text-xs font-black uppercase tracking-widest rounded-2xl border border-stone-800"
+        >
+          Publishing Locked
+        </div>
+      }
     </div>
     <!-- Decorative Gradient -->
-    <div class="absolute top-0 right-0 w-64 h-64 bg-stone-100/5 blur-[100px] rounded-full -mr-32 -mt-32"></div>
+    <div
+      class="absolute top-0 right-0 w-64 h-64 bg-stone-100/5 blur-[100px] rounded-full -mr-32 -mt-32"
+    ></div>
   </div>
 
   <!-- STATS GRID -->
   <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-    <div class="bg-stone-900/40 backdrop-blur-md border border-stone-800 rounded-3xl p-8 shadow-sm group hover:border-stone-700 transition-colors">
-      <p class="text-[10px] font-bold text-stone-500 uppercase tracking-[0.2em] mb-3">Total Publications</p>
+    <div
+      class="bg-stone-900/40 backdrop-blur-md border border-stone-800 rounded-3xl p-8 shadow-sm group hover:border-stone-700 transition-colors"
+    >
+      <p class="text-[10px] font-bold text-stone-500 uppercase tracking-[0.2em] mb-3">
+        Total Publications
+      </p>
       <div class="flex items-baseline gap-2">
-        <p class="text-4xl font-serif font-bold text-stone-100 tracking-tight">{{ posts().length }}</p>
+        <p class="text-4xl font-serif font-bold text-stone-100 tracking-tight">
+          {{ visiblePosts().length }}
+        </p>
         <span class="text-[10px] text-stone-600 font-bold uppercase">Articles</span>
       </div>
     </div>
-    <div class="bg-stone-900/40 backdrop-blur-md border border-stone-800 rounded-3xl p-8 shadow-sm group hover:border-stone-700 transition-colors">
-      <p class="text-[10px] font-bold text-stone-500 uppercase tracking-[0.2em] mb-3">Audience Engagement</p>
+    <div
+      class="bg-stone-900/40 backdrop-blur-md border border-stone-800 rounded-3xl p-8 shadow-sm group hover:border-stone-700 transition-colors"
+    >
+      <p class="text-[10px] font-bold text-stone-500 uppercase tracking-[0.2em] mb-3">
+        Audience Engagement
+      </p>
       <div class="flex items-baseline gap-2">
-        <p class="text-4xl font-serif font-bold text-stone-100 tracking-tight">{{ totalViews() | number }}</p>
+        <p class="text-4xl font-serif font-bold text-stone-100 tracking-tight">
+          {{ totalViews() | number }}
+        </p>
         <span class="text-[10px] text-stone-600 font-bold uppercase">Total Reads</span>
       </div>
     </div>
@@ -42,108 +82,342 @@
 
   <!-- CONTENT -->
   @if (isLoading()) {
-    <div class="flex flex-col items-center justify-center py-24 gap-4 bg-stone-900/30 border border-stone-800 border-dashed rounded-[2.5rem]">
-      <div class="w-10 h-10 border-2 border-stone-800 border-t-stone-400 rounded-full animate-spin"></div>
-      <p class="text-[10px] font-bold text-stone-500 uppercase tracking-widest">Synchronizing Archive...</p>
+    <div
+      class="flex flex-col items-center justify-center py-24 gap-4 bg-stone-900/30 border border-stone-800 border-dashed rounded-[2.5rem]"
+    >
+      <div
+        class="w-10 h-10 border-2 border-stone-800 border-t-stone-400 rounded-full animate-spin"
+      ></div>
+      <p class="text-[10px] font-bold text-stone-500 uppercase tracking-widest">
+        Synchronizing Archive...
+      </p>
     </div>
-  } @else if (posts().length === 0) {
-    <div class="bg-stone-900/30 border border-stone-800 border-dashed rounded-[2.5rem] p-20 text-center">
+  } @else if (visiblePosts().length === 0) {
+    <div
+      class="bg-stone-900/30 border border-stone-800 border-dashed rounded-[2.5rem] p-20 text-center"
+    >
       <h3 class="text-xl font-serif font-bold text-stone-100 mb-3">Archive Empty</h3>
-      <p class="text-stone-500 text-sm mb-10 max-w-xs mx-auto leading-relaxed">Your editorial library is waiting for its first entry. Start your story today.</p>
-      <a [routerLink]="auth.currentUser()?.labels?.includes('admin') ? '/dashboard/post/new' : '/guest-dashboard/post/new'" class="inline-flex items-center justify-center px-8 py-3 bg-stone-800 text-stone-100 text-[10px] font-bold uppercase tracking-widest rounded-2xl hover:bg-stone-700 transition-all border border-stone-700 shadow-xl">
-        Begin Drafting
-      </a>
+      <p class="text-stone-500 text-sm mb-10 max-w-xs mx-auto leading-relaxed">
+        Your editorial library is waiting for its first entry. Start your story today.
+      </p>
+      @if (canCreate) {
+        <a
+          [routerLink]="
+            auth.currentUser()?.labels?.includes('admin')
+              ? '/dashboard/post/new'
+              : '/guest-dashboard/post/new'
+          "
+          class="inline-flex items-center justify-center px-8 py-3 bg-stone-800 text-stone-100 text-[10px] font-bold uppercase tracking-widest rounded-2xl hover:bg-stone-700 transition-all border border-stone-700 shadow-xl"
+        >
+          Begin Drafting
+        </a>
+      } @else {
+        <div
+          aria-disabled="true"
+          class="inline-flex items-center justify-center px-8 py-3 bg-stone-900/60 text-stone-500 text-[10px] font-bold uppercase tracking-widest rounded-2xl border border-stone-800"
+        >
+          Awaiting Verification
+        </div>
+      }
     </div>
   } @else {
     <!-- MOBILE CARDS -->
     <div class="md:hidden space-y-4">
       @for (post of paginatedPosts(); track post.$id) {
-        <div class="bg-stone-900 border border-stone-800 rounded-3xl p-6 shadow-sm flex flex-col group">
+        <div
+          class="bg-stone-900 border border-stone-800 rounded-3xl p-6 shadow-sm flex flex-col group"
+        >
           <div class="flex items-start justify-between mb-4">
             <div class="flex flex-col gap-1">
-              <a [routerLink]="['/blog', post.slug]" target="_blank" class="text-lg font-bold text-stone-100 hover:text-amber-400 transition-colors">{{ post.title }}</a>
-              <span class="text-[10px] text-stone-500 font-mono uppercase tracking-tighter">{{ post.date }}</span>
+              <a
+                [routerLink]="['/blog', post.slug]"
+                target="_blank"
+                class="text-lg font-bold text-stone-100 hover:text-amber-400 transition-colors"
+                >{{ post.title }}</a
+              >
+              <span class="text-[10px] text-stone-500 font-mono uppercase tracking-tighter">{{
+                post.date
+              }}</span>
             </div>
             @if (post.isPublished) {
-              <span class="px-2 py-0.5 rounded-lg text-[8px] font-black uppercase tracking-widest bg-emerald-500/10 text-emerald-500 border border-emerald-500/20">Live</span>
+              <span
+                class="px-2 py-0.5 rounded-lg text-[8px] font-black uppercase tracking-widest bg-emerald-500/10 text-emerald-500 border border-emerald-500/20"
+                >Live</span
+              >
             } @else {
-              <span class="px-2 py-0.5 rounded-lg text-[8px] font-black uppercase tracking-widest bg-stone-800 text-stone-500 border border-stone-700">Draft</span>
+              <span
+                class="px-2 py-0.5 rounded-lg text-[8px] font-black uppercase tracking-widest bg-stone-800 text-stone-500 border border-stone-700"
+                >Draft</span
+              >
             }
           </div>
 
           <div class="flex items-center gap-4 mb-6">
-            <div class="px-3 py-1.5 bg-stone-950/50 rounded-xl border border-stone-800 flex items-center gap-2">
-              <svg class="w-3 h-3 text-stone-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M2.036 12.322a1.012 1.012 0 0 1 0-.644C3.399 9.949 5.742 8 12 8s8.601 1.949 9.964 3.678c.222.281.222.645 0 .926C20.601 14.051 18.258 16 12 16s-8.601-1.949-9.964-3.678Z" stroke-linecap="round" stroke-linejoin="round" /><path d="M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" stroke-linecap="round" stroke-linejoin="round" /></svg>
-              <span class="text-xs font-mono font-bold text-stone-400">{{ viewCounts().get(post.slug) || 0 | number }} <span class="text-[9px] text-stone-600 uppercase ml-0.5">Reads</span></span>
+            <div
+              class="px-3 py-1.5 bg-stone-950/50 rounded-xl border border-stone-800 flex items-center gap-2"
+            >
+              <svg
+                class="w-3 h-3 text-stone-600"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  d="M2.036 12.322a1.012 1.012 0 0 1 0-.644C3.399 9.949 5.742 8 12 8s8.601 1.949 9.964 3.678c.222.281.222.645 0 .926C20.601 14.051 18.258 16 12 16s-8.601-1.949-9.964-3.678Z"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+                <path
+                  d="M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+              <span class="text-xs font-mono font-bold text-stone-400"
+                >{{ viewCounts().get(post.slug) || 0 | number }}
+                <span class="text-[9px] text-stone-600 uppercase ml-0.5">Reads</span></span
+              >
             </div>
           </div>
 
-          <div class="mt-auto pt-6 border-t border-stone-800 flex items-center justify-between gap-4">
+          <div
+            class="mt-auto pt-6 border-t border-stone-800 flex items-center justify-between gap-4"
+          >
             <div class="flex items-center gap-2">
-              <a [routerLink]="['/blog', post.slug]" target="_blank" class="p-2.5 bg-stone-800/50 text-stone-500 hover:text-stone-100 rounded-xl transition-all border border-stone-800" title="View">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M2.036 12.322a1.012 1.012 0 0 1 0-.644C3.399 9.949 5.742 8 12 8s8.601 1.949 9.964 3.678c.222.281.222.645 0 .926C20.601 14.051 18.258 16 12 16s-8.601-1.949-9.964-3.678Z" stroke-linecap="round" stroke-linejoin="round" /><path d="M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" stroke-linecap="round" stroke-linejoin="round" /></svg>
+              <a
+                [routerLink]="['/blog', post.slug]"
+                target="_blank"
+                class="p-2.5 bg-stone-800/50 text-stone-500 hover:text-stone-100 rounded-xl transition-all border border-stone-800"
+                title="View"
+              >
+                <svg
+                  class="w-4 h-4"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    d="M2.036 12.322a1.012 1.012 0 0 1 0-.644C3.399 9.949 5.742 8 12 8s8.601 1.949 9.964 3.678c.222.281.222.645 0 .926C20.601 14.051 18.258 16 12 16s-8.601-1.949-9.964-3.678Z"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                  <path
+                    d="M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                </svg>
               </a>
-              <a [routerLink]="[auth.currentUser()?.labels?.includes('admin') ? '/dashboard/post' : '/guest-dashboard/post', post.$id]" class="p-2.5 bg-stone-800/50 text-stone-500 hover:text-stone-100 rounded-xl transition-all border border-stone-800" title="Edit">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="m16.862 4.487 1.687-1.688a1.875 1.875 0 1 1 2.652 2.652L10.582 16.07a4.5 4.5 0 0 1-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 0 1 1.13-1.897l8.932-8.931Zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0 1 15.75 21H5.25A2.25 2.25 0 0 1 3 18.75V8.25A2.25 2.25 0 0 1 5.25 6H10" stroke-linecap="round" stroke-linejoin="round" /></svg>
-              </a>
+              @if (isAdmin() || isPostOwner(post)) {
+                <a
+                  [routerLink]="[
+                    auth.currentUser()?.labels?.includes('admin')
+                      ? '/dashboard/post'
+                      : '/guest-dashboard/post',
+                    post.$id,
+                  ]"
+                  class="p-2.5 bg-stone-800/50 text-stone-500 hover:text-stone-100 rounded-xl transition-all border border-stone-800"
+                  title="Edit"
+                >
+                  <svg
+                    class="w-4 h-4"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      d="m16.862 4.487 1.687-1.688a1.875 1.875 0 1 1 2.652 2.652L10.582 16.07a4.5 4.5 0 0 1-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 0 1 1.13-1.897l8.932-8.931Zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0 1 15.75 21H5.25A2.25 2.25 0 0 1 3 18.75V8.25A2.25 2.25 0 0 1 5.25 6H10"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    />
+                  </svg>
+                </a>
+              }
             </div>
-            <button (click)="openDeleteModal(post)" class="p-2.5 bg-red-500/5 text-stone-500 hover:text-red-500 rounded-xl transition-all border border-red-500/10" title="Delete">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="m14.74 9-.34 9m-4.74 0-.34-9m9.26-2.35a50.59 50.59 0 0 0-9.96 0M18.85 6.136l-1.45 14.288A2.25 2.25 0 0 1 15.212 22H8.788a2.25 2.25 0 0 1-2.228-1.576L5.15 6.136m13.714 0a50.59 50.59 0 0 0-9.96 0M18.85 6.136L17.4 20.424M6.75 7.5 5.25 21.75M12 9v9.75m4.5-9.75-.34 9m-4.74 0-.34-9" stroke-linecap="round" stroke-linejoin="round" /></svg>
-            </button>
+            @if (isAdmin() || isPostOwner(post)) {
+              <button
+                (click)="openDeleteModal(post)"
+                class="p-2.5 bg-red-500/5 text-stone-500 hover:text-red-500 rounded-xl transition-all border border-red-500/10"
+                title="Delete"
+              >
+                <svg
+                  class="w-4 h-4"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    d="m14.74 9-.34 9m-4.74 0-.34-9m9.26-2.35a50.59 50.59 0 0 0-9.96 0M18.85 6.136l-1.45 14.288A2.25 2.25 0 0 1 15.212 22H8.788a2.25 2.25 0 0 1-2.228-1.576L5.15 6.136m13.714 0a50.59 50.59 0 0 0-9.96 0M18.85 6.136L17.4 20.424M6.75 7.5 5.25 21.75M12 9v9.75m4.5-9.75-.34 9m-4.74 0-.34-9"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                </svg>
+              </button>
+            }
           </div>
         </div>
       }
     </div>
 
     <!-- DESKTOP ROWS -->
-    <div class="hidden md:block bg-stone-950 border border-stone-800 rounded-[2rem] overflow-hidden shadow-2xl">
+    <div
+      class="hidden md:block bg-stone-950 border border-stone-800 rounded-4xl overflow-hidden shadow-2xl"
+    >
       <div class="overflow-x-auto">
         <table class="w-full text-left text-sm text-stone-300">
           <thead>
             <tr class="bg-stone-900/50 border-b border-stone-800">
-              <th class="px-8 py-5 text-[10px] font-bold text-stone-500 uppercase tracking-widest">Publication</th>
-              <th class="px-8 py-5 text-[10px] font-bold text-stone-500 uppercase tracking-widest text-center">Status</th>
-              <th class="px-8 py-5 text-[10px] font-bold text-stone-500 uppercase tracking-widest text-center">Engagement</th>
-              <th class="px-8 py-5 text-[10px] font-bold text-stone-500 uppercase tracking-widest text-right">Telemetry</th>
+              <th class="px-8 py-5 text-[10px] font-bold text-stone-500 uppercase tracking-widest">
+                Publication
+              </th>
+              <th
+                class="px-8 py-5 text-[10px] font-bold text-stone-500 uppercase tracking-widest text-center"
+              >
+                Status
+              </th>
+              <th
+                class="px-8 py-5 text-[10px] font-bold text-stone-500 uppercase tracking-widest text-center"
+              >
+                Engagement
+              </th>
+              <th
+                class="px-8 py-5 text-[10px] font-bold text-stone-500 uppercase tracking-widest text-right"
+              >
+                Telemetry
+              </th>
             </tr>
           </thead>
           <tbody class="divide-y divide-stone-800">
             @for (post of paginatedPosts(); track post.$id) {
               <tr class="hover:bg-stone-900/50 transition-colors group">
                 <td class="px-8 py-6">
-                  <a 
-                    [routerLink]="['/blog', post.slug]" 
+                  <a
+                    [routerLink]="['/blog', post.slug]"
                     target="_blank"
                     class="flex flex-col group/title"
                   >
-                    <span class="text-base font-bold text-stone-100 group-hover/title:text-amber-400 transition-colors flex items-center gap-2">
+                    <span
+                      class="text-base font-bold text-stone-100 group-hover/title:text-amber-400 transition-colors flex items-center gap-2"
+                    >
                       {{ post.title }}
-                      <svg class="w-3 h-3 opacity-0 group-hover/title:opacity-100 transition-opacity" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M13.5 6H5.25A2.25 2.25 0 0 0 3 8.25v10.5A2.25 2.25 0 0 0 5.25 21h10.5A2.25 2.25 0 0 0 18 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25" stroke-linecap="round" stroke-linejoin="round" /></svg>
+                      <svg
+                        class="w-3 h-3 opacity-0 group-hover/title:opacity-100 transition-opacity"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        viewBox="0 0 24 24"
+                      >
+                        <path
+                          d="M13.5 6H5.25A2.25 2.25 0 0 0 3 8.25v10.5A2.25 2.25 0 0 0 5.25 21h10.5A2.25 2.25 0 0 0 18 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                        />
+                      </svg>
                     </span>
-                    <span class="text-[10px] text-stone-500 font-mono mt-1 uppercase tracking-tighter">{{ post.date }}</span>
+                    <span
+                      class="text-[10px] text-stone-500 font-mono mt-1 uppercase tracking-tighter"
+                      >{{ post.date }}</span
+                    >
                   </a>
                 </td>
                 <td class="px-8 py-6 text-center">
                   @if (post.isPublished) {
-                    <span class="inline-flex items-center px-2.5 py-1 rounded-lg text-[9px] font-black uppercase tracking-widest bg-emerald-500/10 text-emerald-500 border border-emerald-500/20 shadow-lg shadow-emerald-500/5">Published</span>
+                    <span
+                      class="inline-flex items-center px-2.5 py-1 rounded-lg text-[9px] font-black uppercase tracking-widest bg-emerald-500/10 text-emerald-500 border border-emerald-500/20 shadow-lg shadow-emerald-500/5"
+                      >Published</span
+                    >
                   } @else {
-                    <span class="inline-flex items-center px-2.5 py-1 rounded-lg text-[9px] font-black uppercase tracking-widest bg-stone-800 text-stone-500 border border-stone-700">Draft</span>
+                    <span
+                      class="inline-flex items-center px-2.5 py-1 rounded-lg text-[9px] font-black uppercase tracking-widest bg-stone-800 text-stone-500 border border-stone-700"
+                      >Draft</span
+                    >
                   }
                 </td>
                 <td class="px-8 py-6 text-center">
-                  <span class="text-xs font-mono font-bold text-stone-400 bg-stone-900/50 px-3 py-1 rounded-lg border border-stone-800">{{ viewCounts().get(post.slug) || 0 | number }} <span class="text-[9px] text-stone-600 ml-1">VIEWS</span></span>
+                  <span
+                    class="text-xs font-mono font-bold text-stone-400 bg-stone-900/50 px-3 py-1 rounded-lg border border-stone-800"
+                    >{{ viewCounts().get(post.slug) || 0 | number }}
+                    <span class="text-[9px] text-stone-600 ml-1">VIEWS</span></span
+                  >
                 </td>
                 <td class="px-8 py-6 text-right">
-                  <div class="flex items-center justify-end gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
-                    <a [routerLink]="['/blog', post.slug]" target="_blank" class="p-2.5 bg-stone-800/50 text-stone-500 hover:text-stone-100 hover:bg-stone-800 rounded-xl transition-all" title="View Publication">
-                      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M2.036 12.322a1.012 1.012 0 0 1 0-.644C3.399 9.949 5.742 8 12 8s8.601 1.949 9.964 3.678c.222.281.222.645 0 .926C20.601 14.051 18.258 16 12 16s-8.601-1.949-9.964-3.678Z" stroke-linecap="round" stroke-linejoin="round" /><path d="M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" stroke-linecap="round" stroke-linejoin="round" /></svg>
+                  <div
+                    class="flex items-center justify-end gap-2 opacity-0 group-hover:opacity-100 transition-opacity"
+                  >
+                    <a
+                      [routerLink]="['/blog', post.slug]"
+                      target="_blank"
+                      class="p-2.5 bg-stone-800/50 text-stone-500 hover:text-stone-100 hover:bg-stone-800 rounded-xl transition-all"
+                      title="View Publication"
+                    >
+                      <svg
+                        class="w-4 h-4"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        viewBox="0 0 24 24"
+                      >
+                        <path
+                          d="M2.036 12.322a1.012 1.012 0 0 1 0-.644C3.399 9.949 5.742 8 12 8s8.601 1.949 9.964 3.678c.222.281.222.645 0 .926C20.601 14.051 18.258 16 12 16s-8.601-1.949-9.964-3.678Z"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                        />
+                        <path
+                          d="M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                        />
+                      </svg>
                     </a>
-                    <a [routerLink]="[auth.currentUser()?.labels?.includes('admin') ? '/dashboard/post' : '/guest-dashboard/post', post.$id]" class="p-2.5 bg-stone-800/50 text-stone-500 hover:text-stone-100 hover:bg-stone-800 rounded-xl transition-all" title="Edit Publication">
-                      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="m16.862 4.487 1.687-1.688a1.875 1.875 0 1 1 2.652 2.652L10.582 16.07a4.5 4.5 0 0 1-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 0 1 1.13-1.897l8.932-8.931Zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0 1 15.75 21H5.25A2.25 2.25 0 0 1 3 18.75V8.25A2.25 2.25 0 0 1 5.25 6H10" stroke-linecap="round" stroke-linejoin="round" /></svg>
-                    </a>
-                    <button (click)="openDeleteModal(post)" class="p-2.5 bg-red-500/5 text-stone-500 hover:text-red-500 hover:bg-red-500/10 rounded-xl transition-all" title="Decommission Publication">
-                      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="m14.74 9-.34 9m-4.74 0-.34-9m9.26-2.35a50.59 50.59 0 0 0-9.96 0M18.85 6.136l-1.45 14.288A2.25 2.25 0 0 1 15.212 22H8.788a2.25 2.25 0 0 1-2.228-1.576L5.15 6.136m13.714 0a50.59 50.59 0 0 0-9.96 0M18.85 6.136L17.4 20.424M6.75 7.5 5.25 21.75M12 9v9.75m4.5-9.75-.34 9m-4.74 0-.34-9" stroke-linecap="round" stroke-linejoin="round" /></svg>
-                    </button>
+                    @if (isAdmin() || isPostOwner(post)) {
+                      <a
+                        [routerLink]="[
+                          auth.currentUser()?.labels?.includes('admin')
+                            ? '/dashboard/post'
+                            : '/guest-dashboard/post',
+                          post.$id,
+                        ]"
+                        class="p-2.5 bg-stone-800/50 text-stone-500 hover:text-stone-100 hover:bg-stone-800 rounded-xl transition-all"
+                        title="Edit Publication"
+                      >
+                        <svg
+                          class="w-4 h-4"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="2"
+                          viewBox="0 0 24 24"
+                        >
+                          <path
+                            d="m16.862 4.487 1.687-1.688a1.875 1.875 0 1 1 2.652 2.652L10.582 16.07a4.5 4.5 0 0 1-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 0 1 1.13-1.897l8.932-8.931Zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0 1 15.75 21H5.25A2.25 2.25 0 0 1 3 18.75V8.25A2.25 2.25 0 0 1 5.25 6H10"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                          />
+                        </svg>
+                      </a>
+                      <button
+                        (click)="openDeleteModal(post)"
+                        class="p-2.5 bg-red-500/5 text-stone-500 hover:text-red-500 hover:bg-red-500/10 rounded-xl transition-all"
+                        title="Decommission Publication"
+                      >
+                        <svg
+                          class="w-4 h-4"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="2"
+                          viewBox="0 0 24 24"
+                        >
+                          <path
+                            d="m14.74 9-.34 9m-4.74 0-.34-9m9.26-2.35a50.59 50.59 0 0 0-9.96 0M18.85 6.136l-1.45 14.288A2.25 2.25 0 0 1 15.212 22H8.788a2.25 2.25 0 0 1-2.228-1.576L5.15 6.136m13.714 0a50.59 50.59 0 0 0-9.96 0M18.85 6.136L17.4 20.424M6.75 7.5 5.25 21.75M12 9v9.75m4.5-9.75-.34 9m-4.74 0-.34-9"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                          />
+                        </svg>
+                      </button>
+                    }
                   </div>
                 </td>
               </tr>
@@ -155,19 +429,31 @@
 
     <!-- PAGINATION -->
     @if (totalPages() > 1) {
-      <div class="px-8 py-5 bg-stone-900/50 border-t border-stone-800 flex items-center justify-between gap-4">
-        <p class="text-[10px] text-stone-600 font-black uppercase tracking-widest">Entry {{ (currentPage() - 1) * 10 + 1 }} - {{ (currentPage() * 10) > posts().length ? posts().length : (currentPage() * 10) }} of {{ posts().length }}</p>
+      <div
+        class="px-8 py-5 bg-stone-900/50 border-t border-stone-800 flex items-center justify-between gap-4"
+      >
+        <p class="text-[10px] text-stone-600 font-black uppercase tracking-widest">
+          Entry {{ (currentPage() - 1) * 10 + 1 }} -
+          {{
+            currentPage() * 10 > visiblePosts().length ? visiblePosts().length : currentPage() * 10
+          }}
+          of {{ visiblePosts().length }}
+        </p>
         <div class="flex items-center gap-2">
-          <button 
-            (click)="setPage(currentPage() - 1)" 
+          <button
+            (click)="setPage(currentPage() - 1)"
             [disabled]="currentPage() === 1"
             class="px-5 py-2 bg-stone-800 text-stone-400 text-[10px] font-bold uppercase tracking-widest rounded-xl hover:bg-stone-700 disabled:opacity-20 transition-all border border-stone-700"
-          >Back</button>
-          <button 
-            (click)="setPage(currentPage() + 1)" 
+          >
+            Back
+          </button>
+          <button
+            (click)="setPage(currentPage() + 1)"
             [disabled]="currentPage() === totalPages()"
             class="px-5 py-2 bg-stone-800 text-stone-400 text-[10px] font-bold uppercase tracking-widest rounded-xl hover:bg-stone-700 disabled:opacity-20 transition-all border border-stone-700"
-          >Next</button>
+          >
+            Next
+          </button>
         </div>
       </div>
     }
@@ -176,18 +462,43 @@
 
 <!-- DELETE MODAL -->
 @if (isDeleteModalOpen()) {
-  <div class="fixed inset-0 z-[100] flex items-center justify-center p-6 bg-stone-950/90 backdrop-blur-xl">
-    <div class="bg-stone-900 border border-stone-800 rounded-[2.5rem] p-10 w-full max-w-lg shadow-[0_0_100px_rgba(0,0,0,0.5)]">
-      <div class="w-16 h-16 bg-red-500/10 border border-red-500/20 rounded-2xl flex items-center justify-center mb-8 text-red-500">
-        <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M12 9v3.75m9-.75a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9 3.75h.008v.008H12v-.008Z" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" /></svg>
+  <div
+    class="fixed inset-0 z-100 flex items-center justify-center p-6 bg-stone-950/90 backdrop-blur-xl"
+  >
+    <div
+      class="bg-stone-900 border border-stone-800 rounded-[2.5rem] p-10 w-full max-w-lg shadow-[0_0_100px_rgba(0,0,0,0.5)]"
+    >
+      <div
+        class="w-16 h-16 bg-red-500/10 border border-red-500/20 rounded-2xl flex items-center justify-center mb-8 text-red-500"
+      >
+        <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path
+            d="M12 9v3.75m9-.75a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9 3.75h.008v.008H12v-.008Z"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="1.5"
+          />
+        </svg>
       </div>
       <h2 class="text-3xl font-serif font-bold text-red-500 mb-3">Decommission Article?</h2>
       <p class="text-stone-400 text-base mb-10 leading-relaxed">
-        Are you certain you want to permanently delete "<span class="text-stone-100 font-bold">{{ postToDelete()?.title }}</span>"? This protocol is irreversible and will invalidate all engagement telemetry.
+        Are you certain you want to permanently delete "<span class="text-stone-100 font-bold">{{
+          postToDelete()?.title
+        }}</span
+        >"? This protocol is irreversible and will invalidate all engagement telemetry.
       </p>
       <div class="flex items-center justify-end gap-4">
-        <button (click)="closeDeleteModal()" class="px-8 py-3 bg-stone-800 hover:bg-stone-700 text-stone-200 text-xs font-bold uppercase tracking-widest rounded-2xl transition-all">Abort</button>
-        <button (click)="confirmDelete()" [disabled]="isSaving()" class="px-8 py-3 bg-red-600 hover:bg-red-500 text-white text-xs font-bold uppercase tracking-widest rounded-2xl transition-all shadow-xl shadow-red-600/20 active:scale-95">
+        <button
+          (click)="closeDeleteModal()"
+          class="px-8 py-3 bg-stone-800 hover:bg-stone-700 text-stone-200 text-xs font-bold uppercase tracking-widest rounded-2xl transition-all"
+        >
+          Abort
+        </button>
+        <button
+          (click)="confirmDelete()"
+          [disabled]="isSaving()"
+          class="px-8 py-3 bg-red-600 hover:bg-red-500 text-white text-xs font-bold uppercase tracking-widest rounded-2xl transition-all shadow-xl shadow-red-600/20 active:scale-95"
+        >
           {{ isSaving() ? 'Processing...' : 'Confirm Deletion' }}
         </button>
       </div>

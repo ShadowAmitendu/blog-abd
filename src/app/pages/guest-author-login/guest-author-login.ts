@@ -134,7 +134,8 @@ export class GuestAuthorLogin implements OnInit {
 
   /** Completes login and redirects to the guest dashboard. */
   private completeLogin() {
-    localStorage.setItem('guestAuthorLoggedIn', 'true');
+    sessionStorage.setItem('isLoggedIn', 'true');
+    sessionStorage.setItem('guestAuthorLoggedIn', 'true');
     this.router.navigate(['/guest-dashboard']);
   }
 

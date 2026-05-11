@@ -1,6 +1,6 @@
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { AppwriteService } from '../../core/services/appwrite.service';
 import { AuthService } from '../../core/services/auth.service';
@@ -24,7 +24,7 @@ import { ProfileSettings } from '../dashboard/components/profile-settings/profil
  */
 @Component({
   selector: 'app-guest-dashboard',
-  imports: [CommonModule, ReactiveFormsModule,  SecuritySettings, ManagePosts, ProfileSettings],
+  imports: [CommonModule, ReactiveFormsModule, SecuritySettings, ManagePosts, ProfileSettings],
   templateUrl: './guest-dashboard.html',
   styleUrls: ['./guest-dashboard.css'],
 })
@@ -32,9 +32,7 @@ export class GuestDashboard implements OnInit {
   currentUser = signal<Models.User<Models.Preferences> | null>(null);
   isLoading = signal(true);
   isMobileMenuOpen = signal(false);
-  activeTab = signal<'posts' | 'profile' | 'security'>(
-    (localStorage.getItem('guest_active_tab') as any) || 'posts'
-  );
+  activeTab = signal<'posts' | 'profile' | 'security'>('posts');
   allPosts = signal<IBlogPost[]>([]);
   myPosts = computed(() => {
     const user = this.currentUser();
@@ -70,12 +68,14 @@ export class GuestDashboard implements OnInit {
   private viewCounter = inject(ViewCounterService);
   private authorFacade = inject(AuthorFacade);
   private router = inject(Router);
+  private route = inject(ActivatedRoute);
   private fb = inject(FormBuilder);
   profileForm = this.fb.group({ name: ['', Validators.required] });
 
   isNavigating = signal(false);
 
   async ngOnInit() {
+    this.setInitialTab();
     try {
       const user = await this.appwrite.account.get();
       this.currentUser.set(user);
@@ -130,7 +130,13 @@ export class GuestDashboard implements OnInit {
     // Snappy transition
     setTimeout(() => {
       this.activeTab.set(tab);
-      localStorage.setItem('guest_active_tab', tab);
+      sessionStorage.setItem('guest_active_tab', tab);
+      this.router.navigate([], {
+        relativeTo: this.route,
+        queryParams: { tab },
+        queryParamsHandling: 'merge',
+        replaceUrl: true,
+      });
       setTimeout(() => {
         this.isNavigating.set(false);
       }, 150);
@@ -203,9 +209,28 @@ export class GuestDashboard implements OnInit {
     } catch (e) {
       console.error('Logout failed:', e);
     } finally {
-      localStorage.removeItem('guestAuthorLoggedIn');
-      localStorage.removeItem('guestAuthorName');
+      sessionStorage.removeItem('isLoggedIn');
+      sessionStorage.removeItem('guestAuthorLoggedIn');
+      sessionStorage.removeItem('guestAuthorName');
       this.router.navigate(['/']);
     }
+  }
+
+  private setInitialTab() {
+    const tabParam = this.route.snapshot.queryParamMap.get('tab');
+    if (this.isValidTab(tabParam)) {
+      this.activeTab.set(tabParam);
+      sessionStorage.setItem('guest_active_tab', tabParam);
+      return;
+    }
+
+    const stored = sessionStorage.getItem('guest_active_tab');
+    if (this.isValidTab(stored)) {
+      this.activeTab.set(stored);
+    }
+  }
+
+  private isValidTab(value: string | null): value is 'posts' | 'profile' | 'security' {
+    return value === 'posts' || value === 'profile' || value === 'security';
   }
 }

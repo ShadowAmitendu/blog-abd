@@ -1,5 +1,6 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { ActivatedRoute, Router } from '@angular/router';
 import { AuthService } from '../../core/services/auth.service';
 import { ManagePosts } from './components/manage-posts/manage-posts';
 import { SiteContent } from './components/site-content/site-content';
@@ -10,7 +11,7 @@ import { ManageAuthors } from './components/manage-authors/manage-authors';
 @Component({
   selector: 'app-dashboard',
   imports: [
-    CommonModule,    
+    CommonModule,
     ManagePosts,
     SiteContent,
     SecuritySettings,
@@ -20,12 +21,12 @@ import { ManageAuthors } from './components/manage-authors/manage-authors';
   templateUrl: './dashboard.html',
   styleUrls: ['./dashboard.css'],
 })
-export class Dashboard {
+export class Dashboard implements OnInit {
   auth = inject(AuthService);
+  private router = inject(Router);
+  private route = inject(ActivatedRoute);
 
-  activeTab = signal<'posts' | 'site_config' | 'settings' | 'profile' | 'authors'>(
-    (localStorage.getItem('admin_active_tab') as any) || 'posts'
-  );
+  activeTab = signal<'posts' | 'site_config' | 'settings' | 'profile' | 'authors'>('posts');
   isMobileMenuOpen = signal(false);
   isNavigating = signal(false);
 
@@ -34,19 +35,29 @@ export class Dashboard {
     return user ? !user.mfa : false;
   });
 
+  ngOnInit() {
+    this.setInitialTab();
+  }
+
   selectTab(tab: 'posts' | 'site_config' | 'settings' | 'profile' | 'authors') {
     if (this.activeTab() === tab) {
       this.isMobileMenuOpen.set(false);
       return;
     }
-    
+
     this.isNavigating.set(true);
     this.isMobileMenuOpen.set(false);
-    
+
     // Near-instant transition for "snappy" feel, but still triggers progress bar signal
     setTimeout(() => {
       this.activeTab.set(tab);
-      localStorage.setItem('admin_active_tab', tab);
+      sessionStorage.setItem('admin_active_tab', tab);
+      this.router.navigate([], {
+        relativeTo: this.route,
+        queryParams: { tab },
+        queryParamsHandling: 'merge',
+        replaceUrl: true,
+      });
       setTimeout(() => {
         this.isNavigating.set(false);
       }, 150); // Faster exit
@@ -55,5 +66,31 @@ export class Dashboard {
 
   logout() {
     this.auth.logout();
+  }
+
+  private setInitialTab() {
+    const tabParam = this.route.snapshot.queryParamMap.get('tab');
+    if (this.isValidTab(tabParam)) {
+      this.activeTab.set(tabParam);
+      sessionStorage.setItem('admin_active_tab', tabParam);
+      return;
+    }
+
+    const stored = sessionStorage.getItem('admin_active_tab');
+    if (this.isValidTab(stored)) {
+      this.activeTab.set(stored);
+    }
+  }
+
+  private isValidTab(
+    value: string | null,
+  ): value is 'posts' | 'site_config' | 'settings' | 'profile' | 'authors' {
+    return (
+      value === 'posts' ||
+      value === 'site_config' ||
+      value === 'settings' ||
+      value === 'profile' ||
+      value === 'authors'
+    );
   }
 }

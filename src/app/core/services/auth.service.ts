@@ -37,18 +37,11 @@ export class AuthService {
    * Called automatically on construction and can be called manually.
    */
   async checkSession(): Promise<void> {
-    const isLikelyLoggedIn = localStorage.getItem('isLoggedIn') === 'true';
-    if (!isLikelyLoggedIn) {
-      this.currentUser.set(null);
-      this.mfaFactors.set(null);
-      this.isLoading.set(false);
-      return;
-    }
-
     try {
       this.isLoading.set(true);
       const user = await this.appwrite.account.get();
       this.currentUser.set(user);
+      sessionStorage.setItem('isLoggedIn', 'true');
 
       // Load user's active MFA factors (TOTP status, etc.)
       try {
@@ -61,7 +54,7 @@ export class AuthService {
     } catch {
       this.currentUser.set(null);
       this.mfaFactors.set(null);
-      localStorage.removeItem('isLoggedIn');
+      sessionStorage.removeItem('isLoggedIn');
     } finally {
       this.isLoading.set(false);
     }
@@ -74,24 +67,8 @@ export class AuthService {
    * Used by the auth guard to avoid reaching into private internals.
    */
   async waitForSession(): Promise<Models.User<Models.Preferences> | null> {
-    if (this.isLoading()) {
-      const isLikelyLoggedIn = localStorage.getItem('isLoggedIn') === 'true';
-      if (!isLikelyLoggedIn) {
-        this.currentUser.set(null);
-        this.isLoading.set(false);
-        return null;
-      }
-
-      // Session check is in flight — try fetching directly
-      try {
-        const user = await this.appwrite.account.get();
-        this.currentUser.set(user);
-        return user;
-      } catch {
-        this.currentUser.set(null);
-        localStorage.removeItem('isLoggedIn');
-        return null;
-      }
+    if (this.isLoading() || !this.currentUser()) {
+      await this.checkSession();
     }
     return this.currentUser();
   }
@@ -106,13 +83,13 @@ export class AuthService {
   ): Promise<{ success: boolean; requiresMfa?: boolean }> {
     try {
       await this.appwrite.account.createEmailPasswordSession({ email, password });
-      localStorage.setItem('isLoggedIn', 'true');
+      sessionStorage.setItem('isLoggedIn', 'true');
       await this.checkSession();
       this.router.navigate(['/dashboard']);
       return { success: true };
     } catch (error: any) {
       if (error.message?.includes('Creation of a session is prohibited when a session is active')) {
-        localStorage.setItem('isLoggedIn', 'true');
+        sessionStorage.setItem('isLoggedIn', 'true');
         await this.checkSession();
         this.router.navigate(['/dashboard']);
         return { success: true };
@@ -171,7 +148,7 @@ export class AuthService {
   async verifyMfa(challengeId: string, otp: string): Promise<boolean> {
     try {
       await this.appwrite.account.updateMFAChallenge({ challengeId, otp });
-      localStorage.setItem('isLoggedIn', 'true');
+      sessionStorage.setItem('isLoggedIn', 'true');
       await this.checkSession();
       this.router.navigate(['/dashboard']);
       return true;
@@ -192,7 +169,7 @@ export class AuthService {
     } finally {
       this.currentUser.set(null);
       this.mfaFactors.set(null);
-      localStorage.removeItem('isLoggedIn');
+      sessionStorage.removeItem('isLoggedIn');
       this.router.navigate(['/']);
     }
   }

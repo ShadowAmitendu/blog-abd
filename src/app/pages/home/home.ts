@@ -34,8 +34,6 @@ import { IBlogPost } from '../../core/models/blog-post.interface';
               'A calm corner for longform notes on design, engineering, and the quiet craft of building digital products.'
           }}
         </p>
-
-
       </div>
     </section>
 
@@ -126,60 +124,6 @@ import { IBlogPost } from '../../core/models/blog-post.interface';
         </div>
       </section>
     }
-
-    <!-- ========== NEWSLETTER ========== -->
-    <section class="relative px-6 lg:px-8 pb-24 max-w-3xl mx-auto">
-      <div class="mb-10 text-center">
-        <h2 class="text-3xl sm:text-4xl font-serif font-bold text-stone-100">
-          Subscribe for Updates
-        </h2>
-        <p class="text-stone-400 mt-2 font-inter">Get the latest notes straight to your inbox.</p>
-        <form
-          action="https://app.kit.com/forms/9428445/subscriptions"
-          class="seva-form formkit-form"
-          method="post"
-          data-sv-form="9428445"
-          data-uid="d07173816d"
-          data-format="inline"
-          data-version="5"
-          data-options='{"settings":{"after_subscribe":{"action":"message","success_message":"Success! Now check your email to confirm your subscription.","redirect_url":""},"analytics":{"google":null,"fathom":null,"facebook":null,"segment":null,"pinterest":null,"sparkloop":null,"googletagmanager":null},"modal":{"trigger":"timer","scroll_percentage":null,"timer":5,"devices":"all","show_once_every":15},"powered_by":{"show":false,"url":"https://kit.com/features/forms?utm_campaign=poweredby&amp;utm_content=form&amp;utm_medium=referral&amp;utm_source=dynamic"},"recaptcha":{"enabled":true},"return_visitor":{"action":"show","custom_content":""},"slide_in":{"display_in":"bottom_right","trigger":"timer","scroll_percentage":null,"timer":5,"devices":"all","show_once_every":15},"sticky_bar":{"display_in":"top","trigger":"timer","scroll_percentage":null,"timer":5,"devices":"all","show_once_every":15}},"version":"5"}'
-          min-width="400 500 600 700 800"
-        >
-          <div data-style="clean">
-            <ul
-              class="formkit-alert formkit-alert-error"
-              data-element="errors"
-              data-group="alert"
-            ></ul>
-            <div data-element="fields" data-stacked="false" class="seva-fields formkit-fields">
-              <div class="formkit-field">
-                <input
-                  class="formkit-input"
-                  name="email_address"
-                  aria-label="Email Address"
-                  placeholder="Email Address"
-                  required=""
-                  type="email"
-                  style="color: rgb(0, 0, 0); border-color: rgb(227, 227, 227); border-radius: 4px; font-weight: 700;"
-                />
-              </div>
-              <button
-                data-element="submit"
-                class="formkit-submit formkit-submit"
-                style="color: rgb(255, 255, 255); background-color: rgb(22, 119, 190); border-radius: 4px; font-weight: 700;"
-              >
-                <div class="formkit-spinner">
-                  <div></div>
-                  <div></div>
-                  <div></div>
-                </div>
-                <span class="">Subscribe</span>
-              </button>
-            </div>
-          </div>
-        </form>
-      </div>
-    </section>
   `,
   styles: `
     :host {

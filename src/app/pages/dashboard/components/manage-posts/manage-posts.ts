@@ -1,4 +1,4 @@
-import { Component, computed, inject, OnInit, signal } from '@angular/core';
+import { Component, computed, inject, Input, OnInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { BlogFacade } from '../../../../core/services/blog-facade.service';
@@ -13,14 +13,25 @@ import { IBlogPost } from '../../../../core/models/blog-post.interface';
   styleUrls: ['./manage-posts.css'],
 })
 export class ManagePosts implements OnInit {
+  @Input() canCreate = true;
   posts = signal<IBlogPost[]>([]);
   isLoading = signal(true);
   isSaving = signal(false);
   viewCounts = signal<Map<string, number>>(new Map());
+  isAdmin = computed(() => this.auth.currentUser()?.labels?.includes('admin') ?? false);
+  visiblePosts = computed(() => {
+    const posts = this.posts();
+    if (this.isAdmin()) return posts;
+    const userName = this.normalizeName(this.auth.currentUser()?.name);
+    if (!userName) return [];
+    return posts.filter((post) => this.isPostOwner(post, userName));
+  });
   totalViews = computed(() => {
     let total = 0;
-    for (const count of this.viewCounts().values()) {
-      total += count;
+    const visible = this.visiblePosts();
+    const counts = this.viewCounts();
+    for (const post of visible) {
+      total += counts.get(post.slug) || 0;
     }
     return total;
   });
@@ -29,12 +40,13 @@ export class ManagePosts implements OnInit {
   pageSize = signal(15);
   totalPages = computed(() => {
     if (this.pageSize() === -1) return 1;
-    return Math.ceil(this.posts().length / this.pageSize()) || 1;
+    return Math.ceil(this.visiblePosts().length / this.pageSize()) || 1;
   });
   paginatedPosts = computed(() => {
-    if (this.pageSize() === -1) return this.posts();
+    const visible = this.visiblePosts();
+    if (this.pageSize() === -1) return visible;
     const start = (this.currentPage() - 1) * this.pageSize();
-    return this.posts().slice(start, start + this.pageSize());
+    return visible.slice(start, start + this.pageSize());
   });
   // --- Delete Post ---
   isDeleteModalOpen = signal(false);
@@ -74,6 +86,7 @@ export class ManagePosts implements OnInit {
   }
 
   openDeleteModal(post: IBlogPost) {
+    if (!this.isAdmin() && !this.isPostOwner(post)) return;
     this.postToDelete.set(post);
     this.isDeleteModalOpen.set(true);
   }
@@ -86,6 +99,7 @@ export class ManagePosts implements OnInit {
   async confirmDelete() {
     const post = this.postToDelete();
     if (!post || !post.$id) return;
+    if (!this.isAdmin() && !this.isPostOwner(post)) return;
 
     this.isSaving.set(true);
     try {
@@ -97,5 +111,23 @@ export class ManagePosts implements OnInit {
     } finally {
       this.isSaving.set(false);
     }
+  }
+
+  isPostOwner(post: IBlogPost, userName?: string): boolean {
+    const normalizedUser = userName ?? this.normalizeName(this.auth.currentUser()?.name);
+    if (!normalizedUser) return false;
+    const normalizedAuthor = this.normalizeName(post.authorName);
+    if (!normalizedAuthor) return false;
+    const userFirst = normalizedUser.split(' ')[0] || '';
+    const authorFirst = normalizedAuthor.split(' ')[0] || '';
+    return (
+      normalizedAuthor === normalizedUser ||
+      normalizedAuthor.includes(userFirst) ||
+      normalizedUser.includes(authorFirst)
+    );
+  }
+
+  private normalizeName(value?: string): string {
+    return (value || '').toLowerCase().trim();
   }
 }
