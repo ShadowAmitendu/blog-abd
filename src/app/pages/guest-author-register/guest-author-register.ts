@@ -66,9 +66,8 @@ export class GuestAuthorRegister implements OnInit {
 
     try {
       // Create account via Appwrite
-      const userId = ID.unique();
-      await this.appwrite.account.create({
-        userId,
+      const createdUser = await this.appwrite.account.create({
+        userId: ID.unique(),
         email: email!,
         password: password!,
         name: name!,
@@ -80,21 +79,26 @@ export class GuestAuthorRegister implements OnInit {
         password: password!,
       });
 
+      const authUserId = createdUser.$id;
+      const authorName = createdUser.name || name!;
+      const authorEmail = createdUser.email || email!;
+
       // Sync to public listing for Admin
-      await this.authorRepo.syncAccount(userId, name!, email!);
+      await this.authorRepo.syncAccount(authUserId, authorName, authorEmail);
 
       // Automatically add to the author's table (Admin can verify later)
       await this.authorRepo.create({
-        name: name!,
-        userId: userId,
+        name: authorName,
+        userId: authUserId,
         avatar: '',
+        tagline: '',
         isVerified: false,
         canPost: false,
       });
 
       this.successMsg.set('Account created successfully! Redirecting...');
       setTimeout(() => {
-        this.completeLogin(name!);
+        this.completeLogin(authorName);
       }, 1500);
     } catch (err: any) {
       if (err.message?.includes('already exists')) {
