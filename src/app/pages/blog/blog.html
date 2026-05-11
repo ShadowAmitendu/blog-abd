@@ -2,43 +2,45 @@
   <div class="flex flex-col sm:flex-row sm:items-center justify-between mt-3 gap-4">
     <div class="flex items-center justify-between">
       <h1 class="font-serif text-[36px] font-semibold text-amber-400">Latest Notes</h1>
-      
+
       <!-- Mobile Search Toggle Icon -->
-      <button 
-        type="button" 
-        class="sm:hidden text-stone-400 hover:text-amber-400 transition-colors p-2 rounded-full hover:bg-stone-800/50"
+      <button
         (click)="toggleMobileSearch()"
         aria-label="Toggle search"
+        class="sm:hidden text-stone-400 hover:text-amber-400 transition-colors p-2 rounded-full hover:bg-stone-800/50"
+        type="button"
       >
         @if (!isSearchVisibleMobile()) {
-          <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+          <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" stroke-linecap="round" stroke-linejoin="round"
+                  stroke-width="2" />
           </svg>
         } @else {
-          <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+          <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path d="M6 18L18 6M6 6l12 12" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" />
           </svg>
         }
       </button>
     </div>
-    
+
     <!-- Search Bar (Visible on desktop always, toggled on mobile) -->
-    <div 
-      class="relative max-w-sm w-full"
+    <div
       [class.hidden]="!isSearchVisibleMobile()"
       [class.sm:block]="true"
+      class="relative max-w-sm w-full"
     >
       <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-        <svg class="h-5 w-5 text-stone-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+        <svg class="h-5 w-5 text-stone-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" stroke-linecap="round" stroke-linejoin="round"
+                stroke-width="2" />
         </svg>
       </div>
       <input
-        type="text"
-        placeholder="Search notes..."
-        [value]="searchQuery()"
         (input)="setSearchQuery($event)"
+        [value]="searchQuery()"
         class="block w-full pl-10 pr-4 py-2 border border-stone-800/70 rounded-full leading-5 bg-stone-900/40 text-stone-200 placeholder-stone-500 focus:outline-none focus:ring-1 focus:ring-amber-400 focus:border-amber-400 sm:text-sm transition-colors"
+        placeholder="Search notes..."
+        type="text"
       />
     </div>
   </div>
@@ -66,14 +68,16 @@
             <!-- Cover Image Thumbnail -->
             @if (post.coverImage) {
               <div class="hidden sm:block shrink-0 w-28 h-20 rounded-lg overflow-hidden bg-stone-800">
-                <img [src]="post.coverImage" [alt]="post.title" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
+                <img [alt]="post.title" [src]="post.coverImage"
+                     class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
               </div>
             }
 
             <!-- Text Content -->
             <div class="flex-1 min-w-0">
               <!-- Title -->
-              <h2 class="font-serif text-xl sm:text-2xl text-stone-100 group-hover:text-amber-400 transition-colors leading-snug line-clamp-1">
+              <h2
+                class="font-serif text-xl sm:text-2xl text-stone-100 group-hover:text-amber-400 transition-colors leading-snug line-clamp-1">
                 {{ post.title }}
               </h2>
 
@@ -87,8 +91,8 @@
               <!-- Meta Row -->
               <div class="mt-2.5 flex items-center flex-wrap gap-x-3 gap-y-1">
                 <span
-                  class="rounded-full border px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.25em] font-sans"
                   [ngClass]="post.tagClass"
+                  class="rounded-full border px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.25em] font-sans"
                 >
                   {{ post.tag }}
                 </span>
@@ -97,7 +101,8 @@
                 </span>
                 @if (post.readTime) {
                   <span class="text-stone-700 hidden sm:inline">·</span>
-                  <span class="hidden sm:inline text-[11px] uppercase tracking-[0.15em] text-stone-500 font-sans whitespace-nowrap">
+                  <span
+                    class="hidden sm:inline text-[11px] uppercase tracking-[0.15em] text-stone-500 font-sans whitespace-nowrap">
                     {{ post.readTime }}
                   </span>
                 }
@@ -105,9 +110,10 @@
             </div>
 
             <!-- Arrow Indicator -->
-            <div class="hidden sm:flex items-center shrink-0 text-stone-700 group-hover:text-amber-400 transition-all group-hover:translate-x-1">
-              <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
+            <div
+              class="hidden sm:flex items-center shrink-0 text-stone-700 group-hover:text-amber-400 transition-all group-hover:translate-x-1">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" stroke-linecap="round" stroke-linejoin="round" />
               </svg>
             </div>
           </div>
@@ -118,61 +124,61 @@
     @if (totalPages > 1) {
       <div class="mt-10 flex items-center justify-center gap-2 sm:gap-3 flex-nowrap">
         <button
-          type="button"
           (click)="setPage(1)"
           [disabled]="currentPage === 1"
           aria-label="First"
           class="inline-flex items-center justify-center rounded-full border-2 border-stone-800/70 px-3 sm:px-4 py-2 text-xs sm:text-base font-bold uppercase tracking-[0.2em] sm:tracking-[0.3em] text-stone-300 transition disabled:opacity-40 font-inter"
+          type="button"
         >
           <span class="sm:hidden">
-            <ng-icon name="heroChevronDoubleLeftSolid" class="h-4 w-4" aria-hidden="true"></ng-icon>
+            <ng-icon aria-hidden="true" class="h-4 w-4" name="heroChevronDoubleLeftSolid"></ng-icon>
           </span>
           <span class="hidden sm:inline">First</span>
         </button>
         <button
-          type="button"
           (click)="goPrev()"
           [disabled]="currentPage === 1"
           aria-label="Prev"
           class="inline-flex items-center justify-center rounded-full border-2 border-stone-800/70 px-3 sm:px-4 py-2 text-xs sm:text-base font-bold uppercase tracking-[0.2em] sm:tracking-[0.3em] text-stone-300 transition disabled:opacity-40 font-inter"
+          type="button"
         >
           <span class="sm:hidden">
-            <ng-icon name="heroChevronLeftSolid" class="h-4 w-4" aria-hidden="true"></ng-icon>
+            <ng-icon aria-hidden="true" class="h-4 w-4" name="heroChevronLeftSolid"></ng-icon>
           </span>
           <span class="hidden sm:inline">Prev</span>
         </button>
         @for (page of pages; track page) {
           <button
-            type="button"
             (click)="setPage(page)"
             [class.bg-amber-400]="page === currentPage"
             [class.text-stone-950]="page === currentPage"
             class="min-w-11 sm:min-w-13 text-center rounded-full border-2 border-stone-800/70 px-3 sm:px-4 py-2 text-xs sm:text-base font-bold uppercase tracking-[0.2em] sm:tracking-[0.3em] text-stone-300 transition hover:border-amber-400 font-inter"
+            type="button"
           >
             {{ page }}
           </button>
         }
         <button
-          type="button"
           (click)="goNext()"
           [disabled]="currentPage === totalPages"
           aria-label="Next"
           class="inline-flex items-center justify-center rounded-full border-2 border-stone-800/70 px-3 sm:px-4 py-2 text-xs sm:text-base font-bold uppercase tracking-[0.2em] sm:tracking-[0.3em] text-stone-300 transition disabled:opacity-40 font-inter"
+          type="button"
         >
           <span class="sm:hidden">
-            <ng-icon name="heroChevronRightSolid" class="h-4 w-4" aria-hidden="true"></ng-icon>
+            <ng-icon aria-hidden="true" class="h-4 w-4" name="heroChevronRightSolid"></ng-icon>
           </span>
           <span class="hidden sm:inline">Next</span>
         </button>
         <button
-          type="button"
           (click)="setPage(totalPages)"
           [disabled]="currentPage === totalPages"
           aria-label="Last"
           class="inline-flex items-center justify-center rounded-full border-2 border-stone-800/70 px-3 sm:px-4 py-2 text-xs sm:text-base font-bold uppercase tracking-[0.2em] sm:tracking-[0.3em] text-stone-300 transition disabled:opacity-40 font-inter"
+          type="button"
         >
           <span class="sm:hidden">
-            <ng-icon name="heroChevronDoubleRightSolid" class="h-4 w-4" aria-hidden="true"></ng-icon>
+            <ng-icon aria-hidden="true" class="h-4 w-4" name="heroChevronDoubleRightSolid"></ng-icon>
           </span>
           <span class="hidden sm:inline">Last</span>
         </button>

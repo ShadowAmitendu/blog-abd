@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { AppwriteService } from './appwrite.service';
-import { Query, ID, Models } from 'appwrite';
+import { ID, Query } from 'appwrite';
 import { environment } from '../../../environments/environment';
 import { IAuthor, ICreateAuthorPayload, IUpdateAuthorPayload } from '../models/author.interface';
 
@@ -12,13 +12,13 @@ export class AuthorRepository {
     const response = await this.appwrite.databases.listDocuments({
       databaseId: environment.databaseId,
       collectionId: environment.authorsCollectionId,
-      queries: [Query.limit(100)]
+      queries: [Query.limit(100)],
     });
-    return response.documents.map(doc => ({
+    return response.documents.map((doc) => ({
       $id: doc.$id,
       name: doc['name'],
       avatar: doc['avatar'],
-      tagline: doc['tagline'] || ''
+      tagline: doc['tagline'] || '',
     }));
   }
 
@@ -30,8 +30,8 @@ export class AuthorRepository {
       data: {
         name: payload.name,
         avatar: payload.avatar || '',
-        tagline: payload.tagline || ''
-      }
+        tagline: payload.tagline || '',
+      },
     });
     return doc.$id;
   }
@@ -46,7 +46,7 @@ export class AuthorRepository {
       databaseId: environment.databaseId,
       collectionId: environment.authorsCollectionId,
       documentId: id,
-      data: data
+      data: data,
     });
   }
 
@@ -54,7 +54,7 @@ export class AuthorRepository {
     await this.appwrite.databases.deleteDocument({
       databaseId: environment.databaseId,
       collectionId: environment.authorsCollectionId,
-      documentId: id
+      documentId: id,
     });
   }
 }

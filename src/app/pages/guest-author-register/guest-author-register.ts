@@ -1,4 +1,4 @@
-import { Component, inject, signal, OnInit } from '@angular/core';
+import { Component, inject, OnInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
@@ -22,24 +22,22 @@ import { Button } from '../../shared/components/button/button';
   styleUrl: './guest-author-register.css',
 })
 export class GuestAuthorRegister implements OnInit {
+  isSubmitting = signal(false);
+  errorMsg = signal('');
+  successMsg = signal('');
+  showPassword = signal(false);
   private fb = inject(FormBuilder);
-  private router = inject(Router);
-  private meta = inject(Meta);
-  private title = inject(Title);
-  private appwrite = inject(AppwriteService);
-
   /** Reactive signup form. */
   signupForm = this.fb.group({
     name: ['', Validators.required],
     email: ['', [Validators.required, Validators.email]],
     password: ['', [Validators.required, Validators.minLength(8)]],
-    confirmPassword: ['', Validators.required]
+    confirmPassword: ['', Validators.required],
   });
-
-  isSubmitting = signal(false);
-  errorMsg = signal('');
-  successMsg = signal('');
-  showPassword = signal(false);
+  private router = inject(Router);
+  private meta = inject(Meta);
+  private title = inject(Title);
+  private appwrite = inject(AppwriteService);
 
   ngOnInit() {
     this.meta.addTag({ name: 'robots', content: 'noindex, nofollow' });
@@ -47,15 +45,7 @@ export class GuestAuthorRegister implements OnInit {
   }
 
   togglePasswordVisibility() {
-    this.showPassword.update(v => !v);
-  }
-
-  /** Completes login and redirects to the guest dashboard. */
-  private completeLogin(name: string) {
-    const firstName = name.split(' ')[0];
-    localStorage.setItem('guestAuthorLoggedIn', 'true');
-    localStorage.setItem('guestAuthorName', firstName);
-    this.router.navigate(['/guest-dashboard']);
+    this.showPassword.update((v) => !v);
   }
 
   /** Handles signup submission. */
@@ -78,11 +68,14 @@ export class GuestAuthorRegister implements OnInit {
         userId: ID.unique(),
         email: email!,
         password: password!,
-        name: name!
+        name: name!,
       });
 
       // Auto-login after signup
-      await this.appwrite.account.createEmailPasswordSession({ email: email!, password: password! });
+      await this.appwrite.account.createEmailPasswordSession({
+        email: email!,
+        password: password!,
+      });
 
       this.successMsg.set('Account created successfully! Redirecting...');
       setTimeout(() => {
@@ -97,5 +90,13 @@ export class GuestAuthorRegister implements OnInit {
     } finally {
       this.isSubmitting.set(false);
     }
+  }
+
+  /** Completes login and redirects to the guest dashboard. */
+  private completeLogin(name: string) {
+    const firstName = name.split(' ')[0];
+    localStorage.setItem('guestAuthorLoggedIn', 'true');
+    localStorage.setItem('guestAuthorName', firstName);
+    this.router.navigate(['/guest-dashboard']);
   }
 }

@@ -1,23 +1,29 @@
 <div class="relative min-h-screen flex flex-col justify-center py-12 sm:px-6 lg:px-8 bg-stone-950 overflow-hidden">
-  
+
   <!-- Ambient Background Glow -->
-  <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[600px] bg-amber-500/5 blur-[120px] rounded-full pointer-events-none"></div>
-  <div class="absolute top-1/4 right-1/4 w-[300px] h-[300px] bg-amber-600/3 blur-[100px] rounded-full pointer-events-none animate-pulse"></div>
+  <div
+    class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[600px] bg-amber-500/5 blur-[120px] rounded-full pointer-events-none"></div>
+  <div
+    class="absolute top-1/4 right-1/4 w-[300px] h-[300px] bg-amber-600/3 blur-[100px] rounded-full pointer-events-none animate-pulse"></div>
 
   <!-- Decorative Pattern -->
-  <div class="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAiIGhlaWdodD0iMjAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PGNpcmNsZSBjeD0iMiIgY3k9IjIiIHI9IjEiIGZpbGw9InJnYmEoMjUwLCAyMTIsIDE0MiwgMC4wMykiLz48L3N2Zz4=')] opacity-50 pointer-events-none"></div>
+  <div
+    class="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAiIGhlaWdodD0iMjAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PGNpcmNsZSBjeD0iMiIgY3k9IjIiIHI9IjEiIGZpbGw9InJnYmEoMjUwLCAyMTIsIDE0MiwgMC4wMykiLz48L3N2Zz4=')] opacity-50 pointer-events-none"></div>
 
   <div class="relative sm:mx-auto sm:w-full sm:max-w-md z-10">
     <!-- Lock Icon -->
     <div class="flex justify-center mb-6">
-      <div class="w-16 h-16 rounded-2xl bg-amber-400/10 border border-amber-400/20 flex items-center justify-center shadow-lg shadow-amber-500/5 backdrop-blur-sm transition-transform duration-300 hover:scale-105">
+      <div
+        class="w-16 h-16 rounded-2xl bg-amber-400/10 border border-amber-400/20 flex items-center justify-center shadow-lg shadow-amber-500/5 backdrop-blur-sm transition-transform duration-300 hover:scale-105">
         @if (!mfaChallengeId()) {
-          <svg class="w-8 h-8 text-amber-400" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" />
+          <svg class="w-8 h-8 text-amber-400" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+            <path d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" stroke-linecap="round"
+                  stroke-linejoin="round" />
           </svg>
         } @else {
-          <svg class="w-8 h-8 text-amber-400" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z" />
+          <svg class="w-8 h-8 text-amber-400" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+            <path d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z" stroke-linecap="round"
+                  stroke-linejoin="round" />
           </svg>
         }
       </div>
@@ -41,13 +47,17 @@
   </div>
 
   <div class="relative mt-8 sm:mx-auto sm:w-full sm:max-w-md z-10 px-4 sm:px-0">
-    <div class="bg-stone-900/60 py-8 px-6 sm:px-10 shadow-2xl shadow-black/50 rounded-3xl border border-stone-800/60 backdrop-blur-xl">
-      
+    <div
+      class="bg-stone-900/60 py-8 px-6 sm:px-10 shadow-2xl shadow-black/50 rounded-3xl border border-stone-800/60 backdrop-blur-xl">
+
       <!-- Error Message -->
       @if (errorMsg()) {
-        <div class="mb-6 rounded-xl bg-red-500/10 border border-red-500/20 p-4 flex items-start gap-3 animate-[fadeIn_0.2s_ease-out]">
-          <svg class="h-5 w-5 text-red-400 mt-0.5 shrink-0" viewBox="0 0 20 20" fill="currentColor">
-            <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.28 7.22a.75.75 0 00-1.06 1.06L8.94 10l-1.72 1.72a.75.75 0 101.06 1.06L10 11.06l1.72 1.72a.75.75 0 101.06-1.06L11.06 10l1.72-1.72a.75.75 0 00-1.06-1.06L10 8.94 8.28 7.22z" clip-rule="evenodd" />
+        <div
+          class="mb-6 rounded-xl bg-red-500/10 border border-red-500/20 p-4 flex items-start gap-3 animate-[fadeIn_0.2s_ease-out]">
+          <svg class="h-5 w-5 text-red-400 mt-0.5 shrink-0" fill="currentColor" viewBox="0 0 20 20">
+            <path clip-rule="evenodd"
+                  d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.28 7.22a.75.75 0 00-1.06 1.06L8.94 10l-1.72 1.72a.75.75 0 101.06 1.06L10 11.06l1.72 1.72a.75.75 0 101.06-1.06L11.06 10l1.72-1.72a.75.75 0 00-1.06-1.06L10 8.94 8.28 7.22z"
+                  fill-rule="evenodd" />
           </svg>
           <p class="text-sm text-red-300 font-sans leading-relaxed">{{ errorMsg() }}</p>
         </div>
@@ -55,59 +65,67 @@
 
       <!-- ─── LOGIN FORM ──────────────────────────────────── -->
       @if (!mfaChallengeId()) {
-        <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" class="space-y-5">
+        <form (ngSubmit)="onSubmit()" [formGroup]="loginForm" class="space-y-5">
           <!-- Email -->
           <div>
-            <label for="loginEmail" class="block text-xs font-mono uppercase tracking-widest text-stone-400 mb-2">Email Address</label>
+            <label class="block text-xs font-mono uppercase tracking-widest text-stone-400 mb-2" for="loginEmail">Email
+              Address</label>
             <div class="relative group">
               <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none">
-                <svg class="h-4.5 w-4.5 text-stone-500 group-focus-within:text-amber-400/70 transition-colors" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M21.75 6.75v10.5a2.25 2.25 0 01-2.25 2.25h-15a2.25 2.25 0 01-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25m19.5 0v.243a2.25 2.25 0 01-1.07 1.916l-7.5 4.615a2.25 2.25 0 01-2.36 0L3.32 8.91a2.25 2.25 0 01-1.07-1.916V6.75" />
+                <svg class="h-4.5 w-4.5 text-stone-500 group-focus-within:text-amber-400/70 transition-colors"
+                     fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+                  <path d="M21.75 6.75v10.5a2.25 2.25 0 01-2.25 2.25h-15a2.25 2.25 0 01-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25m19.5 0v.243a2.25 2.25 0 01-1.07 1.916l-7.5 4.615a2.25 2.25 0 01-2.36 0L3.32 8.91a2.25 2.25 0 01-1.07-1.916V6.75" stroke-linecap="round"
+                        stroke-linejoin="round" />
                 </svg>
               </div>
-              <input 
-                id="loginEmail"
-                type="email" 
-                formControlName="email"
-                class="block w-full pl-11 pr-4 bg-stone-950/50 border border-stone-800 rounded-xl py-3 text-stone-200 placeholder-stone-600 focus:outline-none focus:ring-2 focus:ring-amber-500/30 focus:border-amber-500/50 transition-all font-sans sm:text-sm"
-                placeholder="admin@example.com"
+              <input
                 autocomplete="email"
+                class="block w-full pl-11 pr-4 bg-stone-950/50 border border-stone-800 rounded-xl py-3 text-stone-200 placeholder-stone-600 focus:outline-none focus:ring-2 focus:ring-amber-500/30 focus:border-amber-500/50 transition-all font-sans sm:text-sm"
+                formControlName="email"
+                id="loginEmail"
+                placeholder="admin@example.com"
+                type="email"
               >
             </div>
           </div>
-          
+
           <!-- Password -->
           <div>
-            <label for="loginPassword" class="block text-xs font-mono uppercase tracking-widest text-stone-400 mb-2">Security Key</label>
+            <label class="block text-xs font-mono uppercase tracking-widest text-stone-400 mb-2" for="loginPassword">Security
+              Key</label>
             <div class="relative group">
               <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none">
-                <svg class="h-4.5 w-4.5 text-stone-500 group-focus-within:text-amber-400/70 transition-colors" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 5.25a3 3 0 013 3m3 0a6 6 0 01-7.029 5.912c-.563-.097-1.159.026-1.563.43L10.5 17.25H8.25v2.25H6v2.25H2.25v-2.818c0-.597.237-1.17.659-1.591l6.499-6.499c.404-.404.527-1 .43-1.563A6 6 0 1121.75 8.25z" />
+                <svg class="h-4.5 w-4.5 text-stone-500 group-focus-within:text-amber-400/70 transition-colors"
+                     fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+                  <path d="M15.75 5.25a3 3 0 013 3m3 0a6 6 0 01-7.029 5.912c-.563-.097-1.159.026-1.563.43L10.5 17.25H8.25v2.25H6v2.25H2.25v-2.818c0-.597.237-1.17.659-1.591l6.499-6.499c.404-.404.527-1 .43-1.563A6 6 0 1121.75 8.25z" stroke-linecap="round"
+                        stroke-linejoin="round" />
                 </svg>
               </div>
-              <input 
-                id="loginPassword"
-                [type]="showPassword() ? 'text' : 'password'" 
-                formControlName="password"
-                class="block w-full pl-11 pr-12 bg-stone-950/50 border border-stone-800 rounded-xl py-3 text-stone-200 placeholder-stone-600 focus:outline-none focus:ring-2 focus:ring-amber-500/30 focus:border-amber-500/50 transition-all font-sans sm:text-sm"
-                placeholder="••••••••••••"
+              <input
+                [type]="showPassword() ? 'text' : 'password'"
                 autocomplete="current-password"
+                class="block w-full pl-11 pr-12 bg-stone-950/50 border border-stone-800 rounded-xl py-3 text-stone-200 placeholder-stone-600 focus:outline-none focus:ring-2 focus:ring-amber-500/30 focus:border-amber-500/50 transition-all font-sans sm:text-sm"
+                formControlName="password"
+                id="loginPassword"
+                placeholder="••••••••••••"
               >
               <!-- Toggle Password Visibility -->
-              <button 
-                type="button" 
+              <button
                 (click)="togglePasswordVisibility()"
                 class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-stone-500 hover:text-amber-400 transition-colors"
                 tabindex="-1"
+                type="button"
               >
                 @if (!showPassword()) {
-                  <svg class="h-4.5 w-4.5" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z" />
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                  <svg class="h-4.5 w-4.5" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+                    <path d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z" stroke-linecap="round"
+                          stroke-linejoin="round" />
+                    <path d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" stroke-linecap="round" stroke-linejoin="round" />
                   </svg>
                 } @else {
-                  <svg class="h-4.5 w-4.5" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M3.98 8.223A10.477 10.477 0 001.934 12C3.226 16.338 7.244 19.5 12 19.5c.993 0 1.953-.138 2.863-.395M6.228 6.228A10.45 10.45 0 0112 4.5c4.756 0 8.773 3.162 10.065 7.498a10.523 10.523 0 01-4.293 5.774M6.228 6.228L3 3m3.228 3.228l3.65 3.65m7.894 7.894L21 21m-3.228-3.228l-3.65-3.65m0 0a3 3 0 10-4.243-4.243m4.242 4.242L9.88 9.88" />
+                  <svg class="h-4.5 w-4.5" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+                    <path d="M3.98 8.223A10.477 10.477 0 001.934 12C3.226 16.338 7.244 19.5 12 19.5c.993 0 1.953-.138 2.863-.395M6.228 6.228A10.45 10.45 0 0112 4.5c4.756 0 8.773 3.162 10.065 7.498a10.523 10.523 0 01-4.293 5.774M6.228 6.228L3 3m3.228 3.228l3.65 3.65m7.894 7.894L21 21m-3.228-3.228l-3.65-3.65m0 0a3 3 0 10-4.243-4.243m4.242 4.242L9.88 9.88" stroke-linecap="round"
+                          stroke-linejoin="round" />
                   </svg>
                 }
               </button>
@@ -117,16 +135,18 @@
           <!-- Submit -->
           <div class="pt-1">
             <app-button
+              [disabled]="loginForm.invalid || isSubmitting()"
+              customClass="w-full justify-center text-sm font-bold uppercase tracking-widest"
+              size="lg"
               type="submit"
               variant="primary"
-              size="lg"
-              customClass="w-full justify-center text-sm font-bold uppercase tracking-widest"
-              [disabled]="loginForm.invalid || isSubmitting()"
             >
               @if (isSubmitting()) {
-                <svg class="animate-spin -ml-1 mr-3 h-4 w-4 text-stone-900" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                <svg class="animate-spin -ml-1 mr-3 h-4 w-4 text-stone-900" fill="none"
+                     viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
                   <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-                  <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                  <path class="opacity-75" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+                        fill="currentColor"></path>
                 </svg>
                 Authenticating...
               } @else {
@@ -138,30 +158,36 @@
           <!-- Security Note -->
           <p class="text-center text-[10px] text-stone-600 font-mono uppercase tracking-widest pt-1">
             <svg class="w-3 h-3 inline-block mr-1 -mt-0.5 text-green-600" fill="currentColor" viewBox="0 0 20 20">
-              <path fill-rule="evenodd" d="M10 1a4.5 4.5 0 00-4.5 4.5V9H5a2 2 0 00-2 2v6a2 2 0 002 2h10a2 2 0 002-2v-6a2 2 0 00-2-2h-.5V5.5A4.5 4.5 0 0010 1zm3 8V5.5a3 3 0 10-6 0V9h6z" clip-rule="evenodd" />
+              <path clip-rule="evenodd"
+                    d="M10 1a4.5 4.5 0 00-4.5 4.5V9H5a2 2 0 00-2 2v6a2 2 0 002 2h10a2 2 0 002-2v-6a2 2 0 00-2-2h-.5V5.5A4.5 4.5 0 0010 1zm3 8V5.5a3 3 0 10-6 0V9h6z"
+                    fill-rule="evenodd" />
             </svg>
             Secured with TLS encryption
           </p>
         </form>
 
-      <!-- ─── MFA VERIFICATION FORM ───────────────────── -->
+        <!-- ─── MFA VERIFICATION FORM ───────────────────── -->
       } @else {
-        <form [formGroup]="mfaForm" (ngSubmit)="onMfaSubmit()" class="space-y-5">
+        <form (ngSubmit)="onMfaSubmit()" [formGroup]="mfaForm" class="space-y-5">
           <!-- Provider Badge -->
           <div class="flex justify-center mb-2">
             @if (mfaProviderType() === 'totp') {
-              <span class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-amber-400/10 border border-amber-400/20 text-[10px] font-bold uppercase tracking-widest text-amber-400">
-                <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 1.5H8.25A2.25 2.25 0 006 3.75v16.5a2.25 2.25 0 002.25 2.25h7.5A2.25 2.25 0 0018 20.25V3.75a2.25 2.25 0 00-2.25-2.25H13.5m-3 0V3h3V1.5m-3 0h3m-3 18.75h3" />
+              <span
+                class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-amber-400/10 border border-amber-400/20 text-[10px] font-bold uppercase tracking-widest text-amber-400">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path d="M10.5 1.5H8.25A2.25 2.25 0 006 3.75v16.5a2.25 2.25 0 002.25 2.25h7.5A2.25 2.25 0 0018 20.25V3.75a2.25 2.25 0 00-2.25-2.25H13.5m-3 0V3h3V1.5m-3 0h3m-3 18.75h3" stroke-linecap="round"
+                        stroke-linejoin="round" />
                 </svg>
                 Authenticator App
               </span>
             } @else if (mfaProviderType() === 'phone') {
-              <span class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-blue-400/10 border border-blue-400/20 text-[10px] font-bold uppercase tracking-widest text-blue-400">
+              <span
+                class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-blue-400/10 border border-blue-400/20 text-[10px] font-bold uppercase tracking-widest text-blue-400">
                 SMS Verification
               </span>
             } @else {
-              <span class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-400/10 border border-emerald-400/20 text-[10px] font-bold uppercase tracking-widest text-emerald-400">
+              <span
+                class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-400/10 border border-emerald-400/20 text-[10px] font-bold uppercase tracking-widest text-emerald-400">
                 Email Verification
               </span>
             }
@@ -169,25 +195,27 @@
 
           <!-- OTP Input -->
           <div>
-            <label for="mfaOtp" class="block text-xs font-mono uppercase tracking-widest text-stone-400 mb-2">
+            <label class="block text-xs font-mono uppercase tracking-widest text-stone-400 mb-2" for="mfaOtp">
               Verification Code
             </label>
             <div class="relative group">
               <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none">
-                <svg class="h-4.5 w-4.5 text-stone-500 group-focus-within:text-amber-400/70 transition-colors" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 5.25a3 3 0 013 3m3 0a6 6 0 01-7.029 5.912c-.563-.097-1.159.026-1.563.43L10.5 17.25H8.25v2.25H6v2.25H2.25v-2.818c0-.597.237-1.17.659-1.591l6.499-6.499c.404-.404.527-1 .43-1.563A6 6 0 1121.75 8.25z" />
+                <svg class="h-4.5 w-4.5 text-stone-500 group-focus-within:text-amber-400/70 transition-colors"
+                     fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+                  <path d="M15.75 5.25a3 3 0 013 3m3 0a6 6 0 01-7.029 5.912c-.563-.097-1.159.026-1.563.43L10.5 17.25H8.25v2.25H6v2.25H2.25v-2.818c0-.597.237-1.17.659-1.591l6.499-6.499c.404-.404.527-1 .43-1.563A6 6 0 1121.75 8.25z" stroke-linecap="round"
+                        stroke-linejoin="round" />
                 </svg>
               </div>
-              <input 
-                id="mfaOtp"
-                type="text" 
-                formControlName="otp"
-                maxlength="6"
-                inputmode="numeric"
-                pattern="[0-9]*"
-                class="block w-full pl-11 pr-4 bg-stone-950/50 border border-stone-800 rounded-xl py-3.5 text-stone-200 placeholder-stone-600 focus:outline-none focus:ring-2 focus:ring-amber-500/30 focus:border-amber-500/50 transition-all font-mono tracking-[0.5em] sm:text-xl text-center"
-                placeholder="000000"
+              <input
                 autocomplete="one-time-code"
+                class="block w-full pl-11 pr-4 bg-stone-950/50 border border-stone-800 rounded-xl py-3.5 text-stone-200 placeholder-stone-600 focus:outline-none focus:ring-2 focus:ring-amber-500/30 focus:border-amber-500/50 transition-all font-mono tracking-[0.5em] sm:text-xl text-center"
+                formControlName="otp"
+                id="mfaOtp"
+                inputmode="numeric"
+                maxlength="6"
+                pattern="[0-9]*"
+                placeholder="000000"
+                type="text"
               >
             </div>
             <p class="mt-3 text-xs text-stone-500 text-center font-sans leading-relaxed">
@@ -204,16 +232,18 @@
           <!-- Submit -->
           <div class="pt-1">
             <app-button
+              [disabled]="mfaForm.invalid || isSubmitting()"
+              customClass="w-full justify-center text-sm font-bold uppercase tracking-widest"
+              size="lg"
               type="submit"
               variant="primary"
-              size="lg"
-              customClass="w-full justify-center text-sm font-bold uppercase tracking-widest"
-              [disabled]="mfaForm.invalid || isSubmitting()"
             >
               @if (isSubmitting()) {
-                <svg class="animate-spin -ml-1 mr-3 h-4 w-4 text-stone-900" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                <svg class="animate-spin -ml-1 mr-3 h-4 w-4 text-stone-900" fill="none"
+                     viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
                   <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-                  <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                  <path class="opacity-75" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+                        fill="currentColor"></path>
                 </svg>
                 Verifying...
               } @else {
@@ -224,13 +254,13 @@
 
           <!-- Cancel Link -->
           <div class="text-center">
-            <button 
-              type="button" 
-              (click)="cancelMfa()" 
+            <button
+              (click)="cancelMfa()"
               class="text-xs text-stone-500 hover:text-amber-400 font-mono uppercase tracking-widest transition-colors inline-flex items-center gap-1.5"
+              type="button"
             >
-              <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M9 15L3 9m0 0l6-6M3 9h12a6 6 0 010 12h-3" />
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path d="M9 15L3 9m0 0l6-6M3 9h12a6 6 0 010 12h-3" stroke-linecap="round" stroke-linejoin="round" />
               </svg>
               Back to login
             </button>
@@ -238,12 +268,14 @@
         </form>
       }
     </div>
-    
+
     <!-- Return to Site -->
     <div class="mt-8 text-center">
-      <a routerLink="/" class="text-xs font-mono uppercase tracking-widest text-stone-600 hover:text-amber-400 transition-colors duration-300 inline-flex items-center gap-2 group">
-        <svg class="w-4 h-4 transition-transform group-hover:-translate-x-0.5" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M9 15L3 9m0 0l6-6M3 9h12a6 6 0 010 12h-3" />
+      <a class="text-xs font-mono uppercase tracking-widest text-stone-600 hover:text-amber-400 transition-colors duration-300 inline-flex items-center gap-2 group"
+         routerLink="/">
+        <svg class="w-4 h-4 transition-transform group-hover:-translate-x-0.5" fill="none" stroke="currentColor"
+             stroke-width="2" viewBox="0 0 24 24">
+          <path d="M9 15L3 9m0 0l6-6M3 9h12a6 6 0 010 12h-3" stroke-linecap="round" stroke-linejoin="round" />
         </svg>
         Return to public site
       </a>

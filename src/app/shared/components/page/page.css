@@ -235,9 +235,8 @@
   overflow-x: auto;
   margin: 2.5rem 0;
   border: 1px solid rgba(87, 83, 78, 0.3);
-  box-shadow:
-    0 0 0 1px rgba(87, 83, 78, 0.1),
-    0 20px 40px -10px rgba(0, 0, 0, 0.5);
+  box-shadow: 0 0 0 1px rgba(87, 83, 78, 0.1),
+  0 20px 40px -10px rgba(0, 0, 0, 0.5);
   position: relative;
 }
 
@@ -250,9 +249,8 @@
   height: 8px;
   border-radius: 50%;
   background-color: #ef4444;
-  box-shadow:
-    16px 0 0 #eab308,
-    32px 0 0 #22c55e;
+  box-shadow: 16px 0 0 #eab308,
+  32px 0 0 #22c55e;
 }
 
 .blog-content ::ng-deep pre code {
@@ -275,17 +273,15 @@
   height: auto;
   margin: 2.5rem auto;
   display: block;
-  box-shadow:
-    0 25px 50px -12px rgba(0, 0, 0, 0.5),
-    0 0 0 1px rgba(87, 83, 78, 0.2);
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5),
+  0 0 0 1px rgba(87, 83, 78, 0.2);
   transition: transform 0.3s ease, box-shadow 0.3s ease;
 }
 
 .blog-content ::ng-deep img:hover {
   transform: scale(1.01);
-  box-shadow:
-    0 30px 60px -15px rgba(0, 0, 0, 0.6),
-    0 0 0 1px rgba(251, 191, 36, 0.15);
+  box-shadow: 0 30px 60px -15px rgba(0, 0, 0, 0.6),
+  0 0 0 1px rgba(251, 191, 36, 0.15);
 }
 
 /* ── Horizontal Rules ────────────────────────────────────────── */
@@ -465,9 +461,17 @@
 
 /* ── Quill Indent ────────────────────────────────────────────── */
 
-.blog-content ::ng-deep .ql-indent-1 { padding-left: 2em; }
-.blog-content ::ng-deep .ql-indent-2 { padding-left: 4em; }
-.blog-content ::ng-deep .ql-indent-3 { padding-left: 6em; }
+.blog-content ::ng-deep .ql-indent-1 {
+  padding-left: 2em;
+}
+
+.blog-content ::ng-deep .ql-indent-2 {
+  padding-left: 4em;
+}
+
+.blog-content ::ng-deep .ql-indent-3 {
+  padding-left: 6em;
+}
 
 /* ═══════════════════════════════════════════════════════════════
    CODE BLOCK — Copy Button
@@ -623,9 +627,22 @@
   color: #fef3c7;
 }
 
-  
-/* ========== AUDIO PLAYER ========== */  
-.audio-player-custom { height: 40px; border-radius: 8px; }  
-.audio-player-custom::-webkit-media-controls-panel { background-color: rgb(28 25 23 / 0.5); }  
-.audio-player-custom::-webkit-media-controls-play-button, .audio-player-custom::-webkit-media-controls-mute-button { background-color: rgb(251 191 36); border-radius: 50%; }  
-.audio-player-custom::-webkit-media-controls-current-time-display, .audio-player-custom::-webkit-media-controls-time-remaining-display { color: rgb(214 211 209); } 
+
+/* ========== AUDIO PLAYER ========== */
+.audio-player-custom {
+  height: 40px;
+  border-radius: 8px;
+}
+
+.audio-player-custom::-webkit-media-controls-panel {
+  background-color: rgb(28 25 23 / 0.5);
+}
+
+.audio-player-custom::-webkit-media-controls-play-button, .audio-player-custom::-webkit-media-controls-mute-button {
+  background-color: rgb(251 191 36);
+  border-radius: 50%;
+}
+
+.audio-player-custom::-webkit-media-controls-current-time-display, .audio-player-custom::-webkit-media-controls-time-remaining-display {
+  color: rgb(214 211 209);
+}

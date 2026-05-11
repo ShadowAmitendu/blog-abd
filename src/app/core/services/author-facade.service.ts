@@ -11,7 +11,7 @@ export class AuthorFacade {
   constructor(
     private readonly repo: AuthorRepository,
     private readonly storage: StorageService,
-    private readonly imageCompression: ImageCompressionService
+    private readonly imageCompression: ImageCompressionService,
   ) {}
 
   async getAuthors(forceRefresh = false): Promise<IAuthor[]> {
@@ -25,7 +25,7 @@ export class AuthorFacade {
 
   async getAuthorById(id: string): Promise<IAuthor | null> {
     const authors = await this.getAuthors();
-    return authors.find(a => a.$id === id) || null;
+    return authors.find((a) => a.$id === id) || null;
   }
 
   async createAuthor(payload: ICreateAuthorPayload): Promise<void> {
@@ -44,7 +44,11 @@ export class AuthorFacade {
   }
 
   async uploadAvatar(file: File): Promise<string> {
-    const compressed = await this.imageCompression.compress(file, { maxSizeKB: 30, maxWidth: 400, maxHeight: 400 });
+    const compressed = await this.imageCompression.compress(file, {
+      maxSizeKB: 30,
+      maxWidth: 400,
+      maxHeight: 400,
+    });
     const result = await this.storage.upload(compressed.file);
     return result.publicUrl;
   }

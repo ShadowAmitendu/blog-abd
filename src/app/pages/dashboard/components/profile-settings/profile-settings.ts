@@ -1,4 +1,4 @@
-import { Component, inject, signal, effect } from '@angular/core';
+import { Component, effect, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { AuthService } from '../../../../core/services/auth.service';
@@ -8,33 +8,29 @@ import { FormField } from '../../../../shared/components/form-field/form-field';
 @Component({
   selector: 'app-profile-settings',
   imports: [CommonModule, ReactiveFormsModule, Button, FormField],
-  templateUrl: './profile-settings.html'
+  templateUrl: './profile-settings.html',
 })
 export class ProfileSettings {
   auth = inject(AuthService);
-  private fb = inject(FormBuilder);
-
   isSaving = signal(false);
-
+  profileUpdateMessage = signal<{ type: 'success' | 'error'; text: string } | null>(null);
+  emailUpdateMessage = signal<{ type: 'success' | 'error'; text: string } | null>(null);
+  phoneUpdateMessage = signal<{ type: 'success' | 'error'; text: string } | null>(null);
+  private fb = inject(FormBuilder);
   // Profile Form
   profileForm = this.fb.group({
-    name: ['', Validators.required]
+    name: ['', Validators.required],
   });
-  profileUpdateMessage = signal<{ type: 'success' | 'error', text: string } | null>(null);
-
   // Email Update Form
   emailForm = this.fb.group({
     email: ['', [Validators.required, Validators.email]],
-    password: ['', Validators.required]
+    password: ['', Validators.required],
   });
-  emailUpdateMessage = signal<{ type: 'success' | 'error', text: string } | null>(null);
-
   // Phone Update Form
   phoneForm = this.fb.group({
     phone: ['', [Validators.pattern(/^\+[1-9]\d{1,14}$/)]],
-    password: ['', Validators.required]
+    password: ['', Validators.required],
   });
-  phoneUpdateMessage = signal<{ type: 'success' | 'error', text: string } | null>(null);
 
   constructor() {
     effect(() => {
@@ -55,7 +51,10 @@ export class ProfileSettings {
       await this.auth.updateName(this.profileForm.value.name!);
       this.profileUpdateMessage.set({ type: 'success', text: 'Name successfully updated!' });
     } catch (error: any) {
-      this.profileUpdateMessage.set({ type: 'error', text: error.message || 'Failed to update name.' });
+      this.profileUpdateMessage.set({
+        type: 'error',
+        text: error.message || 'Failed to update name.',
+      });
     } finally {
       this.isSaving.set(false);
     }
@@ -70,7 +69,10 @@ export class ProfileSettings {
       this.emailUpdateMessage.set({ type: 'success', text: 'Email successfully updated!' });
       this.emailForm.get('password')?.reset();
     } catch (error: any) {
-      this.emailUpdateMessage.set({ type: 'error', text: error.message || 'Failed to update email.' });
+      this.emailUpdateMessage.set({
+        type: 'error',
+        text: error.message || 'Failed to update email.',
+      });
     } finally {
       this.isSaving.set(false);
     }
@@ -85,7 +87,10 @@ export class ProfileSettings {
       this.phoneUpdateMessage.set({ type: 'success', text: 'Phone successfully updated!' });
       this.phoneForm.get('password')?.reset();
     } catch (error: any) {
-      this.phoneUpdateMessage.set({ type: 'error', text: error.message || 'Failed to update phone.' });
+      this.phoneUpdateMessage.set({
+        type: 'error',
+        text: error.message || 'Failed to update phone.',
+      });
     } finally {
       this.isSaving.set(false);
     }

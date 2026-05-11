@@ -1,7 +1,7 @@
-import { Component, inject, signal, OnInit } from '@angular/core';
+import { Component, inject, OnInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Router, ActivatedRoute, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../core/services/auth.service';
 import { BlogFacade } from '../../core/services/blog-facade.service';
 import { ImageCompressionService } from '../../core/services/image-compression.service';
@@ -10,7 +10,7 @@ import { IAuthor } from '../../core/models/author.interface';
 import { AuthorFacade } from '../../core/services/author-facade.service';
 import { Button } from '../../shared/components/button/button';
 import { FormField } from '../../shared/components/form-field/form-field';
-import { QuillModule, QuillEditorComponent } from 'ngx-quill';
+import { QuillModule } from 'ngx-quill';
 import { marked } from 'marked';
 import katex from 'katex';
 import Quill from 'quill';
@@ -21,7 +21,7 @@ import Quill from 'quill';
 @Component({
   selector: 'app-post-editor',
   imports: [CommonModule, ReactiveFormsModule, RouterLink, Button, QuillModule, FormField],
-  templateUrl: './post-editor.html'
+  templateUrl: './post-editor.html',
 })
 /**
  * WYSIWYG blog post editor (create & edit).
@@ -40,14 +40,6 @@ import Quill from 'quill';
  * route parameter.
  */
 export class PostEditor implements OnInit {
-  private fb = inject(FormBuilder);
-  private blogService = inject(BlogFacade);
-  private imageCompression = inject(ImageCompressionService);
-  private auth = inject(AuthService);
-  private router = inject(Router);
-  private route = inject(ActivatedRoute);
-  private authorFacade = inject(AuthorFacade);
-
   isEditing = false;
   postId: string | null = null;
   isLoading = signal(false);
@@ -55,13 +47,10 @@ export class PostEditor implements OnInit {
   selectedFile: File | null = null;
   currentCoverImageUrl = signal<string>('');
   previewImageUrl = signal<string | null>(null);
-  private quillInstance: Quill | null = null;
   showSuccessModal = signal(false);
   errorMessage = signal('');
-
   isAdmin = signal(true);
   isGuestVerified = signal(true);
-
   tagColorOptions = [
     { label: 'Amber (Default)', value: 'border-amber-400/40 text-amber-200 bg-amber-500/10' },
     { label: 'Emerald (Green)', value: 'border-emerald-400/40 text-emerald-200 bg-emerald-500/10' },
@@ -70,32 +59,37 @@ export class PostEditor implements OnInit {
     { label: 'Violet (Purple)', value: 'border-violet-400/40 text-violet-200 bg-violet-500/10' },
     { label: 'Stone (Neutral)', value: 'border-stone-400/40 text-stone-200 bg-stone-500/10' },
   ];
-
   authorOptions: IAuthor[] = [];
-
   quillModules = {
     toolbar: [
-      [{ 'font': [] }, { 'size': ['small', false, 'large', 'huge'] }],
-      [{ 'header': [1, 2, 3, 4, 5, 6, false] }],
+      [{ font: [] }, { size: ['small', false, 'large', 'huge'] }],
+      [{ header: [1, 2, 3, 4, 5, 6, false] }],
       ['bold', 'italic', 'underline', 'strike'],
-      [{ 'color': [] }, { 'background': [] }],
-      [{ 'script': 'sub' }, { 'script': 'super' }],
-      [{ 'list': 'ordered' }, { 'list': 'bullet' }],
-      [{ 'indent': '-1' }, { 'indent': '+1' }],
-      [{ 'direction': 'rtl' }, { 'align': [] }],
+      [{ color: [] }, { background: [] }],
+      [{ script: 'sub' }, { script: 'super' }],
+      [{ list: 'ordered' }, { list: 'bullet' }],
+      [{ indent: '-1' }, { indent: '+1' }],
+      [{ direction: 'rtl' }, { align: [] }],
       ['blockquote', 'code-block'],
       ['link', 'image', 'video', 'formula'],
-      ['clean']
-    ]
+      ['clean'],
+    ],
   };
-
   titleFontOptions = [
     { label: 'Default (CMU Serif)', value: '', family: 'CMU Serif, serif' },
     { label: 'Playfair Display', value: 'Playfair Display', family: "'Playfair Display', serif" },
     { label: 'DM Serif Display', value: 'DM Serif Display', family: "'DM Serif Display', serif" },
-    { label: 'Cormorant Garamond', value: 'Cormorant Garamond', family: "'Cormorant Garamond', serif" },
+    {
+      label: 'Cormorant Garamond',
+      value: 'Cormorant Garamond',
+      family: "'Cormorant Garamond', serif",
+    },
     { label: 'Lora', value: 'Lora', family: "'Lora', serif" },
-    { label: 'Libre Baskerville', value: 'Libre Baskerville', family: "'Libre Baskerville', serif" },
+    {
+      label: 'Libre Baskerville',
+      value: 'Libre Baskerville',
+      family: "'Libre Baskerville', serif",
+    },
     { label: 'Source Serif 4', value: 'Source Serif 4', family: "'Source Serif 4', serif" },
     { label: 'Crimson Text', value: 'Crimson Text', family: "'Crimson Text', serif" },
     { label: 'Space Grotesk', value: 'Space Grotesk', family: "'Space Grotesk', sans-serif" },
@@ -103,7 +97,10 @@ export class PostEditor implements OnInit {
     { label: 'Sora', value: 'Sora', family: "'Sora', sans-serif" },
     { label: 'Instrument Serif', value: 'Instrument Serif', family: "'Instrument Serif', serif" },
   ];
-
+  private fb = inject(FormBuilder);
+  private blogService = inject(BlogFacade);
+  private imageCompression = inject(ImageCompressionService);
+  private auth = inject(AuthService);
   postForm = this.fb.group({
     title: ['', Validators.required],
     slug: ['', Validators.required],
@@ -115,6 +112,10 @@ export class PostEditor implements OnInit {
     body: ['', Validators.required],
     isPublished: [true],
   });
+  private router = inject(Router);
+  private route = inject(ActivatedRoute);
+  private authorFacade = inject(AuthorFacade);
+  private quillInstance: Quill | null = null;
 
   async ngOnInit() {
     this.setupSlugAutoGeneration();
@@ -128,9 +129,11 @@ export class PostEditor implements OnInit {
       if (user) {
         // Force the form to use their name
         this.postForm.patchValue({ authorName: user.name });
-        // Check if they are manually verified by an admin (i.e. linked to an IAuthor record)
-        const isLinked = this.authorOptions.some(a => a.name.toLowerCase() === user.name.toLowerCase());
-        this.isGuestVerified.set(isLinked);
+        // Check if admin has manually verified this user in Appwrite Auth
+        const isVerified =
+          user.emailVerification ||
+          (user.labels && (user.labels.includes('verified') || user.labels.includes('author')));
+        this.isGuestVerified.set(isVerified);
       }
     }
 
@@ -140,22 +143,22 @@ export class PostEditor implements OnInit {
       this.isLoading.set(true);
       const post = await this.blogService.getPostById(this.postId);
       if (post) {
-          // Convert legacy markdown body to HTML for Quill
-          const rawBody = post.body.join('');
-          const isHtml = rawBody.trimStart().startsWith('<');
-          const bodyHtml = isHtml ? rawBody : await marked.parse(rawBody);
+        // Convert legacy markdown body to HTML for Quill
+        const rawBody = post.body.join('');
+        const isHtml = rawBody.trimStart().startsWith('<');
+        const bodyHtml = isHtml ? rawBody : await marked.parse(rawBody);
 
-          this.postForm.patchValue({
-            title: post.title,
-            slug: post.slug,
-            tag: post.tag,
-            tagClass: post.tagClass,
-            titleFont: post.titleFont || '',
-            authorName: post.authorName,
-            excerpt: post.excerpt,
-            body: bodyHtml,
-            isPublished: post.isPublished ?? true
-          });
+        this.postForm.patchValue({
+          title: post.title,
+          slug: post.slug,
+          tag: post.tag,
+          tagClass: post.tagClass,
+          titleFont: post.titleFont || '',
+          authorName: post.authorName,
+          excerpt: post.excerpt,
+          body: bodyHtml,
+          isPublished: post.isPublished ?? true,
+        });
         if (post.coverImage) {
           this.currentCoverImageUrl.set(post.coverImage);
         }
@@ -168,14 +171,14 @@ export class PostEditor implements OnInit {
 
   getSelectedFontFamily(): string {
     const val = this.postForm.get('titleFont')?.value || '';
-    const match = this.titleFontOptions.find(f => f.value === val);
+    const match = this.titleFontOptions.find((f) => f.value === val);
     return match ? match.family : 'CMU Serif, serif';
   }
 
   getSelectedAuthorAvatar(): string {
     if (!this.authorOptions.length) return '/images/guest.jpg';
     const authorName = this.postForm.get('authorName')?.value;
-    const author = this.authorOptions.find(a => a.name === authorName);
+    const author = this.authorOptions.find((a) => a.name === authorName);
     return author ? author.avatar : this.authorOptions[0].avatar;
   }
 
@@ -198,13 +201,13 @@ export class PostEditor implements OnInit {
       .toString()
       .toLowerCase()
       .trim()
-      .replace(/\s+/g, '-')           // Replace spaces with -
-      .replace(/[^\w\-]+/g, '')       // Remove all non-word chars
-      .replace(/\-\-+/g, '-');        // Replace multiple - with single -
+      .replace(/\s+/g, '-') // Replace spaces with -
+      .replace(/[^\w\-]+/g, '') // Remove all non-word chars
+      .replace(/\-\-+/g, '-'); // Replace multiple - with single -
   }
 
   setupSlugAutoGeneration() {
-    this.postForm.get('title')?.valueChanges.subscribe(title => {
+    this.postForm.get('title')?.valueChanges.subscribe((title) => {
       const slugControl = this.postForm.get('slug');
       // Auto-generate slug only if it's a new post AND the user hasn't manually edited the slug yet
       if (!this.isEditing && title && !slugControl?.dirty) {
@@ -212,7 +215,6 @@ export class PostEditor implements OnInit {
       }
     });
   }
-
 
   /**
    * Called when the Quill editor instance is created.
@@ -223,6 +225,82 @@ export class PostEditor implements OnInit {
 
     const toolbar = editor.getModule('toolbar') as any;
     toolbar.addHandler('image', () => this.quillImageHandler());
+  }
+
+  async onFileSelected(event: any) {
+    const file = event.target.files[0];
+    if (file) {
+      this.selectedFile = file;
+      this.previewImageUrl.set(URL.createObjectURL(file));
+    }
+  }
+
+  clearSelectedFile() {
+    this.selectedFile = null;
+    if (this.previewImageUrl()) {
+      URL.revokeObjectURL(this.previewImageUrl()!);
+      this.previewImageUrl.set(null);
+    }
+    this.currentCoverImageUrl.set('');
+  }
+
+  async onSave() {
+    if (this.postForm.invalid) return;
+    if (!this.isAdmin() && !this.isGuestVerified()) {
+      this.errorMessage.set(
+        'Your account is pending manual verification by an admin. You cannot publish yet.',
+      );
+      return;
+    }
+
+    this.isSaving.set(true);
+    try {
+      let finalCoverImage = this.currentCoverImageUrl();
+
+      if (this.selectedFile) {
+        const nameHint = this.postForm.get('title')?.value || undefined;
+        finalCoverImage = await this.blogService.uploadImage(this.selectedFile, {
+          filenameHint: nameHint,
+          maxSizeKB: 100, // Banner image: max 100KB
+        });
+      }
+
+      const formVal = this.postForm.value;
+      const postData: ICreatePostPayload = {
+        title: formVal.title!,
+        slug: formVal.slug!,
+        tag: formVal.tag!,
+        tagClass: formVal.tagClass!,
+        authorName: formVal.authorName!,
+        excerpt: formVal.excerpt!,
+        body: this.chunkBody(formVal.body!),
+        coverImage: finalCoverImage || undefined,
+        titleFont: formVal.titleFont || undefined,
+        isPublished: formVal.isPublished ?? true,
+      };
+
+      if (this.isEditing && this.postId) {
+        await this.blogService.updatePost(this.postId, postData);
+      } else {
+        await this.blogService.createPost(postData);
+      }
+
+      this.isSaving.set(false);
+      this.showSuccessModal.set(true);
+    } catch (error: any) {
+      console.error(error);
+      this.errorMessage.set(error.message || 'Something went wrong. Please try again.');
+      this.isSaving.set(false);
+    }
+  }
+
+  goToDashboard() {
+    this.showSuccessModal.set(false);
+    if (this.isAdmin()) {
+      this.router.navigate(['/dashboard']);
+    } else {
+      this.router.navigate(['/guest-dashboard']);
+    }
   }
 
   /**
@@ -243,8 +321,8 @@ export class PostEditor implements OnInit {
       try {
         const compressedDataUrl = await this.compressToTargetRange(
           file,
-          40,   // minKB
-          60    // maxKB
+          40, // minKB
+          60, // maxKB
         );
 
         const range = this.quillInstance.getSelection(true);
@@ -269,11 +347,7 @@ export class PostEditor implements OnInit {
    * @param minKB  Minimum acceptable size (40KB)
    * @param maxKB  Maximum acceptable size (60KB)
    */
-  private compressToTargetRange(
-    file: File,
-    minKB: number,
-    maxKB: number
-  ): Promise<string> {
+  private compressToTargetRange(file: File, minKB: number, maxKB: number): Promise<string> {
     return new Promise((resolve, reject) => {
       const img = new Image();
       const url = URL.createObjectURL(file);
@@ -283,7 +357,10 @@ export class PostEditor implements OnInit {
 
         const canvas = document.createElement('canvas');
         const ctx = canvas.getContext('2d');
-        if (!ctx) { reject('Canvas context unavailable'); return; }
+        if (!ctx) {
+          reject('Canvas context unavailable');
+          return;
+        }
 
         // Start with reasonable max dimensions for body images
         const MAX_DIM = 1200;
@@ -326,12 +403,12 @@ export class PostEditor implements OnInit {
           size = this.dataUrlToBytes(dataUrl);
         }
 
-        // If the file is naturally smaller than minKB, that's fine — 
+        // If the file is naturally smaller than minKB, that's fine —
         // we only enforce the max. Don't upscale quality.
         const finalKB = (size / 1024).toFixed(1);
         console.log(
           `Body image compressed: ${(file.size / 1024).toFixed(1)}KB → ${finalKB}KB ` +
-          `(quality: ${quality.toFixed(2)}, ${width}×${height})`
+            `(quality: ${quality.toFixed(2)}, ${width}×${height})`,
         );
 
         resolve(dataUrl);
@@ -351,71 +428,6 @@ export class PostEditor implements OnInit {
     return Math.round((base64.length * 3) / 4);
   }
 
-  async onFileSelected(event: any) {
-    const file = event.target.files[0];
-    if (file) {
-      this.selectedFile = file;
-      this.previewImageUrl.set(URL.createObjectURL(file));
-    }
-  }
-
-  clearSelectedFile() {
-    this.selectedFile = null;
-    if (this.previewImageUrl()) {
-      URL.revokeObjectURL(this.previewImageUrl()!);
-      this.previewImageUrl.set(null);
-    }
-    this.currentCoverImageUrl.set('');
-  }
-
-  async onSave() {
-    if (this.postForm.invalid) return;
-    if (!this.isAdmin() && !this.isGuestVerified()) {
-      this.errorMessage.set('Your account is pending manual verification by an admin. You cannot publish yet.');
-      return;
-    }
-
-    this.isSaving.set(true);
-    try {
-      let finalCoverImage = this.currentCoverImageUrl();
-
-      if (this.selectedFile) {
-        const nameHint = this.postForm.get('title')?.value || undefined;
-        finalCoverImage = await this.blogService.uploadImage(this.selectedFile, {
-          filenameHint: nameHint,
-          maxSizeKB: 100  // Banner image: max 100KB
-        });
-      }
-
-      const formVal = this.postForm.value;
-      const postData: ICreatePostPayload = {
-        title: formVal.title!,
-        slug: formVal.slug!,
-        tag: formVal.tag!,
-        tagClass: formVal.tagClass!,
-        authorName: formVal.authorName!,
-        excerpt: formVal.excerpt!,
-        body: this.chunkBody(formVal.body!),
-        coverImage: finalCoverImage || undefined,
-        titleFont: formVal.titleFont || undefined,
-        isPublished: formVal.isPublished ?? true
-      };
-
-      if (this.isEditing && this.postId) {
-        await this.blogService.updatePost(this.postId, postData);
-      } else {
-        await this.blogService.createPost(postData);
-      }
-
-      this.isSaving.set(false);
-      this.showSuccessModal.set(true);
-    } catch (error: any) {
-      console.error(error);
-      this.errorMessage.set(error.message || 'Something went wrong. Please try again.');
-      this.isSaving.set(false);
-    }
-  }
-
   /**
    * Splits a body string into chunks that fit Appwrite's
    * per-element string attribute limit (65 535 chars).
@@ -429,14 +441,5 @@ export class PostEditor implements OnInit {
       chunks.push(body.slice(i, i + MAX_CHUNK));
     }
     return chunks;
-  }
-
-  goToDashboard() {
-    this.showSuccessModal.set(false);
-    if (this.isAdmin()) {
-      this.router.navigate(['/dashboard']);
-    } else {
-      this.router.navigate(['/guest-dashboard']);
-    }
   }
 }

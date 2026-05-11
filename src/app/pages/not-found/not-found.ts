@@ -7,11 +7,15 @@ import { RouterLink } from '@angular/router';
   template: `
     <section class="relative min-h-[70vh] flex items-center justify-center px-6">
       <!-- Background glow -->
-      <div class="absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[400px] bg-amber-500/5 blur-[120px] rounded-full pointer-events-none"></div>
+      <div
+        class="absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[400px] bg-amber-500/5 blur-[120px] rounded-full pointer-events-none"
+      ></div>
 
       <div class="relative z-10 text-center space-y-8 max-w-lg">
         <!-- Large 404 number -->
-        <p class="font-serif text-[120px] sm:text-[160px] lg:text-[200px] font-bold leading-none text-transparent bg-clip-text bg-gradient-to-br from-stone-700 via-stone-600 to-stone-800 select-none">
+        <p
+          class="font-serif text-[120px] sm:text-[160px] lg:text-[200px] font-bold leading-none text-transparent bg-clip-text bg-gradient-to-br from-stone-700 via-stone-600 to-stone-800 select-none"
+        >
           404
         </p>
 

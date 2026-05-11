@@ -1,4 +1,4 @@
-import { Component, inject, signal, computed } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { AuthService } from '../../core/services/auth.service';
 import { ManagePosts } from './components/manage-posts/manage-posts';
@@ -11,15 +11,15 @@ import { Button } from '../../shared/components/button/button';
 @Component({
   selector: 'app-dashboard',
   imports: [
-    CommonModule, 
+    CommonModule,
     Button,
     ManagePosts,
     SiteContent,
     SecuritySettings,
     ProfileSettings,
-    ManageAuthors
+    ManageAuthors,
   ],
-  templateUrl: './dashboard.html'
+  templateUrl: './dashboard.html',
 })
 export class Dashboard {
   auth = inject(AuthService);

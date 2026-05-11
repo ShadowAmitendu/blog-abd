@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { Client, Account, Databases, Storage, Avatars } from 'appwrite';
+import { Account, Avatars, Client, Databases, Storage } from 'appwrite';
 import { environment } from '../../../environments/environment';
 
 /**
@@ -13,7 +13,7 @@ import { environment } from '../../../environments/environment';
  * rather than creating their own `Client`.
  */
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class AppwriteService {
   /** Configured Appwrite HTTP client. */
@@ -32,9 +32,7 @@ export class AppwriteService {
   avatars: Avatars;
 
   constructor() {
-    this.client
-      .setEndpoint(environment.appwriteEndpoint)
-      .setProject(environment.appwriteProjectId);
+    this.client.setEndpoint(environment.appwriteEndpoint).setProject(environment.appwriteProjectId);
 
     this.account = new Account(this.client);
     this.databases = new Databases(this.client);

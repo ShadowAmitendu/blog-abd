@@ -7,29 +7,29 @@
 
 @if (type === 'textarea') {
   <textarea
-    [id]="fieldId"
-    [rows]="rows"
-    [placeholder]="placeholder"
-    [disabled]="disabled"
-    [value]="value"
-    [style.font-family]="fontFamily || null"
-    (input)="onInput($event)"
     (blur)="onBlur()"
-    class="w-full bg-stone-950 border border-stone-800 rounded-lg px-4 py-3 text-stone-200 focus:outline-none focus:border-amber-400/50 resize-none transition-colors"
+    (input)="onInput($event)"
+    [disabled]="disabled"
+    [id]="fieldId"
     [ngClass]="inputClass"
+    [placeholder]="placeholder"
+    [rows]="rows"
+    [style.font-family]="fontFamily || null"
+    [value]="value"
+    class="w-full bg-stone-950 border border-stone-800 rounded-lg px-4 py-3 text-stone-200 focus:outline-none focus:border-amber-400/50 resize-none transition-colors"
   ></textarea>
 } @else {
   <input
-    [id]="fieldId"
-    [type]="type"
-    [placeholder]="placeholder"
-    [disabled]="disabled"
-    [value]="value"
-    [style.font-family]="fontFamily || null"
-    (input)="onInput($event)"
     (blur)="onBlur()"
-    class="w-full bg-stone-950 border border-stone-800 rounded-lg px-4 py-3 text-stone-200 focus:outline-none focus:border-amber-400/50 transition-colors"
+    (input)="onInput($event)"
+    [disabled]="disabled"
+    [id]="fieldId"
     [ngClass]="inputClass"
+    [placeholder]="placeholder"
+    [style.font-family]="fontFamily || null"
+    [type]="type"
+    [value]="value"
+    class="w-full bg-stone-950 border border-stone-800 rounded-lg px-4 py-3 text-stone-200 focus:outline-none focus:border-amber-400/50 transition-colors"
   />
 }
 

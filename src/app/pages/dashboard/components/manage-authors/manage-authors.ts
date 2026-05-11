@@ -1,4 +1,4 @@
-import { Component, inject, signal, OnInit } from '@angular/core';
+import { Component, inject, OnInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { AuthorFacade } from '../../../../core/services/author-facade.service';
@@ -9,26 +9,24 @@ import { FormField } from '../../../../shared/components/form-field/form-field';
 @Component({
   selector: 'app-manage-authors',
   imports: [CommonModule, ReactiveFormsModule, Button, FormField],
-  templateUrl: './manage-authors.html'
+  templateUrl: './manage-authors.html',
 })
 export class ManageAuthors implements OnInit {
-  private authorFacade = inject(AuthorFacade);
-  private fb = inject(FormBuilder);
-
   authorsList = signal<IAuthor[]>([]);
   isAuthorsLoading = signal(true);
   authorToDelete = signal<IAuthor | null>(null);
   isDeleteAuthorModalOpen = signal(false);
-
+  isAuthorModalOpen = signal(false);
+  isAuthorSaving = signal(false);
+  authorUpdateMessage = signal<{ type: 'success' | 'error'; text: string } | null>(null);
+  private authorFacade = inject(AuthorFacade);
+  private fb = inject(FormBuilder);
   authorForm = this.fb.group({
     id: [''],
     name: ['', Validators.required],
     avatar: [''],
-    tagline: ['']
+    tagline: [''],
   });
-  isAuthorModalOpen = signal(false);
-  isAuthorSaving = signal(false);
-  authorUpdateMessage = signal<{ type: 'success' | 'error', text: string } | null>(null);
 
   async ngOnInit() {
     await this.loadAuthors();
@@ -53,7 +51,7 @@ export class ManageAuthors implements OnInit {
         id: author.$id,
         name: author.name,
         avatar: author.avatar,
-        tagline: author.tagline || ''
+        tagline: author.tagline || '',
       });
     } else {
       this.authorForm.reset();
@@ -73,9 +71,17 @@ export class ManageAuthors implements OnInit {
     try {
       const val = this.authorForm.value;
       if (val.id) {
-        await this.authorFacade.updateAuthor(val.id, { name: val.name!, avatar: val.avatar || '', tagline: val.tagline || '' });
+        await this.authorFacade.updateAuthor(val.id, {
+          name: val.name!,
+          avatar: val.avatar || '',
+          tagline: val.tagline || '',
+        });
       } else {
-        await this.authorFacade.createAuthor({ name: val.name!, avatar: val.avatar || '', tagline: val.tagline || '' });
+        await this.authorFacade.createAuthor({
+          name: val.name!,
+          avatar: val.avatar || '',
+          tagline: val.tagline || '',
+        });
       }
       this.closeAuthorModal();
       await this.loadAuthors();

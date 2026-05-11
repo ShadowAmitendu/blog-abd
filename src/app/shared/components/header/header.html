@@ -10,9 +10,9 @@
     <div class="flex items-center justify-between h-16 lg:h-20">
       <!-- Wordmark / Logo -->
       <a
-        routerLink="/"
         (click)="closeMobileMenu()"
         class="group flex items-center gap-3 select-none"
+        routerLink="/"
       >
         <span
           class="font-serif text-xl tracking-tight text-stone-100 group-hover:text-amber-400 transition-colors duration-300"
@@ -26,10 +26,10 @@
       <nav class="hidden md:flex items-center gap-1 ml-auto mr-4">
         @for (link of navLinks; track link.path) {
           <a
-            [routerLink]="link.path"
-            routerLinkActive="!text-amber-400 font-medium"
             [routerLinkActiveOptions]="{ exact: link.path === '/' }"
+            [routerLink]="link.path"
             class="relative px-4 py-2 text-sm text-stone-400 hover:text-stone-100 transition-colors duration-200 tracking-wide group"
+            routerLinkActive="!text-amber-400 font-medium"
           >
             {{ link.label }}
             <!-- Underline hover effect -->
@@ -47,9 +47,9 @@
         <!-- Mobile hamburger -->
         <button
           (click)="toggleMobileMenu()"
-          class="md:hidden flex flex-col justify-center items-center w-9 h-9 gap-1.5 group"
           [attr.aria-expanded]="isMobileMenuOpen"
           aria-label="Toggle navigation"
+          class="md:hidden flex flex-col justify-center items-center w-9 h-9 gap-1.5 group"
         >
           <span
             [class]="
@@ -84,11 +84,11 @@
     <nav class="max-w-6xl mx-auto px-6 py-4 flex flex-col gap-1">
       @for (link of navLinks; track link.path) {
         <a
-          [routerLink]="link.path"
-          routerLinkActive="!text-amber-400 bg-stone-900"
-          [routerLinkActiveOptions]="{ exact: link.path === '/' }"
           (click)="closeMobileMenu()"
+          [routerLinkActiveOptions]="{ exact: link.path === '/' }"
+          [routerLink]="link.path"
           class="px-4 py-3 rounded-lg text-sm text-stone-400 hover:text-stone-100 hover:bg-stone-900 transition-all duration-200 tracking-wide"
+          routerLinkActive="!text-amber-400 bg-stone-900"
         >
           {{ link.label }}
         </a>

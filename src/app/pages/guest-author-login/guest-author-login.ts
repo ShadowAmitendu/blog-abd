@@ -1,10 +1,10 @@
-import { Component, inject, signal, OnInit } from '@angular/core';
+import { Component, inject, OnInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { Meta, Title } from '@angular/platform-browser';
 import { AppwriteService } from '../../core/services/appwrite.service';
-import { ID, AuthenticationFactor } from 'appwrite';
+import { AuthenticationFactor } from 'appwrite';
 import { Button } from '../../shared/components/button/button';
 
 /**
@@ -27,32 +27,28 @@ import { Button } from '../../shared/components/button/button';
   styleUrl: './guest-author-login.css',
 })
 export class GuestAuthorLogin implements OnInit {
+  isSubmitting = signal(false);
+  errorMsg = signal('');
+  successMsg = signal('');
+  showPassword = signal(false);
+  /** MFA state */
+  mfaChallengeId = signal<string | null>(null);
+  mfaProviderType = signal<'totp' | 'email' | 'phone' | null>(null);
   private fb = inject(FormBuilder);
+  /** Reactive login form. */
+  loginForm = this.fb.group({
+    email: ['', [Validators.required, Validators.email]],
+    password: ['', [Validators.required, Validators.minLength(8)]],
+  });
+  /** MFA verification form. */
+  mfaForm = this.fb.group({
+    otp: ['', [Validators.required, Validators.minLength(6), Validators.maxLength(6)]],
+  });
   private route = inject(ActivatedRoute);
   private router = inject(Router);
   private meta = inject(Meta);
   private title = inject(Title);
   private appwrite = inject(AppwriteService);
-
-  /** Reactive login form. */
-  loginForm = this.fb.group({
-    email: ['', [Validators.required, Validators.email]],
-    password: ['', [Validators.required, Validators.minLength(8)]]
-  });
-
-  /** MFA verification form. */
-  mfaForm = this.fb.group({
-    otp: ['', [Validators.required, Validators.minLength(6), Validators.maxLength(6)]]
-  });
-
-  isSubmitting = signal(false);
-  errorMsg = signal('');
-  successMsg = signal('');
-  showPassword = signal(false);
-
-  /** MFA state */
-  mfaChallengeId = signal<string | null>(null);
-  mfaProviderType = signal<'totp' | 'email' | 'phone' | null>(null);
 
   async ngOnInit() {
     this.meta.addTag({ name: 'robots', content: 'noindex, nofollow' });
@@ -60,13 +56,7 @@ export class GuestAuthorLogin implements OnInit {
   }
 
   togglePasswordVisibility() {
-    this.showPassword.update(v => !v);
-  }
-
-  /** Completes login and redirects to the guest dashboard. */
-  private completeLogin() {
-    localStorage.setItem('guestAuthorLoggedIn', 'true');
-    this.router.navigate(['/guest-dashboard']);
+    this.showPassword.update((v) => !v);
   }
 
   /** Handles login submission. */
@@ -79,7 +69,10 @@ export class GuestAuthorLogin implements OnInit {
     const { email, password } = this.loginForm.value;
 
     try {
-      await this.appwrite.account.createEmailPasswordSession({ email: email!, password: password! });
+      await this.appwrite.account.createEmailPasswordSession({
+        email: email!,
+        password: password!,
+      });
       this.completeLogin();
     } catch (err: any) {
       if (err.message?.includes('Creation of a session is prohibited when a session is active')) {
@@ -88,7 +81,10 @@ export class GuestAuthorLogin implements OnInit {
       }
 
       // Handle MFA requirement
-      if (err.type === 'user_more_factors_required' || err.message?.includes('More factors are required')) {
+      if (
+        err.type === 'user_more_factors_required' ||
+        err.message?.includes('More factors are required')
+      ) {
         try {
           const { challengeId, providerType } = await this.initiateMfaChallenge();
           this.mfaChallengeId.set(challengeId);
@@ -104,30 +100,6 @@ export class GuestAuthorLogin implements OnInit {
     } finally {
       this.isSubmitting.set(false);
     }
-  }
-
-  /** Initiates an MFA challenge, preferring TOTP > Email > Phone. */
-  private async initiateMfaChallenge(): Promise<{ challengeId: string; providerType: 'totp' | 'email' | 'phone' }> {
-    const factors = await this.appwrite.account.listMFAFactors();
-
-    let factorType: AuthenticationFactor;
-    let providerType: 'totp' | 'email' | 'phone';
-
-    if (factors.totp) {
-      factorType = AuthenticationFactor.Totp;
-      providerType = 'totp';
-    } else if (factors.email) {
-      factorType = AuthenticationFactor.Email;
-      providerType = 'email';
-    } else if (factors.phone) {
-      factorType = AuthenticationFactor.Phone;
-      providerType = 'phone';
-    } else {
-      throw new Error('No valid MFA factors found for this account.');
-    }
-
-    const challenge = await this.appwrite.account.createMFAChallenge({ factor: factorType });
-    return { challengeId: challenge.$id, providerType };
   }
 
   /** Handles MFA verification submission. */
@@ -158,5 +130,38 @@ export class GuestAuthorLogin implements OnInit {
     this.mfaProviderType.set(null);
     this.errorMsg.set('');
     this.mfaForm.reset();
+  }
+
+  /** Completes login and redirects to the guest dashboard. */
+  private completeLogin() {
+    localStorage.setItem('guestAuthorLoggedIn', 'true');
+    this.router.navigate(['/guest-dashboard']);
+  }
+
+  /** Initiates an MFA challenge, preferring TOTP > Email > Phone. */
+  private async initiateMfaChallenge(): Promise<{
+    challengeId: string;
+    providerType: 'totp' | 'email' | 'phone';
+  }> {
+    const factors = await this.appwrite.account.listMFAFactors();
+
+    let factorType: AuthenticationFactor;
+    let providerType: 'totp' | 'email' | 'phone';
+
+    if (factors.totp) {
+      factorType = AuthenticationFactor.Totp;
+      providerType = 'totp';
+    } else if (factors.email) {
+      factorType = AuthenticationFactor.Email;
+      providerType = 'email';
+    } else if (factors.phone) {
+      factorType = AuthenticationFactor.Phone;
+      providerType = 'phone';
+    } else {
+      throw new Error('No valid MFA factors found for this account.');
+    }
+
+    const challenge = await this.appwrite.account.createMFAChallenge({ factor: factorType });
+    return { challengeId: challenge.$id, providerType };
   }
 }

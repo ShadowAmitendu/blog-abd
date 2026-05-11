@@ -1,4 +1,4 @@
-import { Component, inject, signal, effect } from '@angular/core';
+import { Component, effect, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { SiteConfigService } from '../../../../core/services/site-config.service';
@@ -9,39 +9,39 @@ import { FormField } from '../../../../shared/components/form-field/form-field';
 @Component({
   selector: 'app-site-content',
   imports: [CommonModule, ReactiveFormsModule, Button, FormField],
-  templateUrl: './site-content.html'
+  templateUrl: './site-content.html',
 })
 export class SiteContent {
+  isConfigSaving = signal(false);
+  configUpdateMessage = signal<{ type: 'success' | 'error'; text: string } | null>(null);
   private siteConfig = inject(SiteConfigService);
+  config = this.siteConfig.config;
   private blogService = inject(BlogFacade);
   private fb = inject(FormBuilder);
-
-  config = this.siteConfig.config;
-  
   configForm = this.fb.group({
     heroTitle: ['', Validators.required],
     heroSubtitle: ['', Validators.required],
     aboutText: ['', Validators.required],
     availableForWork: [false],
     contactEmail: [''],
-    contactNote: ['']
+    contactNote: [''],
   });
-  
-  isConfigSaving = signal(false);
-  configUpdateMessage = signal<{ type: 'success' | 'error', text: string } | null>(null);
 
   constructor() {
     effect(() => {
       const conf = this.siteConfig.config();
       if (conf) {
-        this.configForm.patchValue({
-          heroTitle: conf.heroTitle,
-          heroSubtitle: conf.heroSubtitle,
-          aboutText: conf.aboutText,
-          availableForWork: conf.availableForWork,
-          contactEmail: conf.contactEmail || '',
-          contactNote: conf.contactNote || ''
-        }, { emitEvent: false });
+        this.configForm.patchValue(
+          {
+            heroTitle: conf.heroTitle,
+            heroSubtitle: conf.heroSubtitle,
+            aboutText: conf.aboutText,
+            availableForWork: conf.availableForWork,
+            contactEmail: conf.contactEmail || '',
+            contactNote: conf.contactNote || '',
+          },
+          { emitEvent: false },
+        );
       }
     });
   }

@@ -1,10 +1,6 @@
-import { Component, Input, forwardRef } from '@angular/core';
+import { Component, forwardRef, Input } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import {
-  ControlValueAccessor,
-  NG_VALUE_ACCESSOR,
-  ReactiveFormsModule,
-} from '@angular/forms';
+import { ControlValueAccessor, NG_VALUE_ACCESSOR, ReactiveFormsModule } from '@angular/forms';
 
 /**
  * Reusable form field component that renders a styled label + input/textarea.
@@ -75,9 +71,6 @@ export class FormField implements ControlValueAccessor {
   value = '';
   disabled = false;
 
-  private onChange: (value: string) => void = () => {};
-  private onTouched: () => void = () => {};
-
   writeValue(value: string): void {
     this.value = value ?? '';
   }
@@ -103,4 +96,8 @@ export class FormField implements ControlValueAccessor {
   onBlur(): void {
     this.onTouched();
   }
+
+  private onChange: (value: string) => void = () => {};
+
+  private onTouched: () => void = () => {};
 }

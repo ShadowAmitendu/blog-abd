@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, Input, OnInit, AfterViewInit, OnDestroy, ElementRef, signal, inject } from '@angular/core';
+import { AfterViewInit, Component, ElementRef, inject, Input, OnDestroy, OnInit, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import hljs from 'highlight.js/lib/core';
 import katex from 'katex';
@@ -53,8 +53,6 @@ hljs.registerLanguage('go', go);
   styleUrl: './page.css',
 })
 export class Page implements OnInit, AfterViewInit, OnDestroy {
-  private el = inject(ElementRef);
-
   @Input() title = '';
   @Input() subtitle = '';
   @Input() tag = '';
@@ -65,12 +63,13 @@ export class Page implements OnInit, AfterViewInit, OnDestroy {
   @Input() authorAvatar = '/images/amitendu.jpg';
   @Input() authorTagline = 'Author / Engineer';
   @Input() titleFont = '';
-  @Input() coverImage?: string = 'https://images.unsplash.com/photo-1550439062-609e1531270e?q=80&w=2000&auto=format&fit=crop';
-
+  @Input() coverImage?: string =
+    'https://images.unsplash.com/photo-1550439062-609e1531270e?q=80&w=2000&auto=format&fit=crop';
   @Input() viewCount = 0;
-
   titleFontFamily = '';
   linkCopied = signal(false);
+  private el = inject(ElementRef);
+  private observer?: MutationObserver;
 
   ngOnInit() {
     if (this.titleFont) {
@@ -85,8 +84,6 @@ export class Page implements OnInit, AfterViewInit, OnDestroy {
       }
     }
   }
-
-  private observer?: MutationObserver;
 
   ngAfterViewInit() {
     this.processContent();
@@ -108,6 +105,33 @@ export class Page implements OnInit, AfterViewInit, OnDestroy {
     if (this.observer) {
       this.observer.disconnect();
     }
+  }
+
+  currentUrl(): string {
+    return encodeURIComponent(window.location.href);
+  }
+
+  encodeText(text: string): string {
+    return encodeURIComponent(text);
+  }
+
+  copyLink() {
+    navigator.clipboard.writeText(window.location.href);
+    this.linkCopied.set(true);
+    setTimeout(() => this.linkCopied.set(false), 2000);
+  }
+
+  canNativeShare(): boolean {
+    return !!navigator.share;
+  }
+
+  nativeShare() {
+    navigator
+      .share({
+        title: this.title,
+        url: window.location.href,
+      })
+      .catch(() => {});
   }
 
   /**
@@ -153,44 +177,19 @@ export class Page implements OnInit, AfterViewInit, OnDestroy {
     if (formulas.length > 0) {
       console.log(`Found ${formulas.length} formulas to render`);
     }
-    
+
     formulas.forEach((formulaSpan) => {
       const latex = formulaSpan.getAttribute('data-value');
       if (latex) {
         try {
           katex.render(latex, formulaSpan as HTMLElement, {
             throwOnError: false,
-            displayMode: false
+            displayMode: false,
           });
         } catch (e) {
           console.error('KaTeX render error:', e);
         }
       }
     });
-  }
-
-  currentUrl(): string {
-    return encodeURIComponent(window.location.href);
-  }
-
-  encodeText(text: string): string {
-    return encodeURIComponent(text);
-  }
-
-  copyLink() {
-    navigator.clipboard.writeText(window.location.href);
-    this.linkCopied.set(true);
-    setTimeout(() => this.linkCopied.set(false), 2000);
-  }
-
-  canNativeShare(): boolean {
-    return !!navigator.share;
-  }
-
-  nativeShare() {
-    navigator.share({
-      title: this.title,
-      url: window.location.href
-    }).catch(() => {});
   }
 }

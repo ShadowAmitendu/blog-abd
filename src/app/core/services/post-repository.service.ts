@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { AppwriteService } from './appwrite.service';
-import { Query, ID, Models } from 'appwrite';
+import { ID, Models, Query } from 'appwrite';
 import { environment } from '../../../environments/environment';
 import { ICreatePostPayload, IUpdatePostPayload } from '../models/blog-post.interface';
 
@@ -15,7 +15,6 @@ import { ICreatePostPayload, IUpdatePostPayload } from '../models/blog-post.inte
  */
 @Injectable({ providedIn: 'root' })
 export class PostRepository {
-
   constructor(private readonly appwrite: AppwriteService) {}
 
   /**
@@ -25,7 +24,7 @@ export class PostRepository {
     const response = await this.appwrite.databases.listDocuments({
       databaseId: environment.databaseId,
       collectionId: environment.postsCollectionId,
-      queries: [Query.orderDesc('date')]
+      queries: [Query.orderDesc('date')],
     });
     return response.documents;
   }
@@ -37,7 +36,7 @@ export class PostRepository {
     const response = await this.appwrite.databases.listDocuments({
       databaseId: environment.databaseId,
       collectionId: environment.postsCollectionId,
-      queries: [Query.equal('slug', slug), Query.limit(1)]
+      queries: [Query.equal('slug', slug), Query.limit(1)],
     });
     return response.documents[0] ?? null;
   }
@@ -50,7 +49,7 @@ export class PostRepository {
       return await this.appwrite.databases.getDocument({
         databaseId: environment.databaseId,
         collectionId: environment.postsCollectionId,
-        documentId: id
+        documentId: id,
       });
     } catch {
       return null;
@@ -77,7 +76,7 @@ export class PostRepository {
         titleFont: payload.titleFont || '',
         isPublished: payload.isPublished ?? true,
         date: new Date().toISOString(),
-      }
+      },
     });
     return doc.$id;
   }
@@ -104,7 +103,7 @@ export class PostRepository {
       databaseId: environment.databaseId,
       collectionId: environment.postsCollectionId,
       documentId: id,
-      data: data
+      data: data,
     });
   }
 
@@ -115,7 +114,7 @@ export class PostRepository {
     await this.appwrite.databases.deleteDocument({
       databaseId: environment.databaseId,
       collectionId: environment.postsCollectionId,
-      documentId: id
+      documentId: id,
     });
   }
 }

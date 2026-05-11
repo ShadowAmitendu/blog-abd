@@ -1,4 +1,4 @@
-import { Component, inject, signal, computed, OnInit } from '@angular/core';
+import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { BlogFacade } from '../../../../core/services/blog-facade.service';
@@ -9,17 +9,13 @@ import { Button } from '../../../../shared/components/button/button';
 @Component({
   selector: 'app-manage-posts',
   imports: [CommonModule, RouterLink, Button],
-  templateUrl: './manage-posts.html'
+  templateUrl: './manage-posts.html',
 })
 export class ManagePosts implements OnInit {
-  private blogService = inject(BlogFacade);
-  private viewCounter = inject(ViewCounterService);
-
   posts = signal<IBlogPost[]>([]);
   isLoading = signal(true);
   isSaving = signal(false);
   viewCounts = signal<Map<string, number>>(new Map());
-
   totalViews = computed(() => {
     let total = 0;
     for (const count of this.viewCounts().values()) {
@@ -27,21 +23,23 @@ export class ManagePosts implements OnInit {
     }
     return total;
   });
-
   // Pagination
   currentPage = signal(1);
   pageSize = signal(15);
-
   totalPages = computed(() => {
     if (this.pageSize() === -1) return 1;
     return Math.ceil(this.posts().length / this.pageSize()) || 1;
   });
-
   paginatedPosts = computed(() => {
     if (this.pageSize() === -1) return this.posts();
     const start = (this.currentPage() - 1) * this.pageSize();
     return this.posts().slice(start, start + this.pageSize());
   });
+  // --- Delete Post ---
+  isDeleteModalOpen = signal(false);
+  postToDelete = signal<IBlogPost | null>(null);
+  private blogService = inject(BlogFacade);
+  private viewCounter = inject(ViewCounterService);
 
   async ngOnInit() {
     await this.loadPosts();
@@ -54,8 +52,8 @@ export class ManagePosts implements OnInit {
     this.isLoading.set(false);
 
     // Fetch view counts in background
-    const slugs = fetched.map(p => p.slug);
-    this.viewCounter.getViewCounts(slugs).then(counts => {
+    const slugs = fetched.map((p) => p.slug);
+    this.viewCounter.getViewCounts(slugs).then((counts) => {
       this.viewCounts.set(counts);
     });
   }
@@ -71,10 +69,6 @@ export class ManagePosts implements OnInit {
     this.pageSize.set(Number(target.value));
     this.currentPage.set(1);
   }
-
-  // --- Delete Post ---
-  isDeleteModalOpen = signal(false);
-  postToDelete = signal<IBlogPost | null>(null);
 
   openDeleteModal(post: IBlogPost) {
     this.postToDelete.set(post);

@@ -1,4 +1,4 @@
-import { Component, inject, signal, effect } from '@angular/core';
+import { Component, effect, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { AuthService } from '../../core/services/auth.service';
@@ -9,7 +9,7 @@ import { Button } from '../../shared/components/button/button';
 @Component({
   selector: 'app-login',
   imports: [CommonModule, ReactiveFormsModule, Button],
-  templateUrl: './login.html'
+  templateUrl: './login.html',
 })
 /**
  * Admin login page with email/password authentication and MFA support.
@@ -22,7 +22,19 @@ import { Button } from '../../shared/components/button/button';
  * Automatically redirects already-authenticated users to `/dashboard`.
  */
 export class Login {
+  isSubmitting = signal(false);
+  errorMsg = signal('');
+  mfaChallengeId = signal<string | null>(null);
+  mfaProviderType = signal<'totp' | 'email' | 'phone' | null>(null);
+  showPassword = signal(false);
   private fb = inject(FormBuilder);
+  loginForm = this.fb.group({
+    email: ['', [Validators.required, Validators.email]],
+    password: ['', Validators.required],
+  });
+  mfaForm = this.fb.group({
+    otp: ['', [Validators.required, Validators.minLength(6), Validators.maxLength(6)]],
+  });
   private auth = inject(AuthService);
   private meta = inject(Meta);
   private router = inject(Router);
@@ -36,24 +48,9 @@ export class Login {
     });
   }
 
-  loginForm = this.fb.group({
-    email: ['', [Validators.required, Validators.email]],
-    password: ['', Validators.required]
-  });
-
-  mfaForm = this.fb.group({
-    otp: ['', [Validators.required, Validators.minLength(6), Validators.maxLength(6)]]
-  });
-
-  isSubmitting = signal(false);
-  errorMsg = signal('');
-  mfaChallengeId = signal<string | null>(null);
-  mfaProviderType = signal<'totp' | 'email' | 'phone' | null>(null);
-  showPassword = signal(false);
-
   /** Toggles password field visibility between text and dots. */
   togglePasswordVisibility() {
-    this.showPassword.update(v => !v);
+    this.showPassword.update((v) => !v);
   }
 
   async onSubmit() {
@@ -80,7 +77,7 @@ export class Login {
 
   async onMfaSubmit() {
     if (this.mfaForm.invalid) return;
-    
+
     const challengeId = this.mfaChallengeId();
     if (!challengeId) return;
 

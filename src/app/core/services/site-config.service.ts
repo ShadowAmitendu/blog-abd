@@ -26,7 +26,7 @@ const CACHE_TTL = 2 * 60 * 60 * 1000;
  * the cache stays fresh for the next visit.
  */
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class SiteConfigService {
   /** Current site configuration, or null if not yet loaded. */
@@ -34,7 +34,7 @@ export class SiteConfigService {
 
   constructor(
     private readonly appwrite: AppwriteService,
-    private readonly cache: CacheService
+    private readonly cache: CacheService,
   ) {
     this.loadConfig();
   }
@@ -69,7 +69,7 @@ export class SiteConfigService {
         databaseId: environment.databaseId,
         collectionId: CONFIG_COLLECTION,
         documentId: CONFIG_DOCUMENT,
-        data: updates
+        data: updates,
       });
 
       const merged = { ...this.config()!, ...updates } as ISiteConfig;
@@ -89,7 +89,7 @@ export class SiteConfigService {
       const doc = await this.appwrite.databases.getDocument({
         databaseId: environment.databaseId,
         collectionId: CONFIG_COLLECTION,
-        documentId: CONFIG_DOCUMENT
+        documentId: CONFIG_DOCUMENT,
       });
 
       const siteConfig = this.mapToSiteConfig(doc);

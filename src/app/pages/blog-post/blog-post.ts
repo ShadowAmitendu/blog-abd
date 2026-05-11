@@ -1,8 +1,7 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnInit, inject, signal } from '@angular/core';
-import { Title } from '@angular/platform-browser';
+import { Component, inject, OnInit, signal } from '@angular/core';
+import { DomSanitizer, SafeHtml, Title } from '@angular/platform-browser';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import { Page } from '../../shared/components/page/page';
 import { GiscusComponent } from '../../shared/components/giscus/giscus';
 import { IBlogPost } from '../../core/models/blog-post.interface';
@@ -26,19 +25,17 @@ import { environment } from '../../../environments/environment';
  * shared {@link Page} layout component.
  */
 export class BlogPostPage implements OnInit {
-  private route = inject(ActivatedRoute);
-  private titleService = inject(Title);
-  private blogService = inject(BlogFacade);
-  private siteConfigService = inject(SiteConfigService);
-  private viewCounter = inject(ViewCounterService);
-  private sanitizer = inject(DomSanitizer);
-
-  config = this.siteConfigService.config;
-
   post?: IBlogPost;
   parsedBody: SafeHtml | null = null;
   isLoading = signal(true);
   viewCount = signal(0);
+  private route = inject(ActivatedRoute);
+  private titleService = inject(Title);
+  private blogService = inject(BlogFacade);
+  private siteConfigService = inject(SiteConfigService);
+  config = this.siteConfigService.config;
+  private viewCounter = inject(ViewCounterService);
+  private sanitizer = inject(DomSanitizer);
 
   async ngOnInit() {
     this.isLoading.set(true);
@@ -48,13 +45,13 @@ export class BlogPostPage implements OnInit {
       if (fetchedPost) {
         this.post = fetchedPost;
         this.titleService.setTitle(`${this.post.title} :: ${environment.siteName}`);
-        
+
         // Body is HTML from WYSIWYG editor
         const htmlBody = this.post.body.join('');
         this.parsedBody = this.sanitizer.bypassSecurityTrustHtml(htmlBody);
 
         // Record view (non-blocking)
-        this.viewCounter.recordView(this.post.slug).then(count => {
+        this.viewCounter.recordView(this.post.slug).then((count) => {
           this.viewCount.set(count);
         });
       }

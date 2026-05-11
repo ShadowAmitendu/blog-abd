@@ -17,8 +17,8 @@ const CACHE_KEYS = {
 
 /** Cache TTL: 1 hour for posts list, 2 hours for individual posts. */
 const TTL = {
-  POSTS_LIST: 60 * 60 * 1000,       // 1 hour
-  SINGLE_POST: 2 * 60 * 60 * 1000,  // 2 hours
+  POSTS_LIST: 60 * 60 * 1000, // 1 hour
+  SINGLE_POST: 2 * 60 * 60 * 1000, // 2 hours
 } as const;
 
 /**
@@ -44,7 +44,6 @@ const TTL = {
  */
 @Injectable({ providedIn: 'root' })
 export class BlogFacade {
-
   /** In-memory post cache. Null = not yet fetched. */
   private cachedPosts: IBlogPost[] | null = null;
 
@@ -54,7 +53,7 @@ export class BlogFacade {
     private readonly storage: StorageService,
     private readonly imageCompression: ImageCompressionService,
     private readonly cache: CacheService,
-    private readonly authorFacade: AuthorFacade
+    private readonly authorFacade: AuthorFacade,
   ) {}
 
   // ─── Post Queries ─────────────────────────────────────────────
@@ -195,21 +194,15 @@ export class BlogFacade {
    * @param compressionOpts  Optional overrides for compression settings.
    * @returns                The public URL of the uploaded file.
    */
-  async uploadImage(
-    file: File,
-    compressionOpts?: ICompressionOptions
-  ): Promise<string> {
+  async uploadImage(file: File, compressionOpts?: ICompressionOptions): Promise<string> {
     // 1. Compress
     const compressed = await this.imageCompression.compress(file, compressionOpts);
 
     if (compressed.wasCompressed) {
-      const pct = (
-        (1 - compressed.compressedSize / compressed.originalSize) *
-        100
-      ).toFixed(0);
+      const pct = ((1 - compressed.compressedSize / compressed.originalSize) * 100).toFixed(0);
       console.log(
         `Image compressed: ${this.formatBytes(compressed.originalSize)} → ` +
-          `${this.formatBytes(compressed.compressedSize)} (${pct}% smaller)`
+          `${this.formatBytes(compressed.compressedSize)} (${pct}% smaller)`,
       );
     }
 
@@ -217,8 +210,6 @@ export class BlogFacade {
     const result = await this.storage.upload(compressed.file);
     return result.publicUrl;
   }
-
-
 
   // ─── Private Helpers ──────────────────────────────────────────
 
@@ -254,20 +245,18 @@ export class BlogFacade {
    * Silently refreshes a single post in the background.
    */
   private backgroundRefreshPost(key: string, type: 'slug' | 'id'): void {
-    const task = type === 'slug'
-      ? this.postRepo.findBySlug(key)
-      : this.postRepo.findById(key);
+    const task = type === 'slug' ? this.postRepo.findBySlug(key) : this.postRepo.findById(key);
 
-    task.then(async (doc) => {
-      if (doc) {
-        const authors = await this.authorFacade.getAuthors();
-        const post = this.mapper.mapToPost(doc, authors);
-        const cacheKey = type === 'slug'
-          ? CACHE_KEYS.POST_SLUG(key)
-          : CACHE_KEYS.POST_ID(key);
-        this.cache.set(cacheKey, post);
-      }
-    }).catch(() => {});
+    task
+      .then(async (doc) => {
+        if (doc) {
+          const authors = await this.authorFacade.getAuthors();
+          const post = this.mapper.mapToPost(doc, authors);
+          const cacheKey = type === 'slug' ? CACHE_KEYS.POST_SLUG(key) : CACHE_KEYS.POST_ID(key);
+          this.cache.set(cacheKey, post);
+        }
+      })
+      .catch(() => {});
   }
 
   /**

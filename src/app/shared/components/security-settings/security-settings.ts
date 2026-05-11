@@ -1,4 +1,4 @@
-import { Component, inject, signal, computed, OnInit } from '@angular/core';
+import { Component, inject, OnInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Models } from 'appwrite';
@@ -9,43 +9,37 @@ import { FormField } from '../form-field/form-field';
 @Component({
   selector: 'app-security-settings',
   imports: [CommonModule, ReactiveFormsModule, Button, FormField],
-  templateUrl: './security-settings.html'
+  templateUrl: './security-settings.html',
 })
 export class SecuritySettings implements OnInit {
   auth = inject(AuthService);
-  private fb = inject(FormBuilder);
-
   isSaving = signal(false);
-
-  // Password Update Form
-  passwordForm = this.fb.group({
-    oldPassword: ['', Validators.required],
-    newPassword: ['', [Validators.required, Validators.minLength(8)]]
-  });
-  pwdUpdateMessage = signal<{ type: 'success' | 'error', text: string } | null>(null);
-
+  pwdUpdateMessage = signal<{ type: 'success' | 'error'; text: string } | null>(null);
   // Authenticator Setup
   authQrCode = signal<string | null>(null);
   authSecret = signal<string | null>(null);
-  authSetupMessage = signal<{ type: 'success' | 'error', text: string } | null>(null);
-  authForm = this.fb.group({
-    otp: ['', [Validators.required, Validators.minLength(6), Validators.maxLength(6)]]
-  });
-
+  authSetupMessage = signal<{ type: 'success' | 'error'; text: string } | null>(null);
   // Authenticator Removal
   showRemoveAuthForm = signal(false);
-  removeAuthForm = this.fb.group({
-    otp: ['', [Validators.required, Validators.minLength(6), Validators.maxLength(6)]]
-  });
-
-  mfaMessage = signal<{ type: 'success' | 'error', text: string } | null>(null);
-
+  mfaMessage = signal<{ type: 'success' | 'error'; text: string } | null>(null);
   // Active Sessions
   sessions = signal<Models.Session[]>([]);
   isSessionsLoading = signal(false);
-  sessionMessage = signal<{ type: 'success' | 'error', text: string } | null>(null);
+  sessionMessage = signal<{ type: 'success' | 'error'; text: string } | null>(null);
   sessionToDelete = signal<Models.Session | null>(null);
   isDeleteSessionModalOpen = signal(false);
+  private fb = inject(FormBuilder);
+  // Password Update Form
+  passwordForm = this.fb.group({
+    oldPassword: ['', Validators.required],
+    newPassword: ['', [Validators.required, Validators.minLength(8)]],
+  });
+  authForm = this.fb.group({
+    otp: ['', [Validators.required, Validators.minLength(6), Validators.maxLength(6)]],
+  });
+  removeAuthForm = this.fb.group({
+    otp: ['', [Validators.required, Validators.minLength(6), Validators.maxLength(6)]],
+  });
 
   async ngOnInit() {
     await this.loadSessions();
@@ -60,7 +54,10 @@ export class SecuritySettings implements OnInit {
       const qrDataUrl = await this.auth.getAuthenticatorQr(response.uri);
       this.authQrCode.set(qrDataUrl);
     } catch (error: any) {
-      this.authSetupMessage.set({ type: 'error', text: error.message || 'Failed to initiate authenticator setup.' });
+      this.authSetupMessage.set({
+        type: 'error',
+        text: error.message || 'Failed to initiate authenticator setup.',
+      });
     } finally {
       this.isSaving.set(false);
     }
@@ -110,13 +107,19 @@ export class SecuritySettings implements OnInit {
       const { challengeId } = await this.auth.sendMfaChallenge();
       await this.auth.verifyMfa(challengeId, this.removeAuthForm.value.otp!);
       await this.auth.removeAuthenticator();
-      this.authSetupMessage.set({ type: 'success', text: 'Authenticator app successfully removed.' });
+      this.authSetupMessage.set({
+        type: 'success',
+        text: 'Authenticator app successfully removed.',
+      });
       this.authQrCode.set(null);
       this.authSecret.set(null);
       this.showRemoveAuthForm.set(false);
       this.removeAuthForm.reset();
     } catch (error: any) {
-      this.authSetupMessage.set({ type: 'error', text: error.message || 'Invalid code or failed to remove authenticator.' });
+      this.authSetupMessage.set({
+        type: 'error',
+        text: error.message || 'Invalid code or failed to remove authenticator.',
+      });
     } finally {
       this.isSaving.set(false);
     }
@@ -130,9 +133,15 @@ export class SecuritySettings implements OnInit {
     const newStatus = !user.mfa;
     try {
       await this.auth.updateMfa(newStatus);
-      this.mfaMessage.set({ type: 'success', text: `MFA ${newStatus ? 'enabled' : 'disabled'} successfully.` });
+      this.mfaMessage.set({
+        type: 'success',
+        text: `MFA ${newStatus ? 'enabled' : 'disabled'} successfully.`,
+      });
     } catch (error: any) {
-      this.mfaMessage.set({ type: 'error', text: error.message || 'Failed to update MFA settings.' });
+      this.mfaMessage.set({
+        type: 'error',
+        text: error.message || 'Failed to update MFA settings.',
+      });
     } finally {
       this.isSaving.set(false);
     }
@@ -148,7 +157,10 @@ export class SecuritySettings implements OnInit {
       this.pwdUpdateMessage.set({ type: 'success', text: 'Password successfully updated!' });
       this.passwordForm.reset();
     } catch (error: any) {
-      this.pwdUpdateMessage.set({ type: 'error', text: error.message || 'Failed to update password. Check old password.' });
+      this.pwdUpdateMessage.set({
+        type: 'error',
+        text: error.message || 'Failed to update password. Check old password.',
+      });
     } finally {
       this.isSaving.set(false);
     }
@@ -194,7 +206,10 @@ export class SecuritySettings implements OnInit {
       this.closeDeleteSessionModal();
       await this.loadSessions();
     } catch (error: any) {
-      this.sessionMessage.set({ type: 'error', text: error.message || 'Failed to revoke session.' });
+      this.sessionMessage.set({
+        type: 'error',
+        text: error.message || 'Failed to revoke session.',
+      });
     } finally {
       this.isSaving.set(false);
     }

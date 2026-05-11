@@ -1,6 +1,7 @@
 /* You can add global styles to this file, and also import other style files */
 
 @import 'tailwindcss';
+
 @plugin '@tailwindcss/typography';
 @import 'quill/dist/quill.snow.css';
 
@@ -139,7 +140,7 @@ quill-editor {
   background: #1c1917 !important;
   border-color: #292524 !important;
   color: #d6d3d1 !important;
-  box-shadow: 0 10px 25px rgba(0,0,0,0.5) !important;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5) !important;
 }
 
 .ql-snow .ql-tooltip input[type="text"] {

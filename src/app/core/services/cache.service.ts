@@ -31,7 +31,6 @@ const CACHE_VERSION = 1;
  */
 @Injectable({ providedIn: 'root' })
 export class CacheService {
-
   /** Namespace prefix for all cache keys. */
   private readonly PREFIX = 'blog_cache_';
 

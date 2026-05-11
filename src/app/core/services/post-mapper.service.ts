@@ -18,12 +18,11 @@ const WORDS_PER_MINUTE = 200;
  */
 @Injectable({ providedIn: 'root' })
 export class PostMapper {
-
   /**
    * Maps a raw Appwrite document to an `IBlogPost` view model.
    */
   mapToPost(doc: Record<string, any>, authors: IAuthor[] = []): IBlogPost {
-    const author = authors.find(a => a.name === doc['authorName']);
+    const author = authors.find((a) => a.name === doc['authorName']);
 
     return {
       $id: doc['$id'],
@@ -75,9 +74,7 @@ export class PostMapper {
     if (!body || body.length === 0) return '1 min read';
 
     const plainText = body.join(' ').replace(/<[^>]*>/g, '');
-    const wordCount = plainText
-      .split(/\s+/)
-      .filter((w) => w.length > 0).length;
+    const wordCount = plainText.split(/\s+/).filter((w) => w.length > 0).length;
     const minutes = Math.max(1, Math.ceil(wordCount / WORDS_PER_MINUTE));
     return `${minutes} min read`;
   }

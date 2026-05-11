@@ -15,7 +15,6 @@ import { IFileUploadResult } from '../models/storage.interface';
  */
 @Injectable({ providedIn: 'root' })
 export class StorageService {
-
   constructor(private readonly appwrite: AppwriteService) {}
 
   /**
@@ -28,7 +27,7 @@ export class StorageService {
     const result = await this.appwrite.storage.createFile({
       bucketId: environment.bucketId,
       fileId: ID.unique(),
-      file: file
+      file: file,
     });
 
     return {

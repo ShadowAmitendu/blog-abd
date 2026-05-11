@@ -33,7 +33,6 @@ const VIEW_COUNT_TTL = 15 * 60 * 1000;
  */
 @Injectable({ providedIn: 'root' })
 export class ViewCounterService {
-
   /** In-memory cache to avoid duplicate hits in a single session. */
   private hitCache = new Map<string, number>();
 
@@ -110,7 +109,7 @@ export class ViewCounterService {
       slugs.map(async (slug) => {
         const count = await this.getViewCount(slug);
         return { slug, count };
-      })
+      }),
     );
 
     for (const result of results) {

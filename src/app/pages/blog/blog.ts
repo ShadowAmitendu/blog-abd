@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, inject, OnInit, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { IBlogPost } from '../../core/models/blog-post.interface';
 import { BlogFacade } from '../../core/services/blog-facade.service';
@@ -34,40 +34,28 @@ import {
  * estimated read time.
  */
 export class Blog implements OnInit {
-  private blogService = inject(BlogFacade);
-
   /** Number of posts displayed per page. */
   readonly pageSize = 6;
-
   /** Current 1-based page index. */
   currentPage = 1;
-
   /** Full list of posts (fetched once on init). */
   posts: IBlogPost[] = [];
-
   /** Current search query for live filtering. */
   searchQuery = signal('');
-
   /** Toggle state for mobile search bar visibility */
   isSearchVisibleMobile = signal(false);
-
   /** Whether the initial data load is in progress. */
   isLoading = signal(true);
-
-  async ngOnInit() {
-    this.isLoading.set(true);
-    const allPosts = await this.blogService.getPosts();
-    this.posts = allPosts.filter(p => p.isPublished !== false);
-    this.isLoading.set(false);
-  }
+  private blogService = inject(BlogFacade);
 
   get filteredPosts(): IBlogPost[] {
     const q = this.searchQuery().toLowerCase().trim();
     if (!q) return this.posts;
-    return this.posts.filter(p => 
-      (p.title || '').toLowerCase().includes(q) || 
-      (p.excerpt || '').toLowerCase().includes(q) || 
-      (p.tag || '').toLowerCase().includes(q)
+    return this.posts.filter(
+      (p) =>
+        (p.title || '').toLowerCase().includes(q) ||
+        (p.excerpt || '').toLowerCase().includes(q) ||
+        (p.tag || '').toLowerCase().includes(q),
     );
   }
 
@@ -82,6 +70,13 @@ export class Blog implements OnInit {
   get pagedPosts() {
     const startIndex = (this.currentPage - 1) * this.pageSize;
     return this.filteredPosts.slice(startIndex, startIndex + this.pageSize);
+  }
+
+  async ngOnInit() {
+    this.isLoading.set(true);
+    const allPosts = await this.blogService.getPosts();
+    this.posts = allPosts.filter((p) => p.isPublished !== false);
+    this.isLoading.set(false);
   }
 
   setSearchQuery(event: Event): void {

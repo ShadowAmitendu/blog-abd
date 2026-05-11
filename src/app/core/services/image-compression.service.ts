@@ -21,7 +21,6 @@ const DEFAULTS: Required<ICompressionOptions> = {
  */
 @Injectable({ providedIn: 'root' })
 export class ImageCompressionService {
-
   /**
    * Compresses an image file according to the given options.
    *
@@ -31,10 +30,7 @@ export class ImageCompressionService {
    * @param options  Optional overrides for max dimensions, quality, etc.
    * @returns        A result describing the compression outcome.
    */
-  async compress(
-    file: File,
-    options: ICompressionOptions = {}
-  ): Promise<ICompressionResult> {
+  async compress(file: File, options: ICompressionOptions = {}): Promise<ICompressionResult> {
     if (!file.type.startsWith('image/')) {
       return this.unchanged(file);
     }
@@ -47,7 +43,7 @@ export class ImageCompressionService {
       bitmap.width,
       bitmap.height,
       config.maxWidth,
-      config.maxHeight
+      config.maxHeight,
     );
 
     const canvas = document.createElement('canvas');
@@ -83,12 +79,12 @@ export class ImageCompressionService {
           // If quality is already low, reduce dimensions by 20%
           currentWidth = Math.round(currentWidth * 0.8);
           currentHeight = Math.round(currentHeight * 0.8);
-          
+
           canvas.width = currentWidth;
           canvas.height = currentHeight;
           ctx.drawImage(bitmap, 0, 0, currentWidth, currentHeight);
         }
-        
+
         const newBlob = await this.canvasToBlob(canvas, currentQuality);
         if (newBlob) blob = newBlob;
       }
@@ -132,7 +128,7 @@ export class ImageCompressionService {
     srcWidth: number,
     srcHeight: number,
     maxWidth: number,
-    maxHeight: number
+    maxHeight: number,
   ): { width: number; height: number } {
     let width = srcWidth;
     let height = srcHeight;
@@ -165,22 +161,14 @@ export class ImageCompressionService {
   }
 
   /** Wraps the callback-based `canvas.toBlob` in a Promise. */
-  private canvasToBlob(
-    canvas: HTMLCanvasElement,
-    quality: number
-  ): Promise<Blob | null> {
-    return new Promise((resolve) =>
-      canvas.toBlob(resolve, 'image/jpeg', quality)
-    );
+  private canvasToBlob(canvas: HTMLCanvasElement, quality: number): Promise<Blob | null> {
+    return new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', quality));
   }
 
   /**
    * Constructs the output filename, preferring the hint if provided.
    */
-  private buildOutputName(
-    originalName: string,
-    filenameHint?: string
-  ): string {
+  private buildOutputName(originalName: string, filenameHint?: string): string {
     const baseName = filenameHint
       ? this.slugify(filenameHint)
       : originalName.replace(/\.[^.]+$/, '');

@@ -1,8 +1,8 @@
 <button
-  [type]="type"
+  (click)="handleClick($event)"
   [disabled]="disabled"
   [ngClass]="buttonClasses"
-  (click)="handleClick($event)"
+  [type]="type"
 >
   <ng-content></ng-content>
 </button>

@@ -43,5 +43,3 @@ export interface ICreatePostPayload {
  * All fields are optional — only the changed fields need to be sent.
  */
 export type IUpdatePostPayload = Partial<ICreatePostPayload>;
-
-

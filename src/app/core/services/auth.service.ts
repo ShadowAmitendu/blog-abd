@@ -1,6 +1,6 @@
 import { Injectable, signal } from '@angular/core';
 import { AppwriteService } from './appwrite.service';
-import { Models, AuthenticatorType, AuthenticationFactor } from 'appwrite';
+import { AuthenticationFactor, AuthenticatorType, Models } from 'appwrite';
 import { Router } from '@angular/router';
 import QRCode from 'qrcode';
 
@@ -14,7 +14,7 @@ import QRCode from 'qrcode';
  * secure Argon2 hashing on the server side.
  */
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class AuthService {
   /** The currently authenticated user, or null if logged out. */
@@ -28,7 +28,7 @@ export class AuthService {
 
   constructor(
     private readonly appwrite: AppwriteService,
-    private readonly router: Router
+    private readonly router: Router,
   ) {
     this.checkSession();
   }
@@ -50,7 +50,7 @@ export class AuthService {
       this.isLoading.set(true);
       const user = await this.appwrite.account.get();
       this.currentUser.set(user);
-      
+
       // Load user's active MFA factors (TOTP status, etc.)
       try {
         const factors = await this.appwrite.account.listMFAFactors();
@@ -101,7 +101,10 @@ export class AuthService {
    * Authenticates the user with email and password.
    * Redirects to /dashboard on success unless MFA is required.
    */
-  async login(email: string, password: string): Promise<{ success: boolean; requiresMfa?: boolean }> {
+  async login(
+    email: string,
+    password: string,
+  ): Promise<{ success: boolean; requiresMfa?: boolean }> {
     try {
       await this.appwrite.account.createEmailPasswordSession({ email, password });
       localStorage.setItem('isLoggedIn', 'true');
@@ -115,9 +118,12 @@ export class AuthService {
         this.router.navigate(['/dashboard']);
         return { success: true };
       }
-      
+
       // Handle Multi-Factor Authentication requirement
-      if (error.type === 'user_more_factors_required' || error.message?.includes('More factors are required')) {
+      if (
+        error.type === 'user_more_factors_required' ||
+        error.message?.includes('More factors are required')
+      ) {
         return { success: false, requiresMfa: true };
       }
 
@@ -129,10 +135,13 @@ export class AuthService {
    * Initiates an MFA challenge based on the available factors for the user.
    * Prefers TOTP (Authenticator App) if enabled, otherwise falls back to Email.
    */
-  async sendMfaChallenge(): Promise<{ challengeId: string; providerType: 'totp' | 'email' | 'phone' }> {
+  async sendMfaChallenge(): Promise<{
+    challengeId: string;
+    providerType: 'totp' | 'email' | 'phone';
+  }> {
     try {
       const factors = await this.appwrite.account.listMFAFactors();
-      
+
       let factorType: AuthenticationFactor;
       let providerType: 'totp' | 'email' | 'phone';
 
