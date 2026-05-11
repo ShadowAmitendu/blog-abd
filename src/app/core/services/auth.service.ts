@@ -239,6 +239,34 @@ export class AuthService {
   }
 
   /**
+   * Sends a verification email to the user.
+   */
+  async createVerification(): Promise<boolean> {
+    try {
+      const url = window.location.origin + '/author/verify';
+      await this.appwrite.account.createVerification({ url });
+      return true;
+    } catch (error) {
+      console.error('Email verification creation failed:', error);
+      throw error;
+    }
+  }
+
+  /**
+   * Completes the email verification process using the token from the URL.
+   */
+  async confirmVerification(userId: string, secret: string): Promise<boolean> {
+    try {
+      await this.appwrite.account.updateVerification({ userId, secret });
+      await this.checkSession();
+      return true;
+    } catch (error) {
+      console.error('Email verification confirmation failed:', error);
+      throw error;
+    }
+  }
+
+  /**
    * Enables or disables Multi-factor Authentication for the current user.
    */
   async updateMfa(enable: boolean): Promise<boolean> {

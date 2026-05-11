@@ -8,6 +8,7 @@ export const environment: IEnvironment = {
   databaseId: '69ff47e50000fec28e80',
   postsCollectionId: 'blog_db',
   authorsCollectionId: 'authors',
+  accountsCollectionId: 'registered_accounts',
   bucketId: '69ff54350014ef93e398',
   userId: '69ff4ad30035ca1b657e',
   socialLinks: [

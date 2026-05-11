@@ -3,13 +3,14 @@ import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { BlogFacade } from '../../../../core/services/blog-facade.service';
 import { ViewCounterService } from '../../../../core/services/view-counter';
+import { AuthService } from '../../../../core/services/auth.service';
 import { IBlogPost } from '../../../../core/models/blog-post.interface';
-import { Button } from '../../../../shared/components/button/button';
 
 @Component({
   selector: 'app-manage-posts',
-  imports: [CommonModule, RouterLink, Button],
+  imports: [CommonModule, RouterLink],
   templateUrl: './manage-posts.html',
+  styleUrls: ['./manage-posts.css'],
 })
 export class ManagePosts implements OnInit {
   posts = signal<IBlogPost[]>([]);
@@ -38,6 +39,8 @@ export class ManagePosts implements OnInit {
   // --- Delete Post ---
   isDeleteModalOpen = signal(false);
   postToDelete = signal<IBlogPost | null>(null);
+
+  public auth = inject(AuthService);
   private blogService = inject(BlogFacade);
   private viewCounter = inject(ViewCounterService);
 

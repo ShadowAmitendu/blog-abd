@@ -19,6 +19,7 @@ export class ManageAuthors implements OnInit {
   isAuthorModalOpen = signal(false);
   isAuthorSaving = signal(false);
   authorUpdateMessage = signal<{ type: 'success' | 'error'; text: string } | null>(null);
+  registeredAccounts = signal<{ userId: string; name: string; email: string }[]>([]);
   private authorFacade = inject(AuthorFacade);
   private fb = inject(FormBuilder);
   authorForm = this.fb.group({
@@ -28,11 +29,20 @@ export class ManageAuthors implements OnInit {
     tagline: [''],
     isVerified: [false],
     canPost: [false],
-    userId: [''],
+    userId: ['', Validators.required],
   });
 
   async ngOnInit() {
-    await this.loadAuthors();
+    await Promise.all([this.loadAuthors(), this.loadRegisteredAccounts()]);
+  }
+
+  async loadRegisteredAccounts() {
+    try {
+      const accounts = await this.authorFacade.listRegisteredAccounts();
+      this.registeredAccounts.set(accounts);
+    } catch (error) {
+      console.error('Failed to load registered accounts:', error);
+    }
   }
 
   async loadAuthors() {
@@ -160,6 +170,16 @@ export class ManageAuthors implements OnInit {
       });
     } finally {
       this.isAuthorSaving.set(false);
+    }
+  }
+
+  onAccountSelected() {
+    const userId = this.authorForm.get('userId')?.value;
+    if (userId) {
+      const account = this.registeredAccounts().find((a) => a.userId === userId);
+      if (account && !this.authorForm.get('name')?.value) {
+        this.authorForm.patchValue({ name: account.name });
+      }
     }
   }
 }

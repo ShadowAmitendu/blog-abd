@@ -51,6 +51,7 @@ export class PostEditor implements OnInit {
   errorMessage = signal('');
   isAdmin = signal(true);
   guestCanPost = signal(true);
+  isVerified = signal(true);
   tagColorOptions = [
     { label: 'Amber (Default)', value: 'border-amber-400/40 text-amber-200 bg-amber-500/10' },
     { label: 'Emerald (Green)', value: 'border-emerald-400/40 text-emerald-200 bg-emerald-500/10' },
@@ -119,20 +120,19 @@ export class PostEditor implements OnInit {
 
   async ngOnInit() {
     this.setupSlugAutoGeneration();
-    this.authorOptions = await this.authorFacade.getAuthors();
+    // Force refresh authors to get latest permissions
+    this.authorOptions = await this.authorFacade.getAuthors(true);
 
     // Determine if user is Admin or Guest Author based on route
     const currentUrl = this.router.url;
     if (currentUrl.includes('/guest-dashboard')) {
       this.isAdmin.set(false);
-      const user = this.auth.currentUser(); // Signal call
+      const user = this.auth.currentUser();
       if (user) {
-        // Force the form to use their name
         this.postForm.patchValue({ authorName: user.name });
-        // Check if admin has manually verified this author in the database
         const authorRecord = this.authorOptions.find((a) => a.userId === user.$id);
-        const canPost = authorRecord?.canPost || false;
-        this.guestCanPost.set(canPost);
+        this.guestCanPost.set(authorRecord?.canPost || false);
+        this.isVerified.set(authorRecord?.isVerified || false);
       }
     }
 

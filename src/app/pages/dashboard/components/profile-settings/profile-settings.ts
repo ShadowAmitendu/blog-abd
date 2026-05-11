@@ -2,12 +2,11 @@ import { Component, effect, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { AuthService } from '../../../../core/services/auth.service';
-import { Button } from '../../../../shared/components/button/button';
 import { FormField } from '../../../../shared/components/form-field/form-field';
 
 @Component({
   selector: 'app-profile-settings',
-  imports: [CommonModule, ReactiveFormsModule, Button, FormField],
+  imports: [CommonModule, ReactiveFormsModule, FormField],
   templateUrl: './profile-settings.html',
 })
 export class ProfileSettings {

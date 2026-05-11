@@ -3,12 +3,11 @@ import { CommonModule } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { SiteConfigService } from '../../../../core/services/site-config.service';
 import { BlogFacade } from '../../../../core/services/blog-facade.service';
-import { Button } from '../../../../shared/components/button/button';
 import { FormField } from '../../../../shared/components/form-field/form-field';
 
 @Component({
   selector: 'app-site-content',
-  imports: [CommonModule, ReactiveFormsModule, Button, FormField],
+  imports: [CommonModule, ReactiveFormsModule, FormField],
   templateUrl: './site-content.html',
 })
 export class SiteContent {

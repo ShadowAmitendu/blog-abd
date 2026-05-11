@@ -66,4 +66,30 @@ export class AuthorRepository {
       id,
     );
   }
+
+  async listRegisteredAccounts(): Promise<{ userId: string; name: string; email: string }[]> {
+    const response = await this.appwrite.databases.listDocuments(
+      environment.databaseId,
+      environment.accountsCollectionId,
+      [Query.limit(100)],
+    );
+    return response.documents.map((doc) => ({
+      userId: doc['userId'],
+      name: doc['name'],
+      email: doc['email'],
+    }));
+  }
+
+  async syncAccount(userId: string, name: string, email: string): Promise<void> {
+    try {
+      await this.appwrite.databases.createDocument(
+        environment.databaseId,
+        environment.accountsCollectionId,
+        ID.unique(),
+        { userId, name, email },
+      );
+    } catch (e) {
+      console.error('Failed to sync account:', e);
+    }
+  }
 }

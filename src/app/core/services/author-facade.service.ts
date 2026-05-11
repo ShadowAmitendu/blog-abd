@@ -52,4 +52,8 @@ export class AuthorFacade {
     const result = await this.storage.upload(compressed.file);
     return result.publicUrl;
   }
+
+  async listRegisteredAccounts(): Promise<{ userId: string; name: string; email: string }[]> {
+    return this.repo.listRegisteredAccounts();
+  }
 }

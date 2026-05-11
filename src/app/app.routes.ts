@@ -57,6 +57,11 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/guest-author-register/guest-author-register').then(m => m.GuestAuthorRegister), 
     title: 'Author Registration' 
   },
+  {
+    path: 'author/verify',
+    loadComponent: () => import('./pages/verify-email/verify-email').then(m => m.VerifyEmail),
+    title: 'Email Verification'
+  },
   { 
     path: 'author/login', 
     loadComponent: () => import('./pages/guest-author-login/guest-author-login').then(m => m.GuestAuthorLogin), 

@@ -6,6 +6,7 @@ import { Meta, Title } from '@angular/platform-browser';
 import { AppwriteService } from '../../core/services/appwrite.service';
 import { ID } from 'appwrite';
 import { Button } from '../../shared/components/button/button';
+import { AuthorRepository } from '../../core/services/author-repository.service';
 
 /**
  * Guest Author Registration portal.
@@ -38,6 +39,7 @@ export class GuestAuthorRegister implements OnInit {
   private meta = inject(Meta);
   private title = inject(Title);
   private appwrite = inject(AppwriteService);
+  private authorRepo = inject(AuthorRepository);
 
   ngOnInit() {
     this.meta.addTag({ name: 'robots', content: 'noindex, nofollow' });
@@ -64,12 +66,16 @@ export class GuestAuthorRegister implements OnInit {
 
     try {
       // Create account via Appwrite
+      const userId = ID.unique();
       await this.appwrite.account.create({
-        userId: ID.unique(),
+        userId,
         email: email!,
         password: password!,
         name: name!,
       });
+
+      // Sync to public listing for Admin
+      await this.authorRepo.syncAccount(userId, name!, email!);
 
       // Auto-login after signup
       await this.appwrite.account.createEmailPasswordSession({

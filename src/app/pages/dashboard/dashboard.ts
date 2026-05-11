@@ -6,13 +6,11 @@ import { SiteContent } from './components/site-content/site-content';
 import { SecuritySettings } from '../../shared/components/security-settings/security-settings';
 import { ProfileSettings } from './components/profile-settings/profile-settings';
 import { ManageAuthors } from './components/manage-authors/manage-authors';
-import { Button } from '../../shared/components/button/button';
 
 @Component({
   selector: 'app-dashboard',
   imports: [
-    CommonModule,
-    Button,
+    CommonModule,    
     ManagePosts,
     SiteContent,
     SecuritySettings,
@@ -20,12 +18,16 @@ import { Button } from '../../shared/components/button/button';
     ManageAuthors,
   ],
   templateUrl: './dashboard.html',
+  styleUrls: ['./dashboard.css'],
 })
 export class Dashboard {
   auth = inject(AuthService);
 
-  activeTab = signal<'posts' | 'site_config' | 'settings' | 'profile' | 'authors'>('posts');
+  activeTab = signal<'posts' | 'site_config' | 'settings' | 'profile' | 'authors'>(
+    (localStorage.getItem('admin_active_tab') as any) || 'posts'
+  );
   isMobileMenuOpen = signal(false);
+  isNavigating = signal(false);
 
   mfaRequired = computed(() => {
     const user = this.auth.currentUser();
@@ -33,8 +35,22 @@ export class Dashboard {
   });
 
   selectTab(tab: 'posts' | 'site_config' | 'settings' | 'profile' | 'authors') {
-    this.activeTab.set(tab);
+    if (this.activeTab() === tab) {
+      this.isMobileMenuOpen.set(false);
+      return;
+    }
+    
+    this.isNavigating.set(true);
     this.isMobileMenuOpen.set(false);
+    
+    // Near-instant transition for "snappy" feel, but still triggers progress bar signal
+    setTimeout(() => {
+      this.activeTab.set(tab);
+      localStorage.setItem('admin_active_tab', tab);
+      setTimeout(() => {
+        this.isNavigating.set(false);
+      }, 150); // Faster exit
+    }, 50); // Faster entry
   }
 
   logout() {
