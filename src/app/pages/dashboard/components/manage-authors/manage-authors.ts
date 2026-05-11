@@ -2,7 +2,7 @@ import { Component, inject, OnInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { AuthorFacade } from '../../../../core/services/author-facade.service';
-import { IAuthor } from '../../../../core/models/author.interface';
+import { IAuthor, IUpdateAuthorPayload } from '../../../../core/models/author.interface';
 import { Button } from '../../../../shared/components/button/button';
 import { FormField } from '../../../../shared/components/form-field/form-field';
 
@@ -27,6 +27,7 @@ export class ManageAuthors implements OnInit {
     avatar: [''],
     tagline: [''],
     isVerified: [false],
+    canPost: [false],
     userId: [''],
   });
 
@@ -55,10 +56,11 @@ export class ManageAuthors implements OnInit {
         avatar: author.avatar,
         tagline: author.tagline || '',
         isVerified: author.isVerified || false,
+        canPost: author.canPost || false,
         userId: author.userId || '',
       });
     } else {
-      this.authorForm.reset({ isVerified: false, userId: '' });
+      this.authorForm.reset({ isVerified: false, canPost: false, userId: '' });
     }
     this.isAuthorModalOpen.set(true);
   }
@@ -80,6 +82,7 @@ export class ManageAuthors implements OnInit {
           avatar: val.avatar || '',
           tagline: val.tagline || '',
           isVerified: val.isVerified || false,
+          canPost: val.canPost || false,
           userId: val.userId || '',
         });
       } else {
@@ -88,6 +91,7 @@ export class ManageAuthors implements OnInit {
           avatar: val.avatar || '',
           tagline: val.tagline || '',
           isVerified: val.isVerified || false,
+          canPost: val.canPost || false,
           userId: val.userId || '',
         });
       }
@@ -138,6 +142,24 @@ export class ManageAuthors implements OnInit {
       } finally {
         this.isAuthorSaving.set(false);
       }
+    }
+  }
+
+  async updateAuthorFlags(author: IAuthor, updates: IUpdateAuthorPayload) {
+    if (!author.$id) return;
+    this.isAuthorSaving.set(true);
+    this.authorUpdateMessage.set(null);
+    try {
+      await this.authorFacade.updateAuthor(author.$id, updates);
+      await this.loadAuthors();
+      this.authorUpdateMessage.set({ type: 'success', text: 'Author updated successfully.' });
+    } catch (e: any) {
+      this.authorUpdateMessage.set({
+        type: 'error',
+        text: e.message || 'Failed to update author.',
+      });
+    } finally {
+      this.isAuthorSaving.set(false);
     }
   }
 }

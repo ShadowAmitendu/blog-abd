@@ -21,11 +21,11 @@ export class PostRepository {
    * Lists all posts ordered by date descending.
    */
   async findAll(): Promise<Models.Document[]> {
-    const response = await this.appwrite.databases.listDocuments({
-      databaseId: environment.databaseId,
-      collectionId: environment.postsCollectionId,
-      queries: [Query.orderDesc('date')],
-    });
+    const response = await this.appwrite.databases.listDocuments(
+      environment.databaseId,
+      environment.postsCollectionId,
+      [Query.orderDesc('date')]
+    );
     return response.documents;
   }
 
@@ -33,11 +33,11 @@ export class PostRepository {
    * Finds a single post by its URL slug.
    */
   async findBySlug(slug: string): Promise<Models.Document | null> {
-    const response = await this.appwrite.databases.listDocuments({
-      databaseId: environment.databaseId,
-      collectionId: environment.postsCollectionId,
-      queries: [Query.equal('slug', slug), Query.limit(1)],
-    });
+    const response = await this.appwrite.databases.listDocuments(
+      environment.databaseId,
+      environment.postsCollectionId,
+      [Query.equal('slug', slug), Query.limit(1)]
+    );
     return response.documents[0] ?? null;
   }
 
@@ -46,11 +46,11 @@ export class PostRepository {
    */
   async findById(id: string): Promise<Models.Document | null> {
     try {
-      return await this.appwrite.databases.getDocument({
-        databaseId: environment.databaseId,
-        collectionId: environment.postsCollectionId,
-        documentId: id,
-      });
+      return await this.appwrite.databases.getDocument(
+        environment.databaseId,
+        environment.postsCollectionId,
+        id
+      );
     } catch {
       return null;
     }
@@ -60,11 +60,11 @@ export class PostRepository {
    * Creates a new post document and returns its ID.
    */
   async create(payload: ICreatePostPayload): Promise<string> {
-    const doc = await this.appwrite.databases.createDocument({
-      databaseId: environment.databaseId,
-      collectionId: environment.postsCollectionId,
-      documentId: ID.unique(),
-      data: {
+    const doc = await this.appwrite.databases.createDocument(
+      environment.databaseId,
+      environment.postsCollectionId,
+      ID.unique(),
+      {
         slug: payload.slug,
         title: payload.title,
         tag: payload.tag,
@@ -76,8 +76,8 @@ export class PostRepository {
         titleFont: payload.titleFont || '',
         isPublished: payload.isPublished ?? true,
         date: new Date().toISOString(),
-      },
-    });
+      }
+    );
     return doc.$id;
   }
 
@@ -99,22 +99,22 @@ export class PostRepository {
     if (payload.titleFont !== undefined) data['titleFont'] = payload.titleFont;
     if (payload.isPublished !== undefined) data['isPublished'] = payload.isPublished;
 
-    await this.appwrite.databases.updateDocument({
-      databaseId: environment.databaseId,
-      collectionId: environment.postsCollectionId,
-      documentId: id,
-      data: data,
-    });
+    await this.appwrite.databases.updateDocument(
+      environment.databaseId,
+      environment.postsCollectionId,
+      id,
+      data
+    );
   }
 
   /**
    * Deletes a post document by its ID.
    */
   async delete(id: string): Promise<void> {
-    await this.appwrite.databases.deleteDocument({
-      databaseId: environment.databaseId,
-      collectionId: environment.postsCollectionId,
-      documentId: id,
-    });
+    await this.appwrite.databases.deleteDocument(
+      environment.databaseId,
+      environment.postsCollectionId,
+      id
+    );
   }
 }

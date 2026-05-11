@@ -14,13 +14,13 @@ import { IBlogPost } from '../../core/models/blog-post.interface';
     <section class="relative min-h-[75vh] flex items-center justify-center px-6 overflow-hidden">
       <!-- Background glow -->
       <div
-        class="absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[500px] bg-amber-500/5 blur-[140px] rounded-full pointer-events-none"
+        class="absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-150 h-125 bg-amber-500/5 blur-[140px] rounded-full pointer-events-none"
       ></div>
 
       <div class="relative z-10 text-center space-y-8 max-w-2xl">
         <!-- Site Name -->
         <h1
-          class="font-serif text-[48px] sm:text-[64px] lg:text-[80px] font-bold text-transparent bg-clip-text bg-gradient-to-br from-stone-100 via-amber-200 to-amber-600 leading-[1.1] tracking-tight"
+          class="font-serif text-[48px] sm:text-[64px] lg:text-[80px] font-bold text-transparent bg-clip-text bg-linear-to-br from-stone-100 via-amber-200 to-amber-600 leading-[1.1] tracking-tight"
         >
           {{ config()?.heroTitle || siteName }}
         </h1>
@@ -61,7 +61,7 @@ import { IBlogPost } from '../../core/models/blog-post.interface';
       <section class="relative px-6 lg:px-8 pb-24">
         <!-- Subtle divider -->
         <div class="max-w-5xl mx-auto mb-16">
-          <div class="h-px bg-gradient-to-r from-transparent via-stone-800 to-transparent"></div>
+          <div class="h-px bg-linear-to-r from-transparent via-stone-800 to-transparent"></div>
         </div>
 
         <div class="max-w-5xl mx-auto">
@@ -97,7 +97,7 @@ import { IBlogPost } from '../../core/models/blog-post.interface';
                       class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                     />
                     <div
-                      class="absolute inset-0 bg-gradient-to-t from-stone-950/80 to-transparent"
+                      class="absolute inset-0 bg-linear-to-t from-stone-950/80 to-transparent"
                     ></div>
                     <span
                       class="absolute bottom-3 left-3 px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-widest border {{

@@ -50,7 +50,7 @@ export class PostEditor implements OnInit {
   showSuccessModal = signal(false);
   errorMessage = signal('');
   isAdmin = signal(true);
-  isGuestVerified = signal(true);
+  guestCanPost = signal(true);
   tagColorOptions = [
     { label: 'Amber (Default)', value: 'border-amber-400/40 text-amber-200 bg-amber-500/10' },
     { label: 'Emerald (Green)', value: 'border-emerald-400/40 text-emerald-200 bg-emerald-500/10' },
@@ -130,9 +130,9 @@ export class PostEditor implements OnInit {
         // Force the form to use their name
         this.postForm.patchValue({ authorName: user.name });
         // Check if admin has manually verified this author in the database
-        const authorRecord = this.authorOptions.find(a => a.userId === user.$id);
-        const isVerified = authorRecord?.isVerified || false;
-        this.isGuestVerified.set(isVerified);
+        const authorRecord = this.authorOptions.find((a) => a.userId === user.$id);
+        const canPost = authorRecord?.canPost || false;
+        this.guestCanPost.set(canPost);
       }
     }
 
@@ -245,9 +245,9 @@ export class PostEditor implements OnInit {
 
   async onSave() {
     if (this.postForm.invalid) return;
-    if (!this.isAdmin() && !this.isGuestVerified()) {
+    if (!this.isAdmin() && !this.guestCanPost()) {
       this.errorMessage.set(
-        'Your account is pending manual verification by an admin. You cannot publish yet.',
+        'Posting access is currently disabled for your account. Please contact an admin.',
       );
       return;
     }

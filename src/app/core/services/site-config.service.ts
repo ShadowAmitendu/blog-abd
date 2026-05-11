@@ -65,12 +65,12 @@ export class SiteConfigService {
    */
   async updateConfig(updates: Partial<ISiteConfig>): Promise<void> {
     try {
-      await this.appwrite.databases.updateDocument({
-        databaseId: environment.databaseId,
-        collectionId: CONFIG_COLLECTION,
-        documentId: CONFIG_DOCUMENT,
-        data: updates,
-      });
+      await this.appwrite.databases.updateDocument(
+        environment.databaseId,
+        CONFIG_COLLECTION,
+        CONFIG_DOCUMENT,
+        updates
+      );
 
       const merged = { ...this.config()!, ...updates } as ISiteConfig;
       this.config.update((curr) => merged);
@@ -86,11 +86,11 @@ export class SiteConfigService {
   /** Fetches config from the network and populates the cache. */
   private async fetchAndCacheConfig(): Promise<void> {
     try {
-      const doc = await this.appwrite.databases.getDocument({
-        databaseId: environment.databaseId,
-        collectionId: CONFIG_COLLECTION,
-        documentId: CONFIG_DOCUMENT,
-      });
+      const doc = await this.appwrite.databases.getDocument(
+        environment.databaseId,
+        CONFIG_COLLECTION,
+        CONFIG_DOCUMENT
+      );
 
       const siteConfig = this.mapToSiteConfig(doc);
       this.config.set(siteConfig);

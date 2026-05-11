@@ -57,6 +57,7 @@ export class GuestDashboard implements OnInit {
   isSaving = signal(false);
   // Security State
   isManuallyVerified = signal(false);
+  canPost = signal(false);
   isDeleteModalOpen = signal(false);
   postToDelete = signal<IBlogPost | null>(null);
   isDeleting = signal(false);
@@ -76,8 +77,9 @@ export class GuestDashboard implements OnInit {
 
       // Check if admin has manually verified this author in the database
       const authors = await this.authorFacade.getAuthors();
-      const authorRecord = authors.find(a => a.userId === user.$id);
+      const authorRecord = authors.find((a) => a.userId === user.$id);
       this.isManuallyVerified.set(authorRecord?.isVerified || false);
+      this.canPost.set(authorRecord?.canPost || false);
     } catch {
       this.router.navigate(['/']);
       return;

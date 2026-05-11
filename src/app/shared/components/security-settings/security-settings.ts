@@ -1,4 +1,4 @@
-import { Component, inject, OnInit, signal } from '@angular/core';
+import { Component, inject, Input, OnInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Models } from 'appwrite';
@@ -12,6 +12,7 @@ import { FormField } from '../form-field/form-field';
   templateUrl: './security-settings.html',
 })
 export class SecuritySettings implements OnInit {
+  @Input() allowMfa = true;
   auth = inject(AuthService);
   isSaving = signal(false);
   pwdUpdateMessage = signal<{ type: 'success' | 'error'; text: string } | null>(null);
@@ -46,6 +47,7 @@ export class SecuritySettings implements OnInit {
   }
 
   async setupAuthenticator() {
+    if (!this.allowMfa) return;
     this.isSaving.set(true);
     this.authSetupMessage.set(null);
     try {
@@ -64,6 +66,7 @@ export class SecuritySettings implements OnInit {
   }
 
   async verifyAuthenticator() {
+    if (!this.allowMfa) return;
     if (this.authForm.invalid) return;
     this.isSaving.set(true);
     this.authSetupMessage.set(null);
@@ -81,6 +84,7 @@ export class SecuritySettings implements OnInit {
   }
 
   cancelAuthenticatorSetup() {
+    if (!this.allowMfa) return;
     this.authQrCode.set(null);
     this.authSecret.set(null);
     this.authSetupMessage.set(null);
@@ -88,18 +92,21 @@ export class SecuritySettings implements OnInit {
   }
 
   startRemoveAuthenticator() {
+    if (!this.allowMfa) return;
     this.showRemoveAuthForm.set(true);
     this.authSetupMessage.set(null);
     this.removeAuthForm.reset();
   }
 
   cancelRemoveAuthenticator() {
+    if (!this.allowMfa) return;
     this.showRemoveAuthForm.set(false);
     this.authSetupMessage.set(null);
     this.removeAuthForm.reset();
   }
 
   async confirmRemoveAuthenticator() {
+    if (!this.allowMfa) return;
     if (this.removeAuthForm.invalid) return;
     this.isSaving.set(true);
     this.authSetupMessage.set(null);
@@ -126,6 +133,7 @@ export class SecuritySettings implements OnInit {
   }
 
   async toggleMfa() {
+    if (!this.allowMfa) return;
     const user = this.auth.currentUser();
     if (!user) return;
     this.isSaving.set(true);

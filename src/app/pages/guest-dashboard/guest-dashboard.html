@@ -178,11 +178,19 @@
               Manage your published articles and drafts.
             </p>
           </div>
-          <a
-            class="bg-violet-500 text-white px-5 py-2.5 rounded-lg font-bold text-sm hover:bg-violet-400 transition shadow-lg shadow-violet-500/10 tracking-widest uppercase shrink-0"
-            routerLink="/guest-dashboard/post/new"
-            >+ New Post</a
-          >
+          @if (canPost()) {
+            <a
+              class="bg-violet-500 text-white px-5 py-2.5 rounded-lg font-bold text-sm hover:bg-violet-400 transition shadow-lg shadow-violet-500/10 tracking-widest uppercase shrink-0"
+              routerLink="/guest-dashboard/post/new"
+              >+ New Post</a
+            >
+          } @else {
+            <span
+              class="bg-stone-800 text-stone-500 px-5 py-2.5 rounded-lg font-bold text-sm tracking-widest uppercase shrink-0"
+              title="Posting access disabled"
+              >Posting Disabled</span
+            >
+          }
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 mb-8">
@@ -209,11 +217,17 @@
         } @else if (myPosts().length === 0) {
           <div class="bg-stone-900/30 border border-stone-800/50 p-12 text-center rounded-xl">
             <p class="text-stone-400 mb-4 font-serif text-xl">No posts yet. Start writing!</p>
-            <a
-              class="text-violet-400 hover:text-violet-300 font-bold underline underline-offset-4 tracking-widest uppercase text-sm"
-              routerLink="/guest-dashboard/post/new"
-              >Write your first post</a
-            >
+            @if (canPost()) {
+              <a
+                class="text-violet-400 hover:text-violet-300 font-bold underline underline-offset-4 tracking-widest uppercase text-sm"
+                routerLink="/guest-dashboard/post/new"
+                >Write your first post</a
+              >
+            } @else {
+              <p class="text-stone-500 text-xs font-bold uppercase tracking-widest">
+                Posting access is disabled
+              </p>
+            }
           </div>
         } @else {
           <!-- MOBILE CARDS -->
@@ -391,15 +405,16 @@
       <div class="max-w-2xl mx-auto space-y-10">
         <div class="border-b border-stone-800/70 pb-6">
           <h1 class="text-3xl font-serif text-stone-100 font-bold">Security settings</h1>
-          <p class="text-stone-400 text-sm mt-1 font-sans">Manage account verification and 2FA.</p>
+          <p class="text-stone-400 text-sm mt-1 font-sans">
+            Manage account verification and sessions.
+          </p>
         </div>
 
         <!-- Account Verification -->
         <div class="bg-stone-900/40 border border-stone-800/70 rounded-2xl p-6">
           <h2 class="text-lg font-serif text-stone-100 font-bold mb-2">Author Verification</h2>
           <p class="text-sm text-stone-400 mb-6 leading-relaxed">
-            Guest authors must have their account manually verified and linked by an administrator
-            before they can publish posts.
+            Guest authors can be verified by an administrator to confirm their identity.
           </p>
           <div class="flex items-center gap-3">
             @if (isManuallyVerified()) {
@@ -454,8 +469,66 @@
           </div>
         </div>
 
+        <div class="bg-stone-900/40 border border-stone-800/70 rounded-2xl p-6">
+          <h2 class="text-lg font-serif text-stone-100 font-bold mb-2">Posting Access</h2>
+          <p class="text-sm text-stone-400 mb-6 leading-relaxed">
+            An admin must explicitly enable posting access before you can create or publish posts.
+          </p>
+          <div class="flex items-center gap-3">
+            @if (canPost()) {
+              <div
+                class="flex items-center justify-center w-10 h-10 rounded-full bg-emerald-500/20 text-emerald-400"
+              >
+                <svg
+                  class="w-6 h-6"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    d="M9 12.75L11.25 15 15 9.75M21 12c0 1.268-.63 2.39-1.593 3.068a3.745 3.745 0 01-1.043 3.296 3.745 3.745 0 01-3.296 1.043A3.745 3.745 0 0112 21c-1.268 0-2.39-.63-3.068-1.593a3.746 3.746 0 01-3.296-1.043 3.745 3.745 0 01-1.043-3.296A3.745 3.745 0 013 12c0-1.268.63-2.39 1.593-3.068a3.745 3.745 0 011.043-3.296 3.746 3.746 0 013.296-1.043A3.746 3.746 0 0112 3c1.268 0 2.39.63 3.068 1.593a3.746 3.746 0 013.296 1.043 3.746 3.746 0 011.043 3.296A3.745 3.745 0 0121 12z"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                </svg>
+              </div>
+              <div>
+                <p class="font-bold text-emerald-400 tracking-widest uppercase text-sm">
+                  Posting Enabled
+                </p>
+                <p class="text-xs text-stone-500">You can create and publish posts.</p>
+              </div>
+            } @else {
+              <div
+                class="flex items-center justify-center w-10 h-10 rounded-full bg-amber-500/20 text-amber-400"
+              >
+                <svg
+                  class="w-6 h-6"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                </svg>
+              </div>
+              <div>
+                <p class="font-bold text-amber-400 tracking-widest uppercase text-sm">
+                  Posting Disabled
+                </p>
+                <p class="text-xs text-stone-500">Please contact an admin for access.</p>
+              </div>
+            }
+          </div>
+        </div>
+
         <!-- Security Settings (MFA, Sessions, Password) -->
-        <app-security-settings></app-security-settings>
+        <app-security-settings [allowMfa]="false"></app-security-settings>
       </div>
     }
   </main>

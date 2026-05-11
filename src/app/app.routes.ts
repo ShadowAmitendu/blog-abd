@@ -1,15 +1,5 @@
 import { Routes } from '@angular/router';
 import { Home } from './pages/home/home';
-import { About } from './pages/about/about';
-import { Blog } from './pages/blog/blog';
-import { BlogPostPage } from './pages/blog-post/blog-post';
-import { NotFound } from './pages/not-found/not-found';
-import { Login } from './pages/login/login';
-import { GuestAuthorLogin } from './pages/guest-author-login/guest-author-login';
-import { GuestAuthorRegister } from './pages/guest-author-register/guest-author-register';
-import { GuestDashboard } from './pages/guest-dashboard/guest-dashboard';
-import { Dashboard } from './pages/dashboard/dashboard';
-import { PostEditor } from './pages/post-editor/post-editor';
 import { authGuard } from './core/guards/auth.guard';
 
 /**
@@ -24,27 +14,72 @@ import { authGuard } from './core/guards/auth.guard';
  */
 export const routes: Routes = [
   { path: '', component: Home, pathMatch: 'full', title: 'Home' },
-  { path: 'about', component: About, title: 'About' },
-  { path: 'blog', component: Blog, pathMatch: 'full', title: 'Blog' },
-  { path: 'blog/:slug', component: BlogPostPage },
-  { path: 'gatekeeper-access-798x', component: Login, title: 'Portal' },
-  { path: 'dashboard', component: Dashboard, title: 'Dashboard', canActivate: [authGuard] },
+  { 
+    path: 'about', 
+    loadComponent: () => import('./pages/about/about').then(m => m.About), 
+    title: 'About' 
+  },
+  { 
+    path: 'blog', 
+    loadComponent: () => import('./pages/blog/blog').then(m => m.Blog), 
+    pathMatch: 'full', 
+    title: 'Blog' 
+  },
+  { 
+    path: 'blog/:slug', 
+    loadComponent: () => import('./pages/blog-post/blog-post').then(m => m.BlogPostPage) 
+  },
+  { 
+    path: 'gatekeeper-access-798x', 
+    loadComponent: () => import('./pages/login/login').then(m => m.Login), 
+    title: 'Portal' 
+  },
+  { 
+    path: 'dashboard', 
+    loadComponent: () => import('./pages/dashboard/dashboard').then(m => m.Dashboard), 
+    title: 'Dashboard', 
+    canActivate: [authGuard] 
+  },
   {
     path: 'dashboard/post/new',
-    component: PostEditor,
+    loadComponent: () => import('./pages/post-editor/post-editor').then(m => m.PostEditor),
     title: 'New Post',
     canActivate: [authGuard],
   },
   {
     path: 'dashboard/post/:id',
-    component: PostEditor,
+    loadComponent: () => import('./pages/post-editor/post-editor').then(m => m.PostEditor),
     title: 'Edit Post',
     canActivate: [authGuard],
   },
-  { path: 'author/register', component: GuestAuthorRegister, title: 'Author Registration' },
-  { path: 'author/login', component: GuestAuthorLogin, title: 'Author Portal' },
-  { path: 'guest-dashboard', component: GuestDashboard, title: 'Author Dashboard' },
-  { path: 'guest-dashboard/post/new', component: PostEditor, title: 'New Post' },
-  { path: 'guest-dashboard/post/:id', component: PostEditor, title: 'Edit Post' },
-  { path: '**', component: NotFound, title: 'Page Not Found' },
+  { 
+    path: 'author/register', 
+    loadComponent: () => import('./pages/guest-author-register/guest-author-register').then(m => m.GuestAuthorRegister), 
+    title: 'Author Registration' 
+  },
+  { 
+    path: 'author/login', 
+    loadComponent: () => import('./pages/guest-author-login/guest-author-login').then(m => m.GuestAuthorLogin), 
+    title: 'Author Portal' 
+  },
+  { 
+    path: 'guest-dashboard', 
+    loadComponent: () => import('./pages/guest-dashboard/guest-dashboard').then(m => m.GuestDashboard), 
+    title: 'Author Dashboard' 
+  },
+  { 
+    path: 'guest-dashboard/post/new', 
+    loadComponent: () => import('./pages/post-editor/post-editor').then(m => m.PostEditor), 
+    title: 'New Post' 
+  },
+  { 
+    path: 'guest-dashboard/post/:id', 
+    loadComponent: () => import('./pages/post-editor/post-editor').then(m => m.PostEditor), 
+    title: 'Edit Post' 
+  },
+  { 
+    path: '**', 
+    loadComponent: () => import('./pages/not-found/not-found').then(m => m.NotFound), 
+    title: 'Page Not Found' 
+  },
 ];

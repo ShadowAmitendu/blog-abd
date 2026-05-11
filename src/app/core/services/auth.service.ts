@@ -2,7 +2,6 @@ import { Injectable, signal } from '@angular/core';
 import { AppwriteService } from './appwrite.service';
 import { AuthenticationFactor, AuthenticatorType, Models } from 'appwrite';
 import { Router } from '@angular/router';
-import QRCode from 'qrcode';
 
 /**
  * Manages user authentication state via Appwrite.
@@ -336,8 +335,10 @@ export class AuthService {
 
   /**
    * Generates a QR code data URL using the browser-native qrcode library.
+   * Uses dynamic import to keep the large qrcode library out of the main bundle.
    */
   async getAuthenticatorQr(uri: string): Promise<string> {
+    const QRCode = (await import('qrcode')).default;
     return QRCode.toDataURL(uri, { width: 400, margin: 2 });
   }
 }

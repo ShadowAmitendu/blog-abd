@@ -4,62 +4,67 @@
     <p class="text-stone-400 text-sm mt-2 font-sans">
       Manage your authentication factors and account security.
     </p>
+    @if (!allowMfa) {
+      <div class="mt-4 bg-stone-950 border border-stone-800 rounded-lg p-3 text-xs text-stone-400">
+        Multi-factor authentication and authenticator setup are managed by administrators only.
+      </div>
+    }
   </div>
 
   <!-- Grid: MFA + Password side by side -->
   <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
     <!-- MFA Toggle Card -->
-    <div
-      class="bg-stone-900/40 border border-stone-800/70 rounded-2xl p-6 shadow-2xl flex flex-col justify-between"
-    >
-      <div>
-        <div class="flex items-center gap-3 mb-3">
-          <svg
-            class="w-6 h-6 text-amber-400"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.5"
-            viewBox="0 0 24 24"
-          >
-            <path
-              d="M9 12.75 11.25 15 15 9.75m-3-7.036A11.959 11.959 0 0 1 3.598 6 11.99 11.99 0 0 0 3 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285Z"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            />
-          </svg>
-          <h2 class="text-lg font-serif text-amber-400 font-bold">
-            Multi-factor Authentication
-          </h2>
-        </div>
-        <p class="text-stone-400 text-sm font-sans mb-4">
-          Add a second layer of security. On each login, a 6-digit code will be sent to your
-          email.
-        </p>
-        @if (mfaMessage()) {
-          <div
-            [ngClass]="mfaMessage()?.type === 'success' ? 'text-green-400' : 'text-red-400'"
-            class="text-sm font-bold py-2"
-          >
-            {{ mfaMessage()?.text }}
+    @if (allowMfa) {
+      <div
+        class="bg-stone-900/40 border border-stone-800/70 rounded-2xl p-6 shadow-2xl flex flex-col justify-between"
+      >
+        <div>
+          <div class="flex items-center gap-3 mb-3">
+            <svg
+              class="w-6 h-6 text-amber-400"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+              viewBox="0 0 24 24"
+            >
+              <path
+                d="M9 12.75 11.25 15 15 9.75m-3-7.036A11.959 11.959 0 0 1 3.598 6 11.99 11.99 0 0 0 3 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285Z"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+            <h2 class="text-lg font-serif text-amber-400 font-bold">Multi-factor Authentication</h2>
           </div>
-        }
-      </div>
-      <div class="flex items-center justify-between pt-4 border-t border-stone-800/70 mt-4">
-        <span
-          [ngClass]="auth.currentUser()?.mfa ? 'text-green-400' : 'text-stone-500'"
-          class="inline-flex items-center gap-2 text-sm font-bold uppercase tracking-widest"
-        >
+          <p class="text-stone-400 text-sm font-sans mb-4">
+            Add a second layer of security. On each login, a 6-digit code will be sent to your
+            email.
+          </p>
+          @if (mfaMessage()) {
+            <div
+              [ngClass]="mfaMessage()?.type === 'success' ? 'text-green-400' : 'text-red-400'"
+              class="text-sm font-bold py-2"
+            >
+              {{ mfaMessage()?.text }}
+            </div>
+          }
+        </div>
+        <div class="flex items-center justify-between pt-4 border-t border-stone-800/70 mt-4">
           <span
-            [ngClass]="auth.currentUser()?.mfa ? 'bg-green-400' : 'bg-stone-600'"
-            class="w-2 h-2 rounded-full"
-          ></span>
-          {{ auth.currentUser()?.mfa ? 'Enabled' : 'Disabled' }}
-        </span>
-        <app-button (btnClick)="toggleMfa()" [disabled]="isSaving()" variant="outline">
-          {{ auth.currentUser()?.mfa ? 'Disable' : 'Enable' }}
-        </app-button>
+            [ngClass]="auth.currentUser()?.mfa ? 'text-green-400' : 'text-stone-500'"
+            class="inline-flex items-center gap-2 text-sm font-bold uppercase tracking-widest"
+          >
+            <span
+              [ngClass]="auth.currentUser()?.mfa ? 'bg-green-400' : 'bg-stone-600'"
+              class="w-2 h-2 rounded-full"
+            ></span>
+            {{ auth.currentUser()?.mfa ? 'Enabled' : 'Disabled' }}
+          </span>
+          <app-button (btnClick)="toggleMfa()" [disabled]="isSaving()" variant="outline">
+            {{ auth.currentUser()?.mfa ? 'Disable' : 'Enable' }}
+          </app-button>
+        </div>
       </div>
-    </div>
+    }
 
     <!-- Update Password Card -->
     <div class="bg-stone-900/40 border border-stone-800/70 rounded-2xl p-6 shadow-2xl">
@@ -112,11 +117,25 @@
             variant="primary"
           >
             @if (isSaving()) {
-              <svg class="animate-spin -ml-1 mr-2 h-4 w-4 text-stone-900 inline" fill="none"
-                   viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-                <path class="opacity-75" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
-                      fill="currentColor"></path>
+              <svg
+                class="animate-spin -ml-1 mr-2 h-4 w-4 text-stone-900 inline"
+                fill="none"
+                viewBox="0 0 24 24"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <circle
+                  class="opacity-25"
+                  cx="12"
+                  cy="12"
+                  r="10"
+                  stroke="currentColor"
+                  stroke-width="4"
+                ></circle>
+                <path
+                  class="opacity-75"
+                  d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+                  fill="currentColor"
+                ></path>
               </svg>
               Updating...
             } @else {
@@ -129,197 +148,252 @@
   </div>
 
   <!-- Authenticator App Card - full width -->
-  <div class="bg-stone-900/40 border border-stone-800/70 rounded-2xl p-6 md:p-8 shadow-2xl mt-6">
-    <div class="flex items-center justify-between mb-4 border-b border-stone-800/70 pb-4">
-      <div class="flex items-center gap-3">
-        <svg
-          class="w-6 h-6 text-amber-400"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="1.5"
-          viewBox="0 0 24 24"
-        >
-          <path
-            d="M10.5 1.5H8.25A2.25 2.25 0 0 0 6 3.75v16.5a2.25 2.25 0 0 0 2.25 2.25h7.5A2.25 2.25 0 0 0 18 20.25V3.75a2.25 2.25 0 0 0-2.25-2.25H13.5m-3 0V3h3V1.5m-3 0h3m-3 8.25h3m-3 3h3m-3 3h3"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          />
-        </svg>
-        <h2 class="text-lg font-serif text-amber-400 font-bold">Authenticator App (TOTP)</h2>
+  @if (allowMfa) {
+    <div class="bg-stone-900/40 border border-stone-800/70 rounded-2xl p-6 md:p-8 shadow-2xl mt-6">
+      <div class="flex items-center justify-between mb-4 border-b border-stone-800/70 pb-4">
+        <div class="flex items-center gap-3">
+          <svg
+            class="w-6 h-6 text-amber-400"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.5"
+            viewBox="0 0 24 24"
+          >
+            <path
+              d="M10.5 1.5H8.25A2.25 2.25 0 0 0 6 3.75v16.5a2.25 2.25 0 0 0 2.25 2.25h7.5A2.25 2.25 0 0 0 18 20.25V3.75a2.25 2.25 0 0 0-2.25-2.25H13.5m-3 0V3h3V1.5m-3 0h3m-3 8.25h3m-3 3h3m-3 3h3"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+          <h2 class="text-lg font-serif text-amber-400 font-bold">Authenticator App (TOTP)</h2>
+        </div>
+
+        @if (auth.mfaFactors()?.totp) {
+          <span
+            class="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-green-400 bg-green-500/10 border border-green-500/30 px-3 py-1 rounded-full"
+          >
+            <span class="w-1.5 h-1.5 bg-green-400 rounded-full animate-pulse"></span>
+            Active / Configured
+          </span>
+        } @else {
+          <span
+            class="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-stone-500 bg-stone-950 border border-stone-800 px-3 py-1 rounded-full"
+          >
+            Not Configured
+          </span>
+        }
       </div>
+
+      <p class="text-sm text-stone-400 mb-6 font-sans">
+        Link an authenticator app like Google Authenticator or Authy to secure your administrative
+        sessions with time-based codes.
+      </p>
+
+      @if (authSetupMessage()) {
+        <div
+          [ngClass]="
+            authSetupMessage()?.type === 'success'
+              ? 'bg-green-500/10 border-green-500/50 text-green-400'
+              : 'bg-red-500/10 border-red-500/50 text-red-400'
+          "
+          class="mb-6 p-4 rounded-lg text-sm font-bold border"
+        >
+          {{ authSetupMessage()?.text }}
+        </div>
+      }
 
       @if (auth.mfaFactors()?.totp) {
-        <span
-          class="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-green-400 bg-green-500/10 border border-green-500/30 px-3 py-1 rounded-full">
-          <span class="w-1.5 h-1.5 bg-green-400 rounded-full animate-pulse"></span>
-          Active / Configured
-        </span>
-      } @else {
-        <span
-          class="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-stone-500 bg-stone-950 border border-stone-800 px-3 py-1 rounded-full">
-          Not Configured
-        </span>
-      }
-    </div>
-
-    <p class="text-sm text-stone-400 mb-6 font-sans">
-      Link an authenticator app like Google Authenticator or Authy to secure your administrative sessions with
-      time-based codes.
-    </p>
-
-    @if (authSetupMessage()) {
-      <div
-        [ngClass]="
-          authSetupMessage()?.type === 'success'
-            ? 'bg-green-500/10 border-green-500/50 text-green-400'
-            : 'bg-red-500/10 border-red-500/50 text-red-400'
-        "
-        class="mb-6 p-4 rounded-lg text-sm font-bold border"
-      >
-        {{ authSetupMessage()?.text }}
-      </div>
-    }
-
-    @if (auth.mfaFactors()?.totp) {
-      @if (!showRemoveAuthForm()) {
-        <!-- Default state: show status and Unlink button -->
-        <div
-          class="bg-stone-950 border border-stone-800 rounded-xl p-5 flex flex-col md:flex-row items-center justify-between gap-4">
-          <div class="text-center md:text-left">
-            <h3 class="text-stone-200 font-serif font-bold text-base mb-1">Your Authenticator is Connected</h3>
-            <p class="text-xs text-stone-500">To switch apps or stop using TOTP, you can unlink the current
-              authenticator.</p>
-          </div>
-          <app-button
-            (btnClick)="startRemoveAuthenticator()"
-            [disabled]="isSaving()"
-            variant="danger"
+        @if (!showRemoveAuthForm()) {
+          <!-- Default state: show status and Unlink button -->
+          <div
+            class="bg-stone-950 border border-stone-800 rounded-xl p-5 flex flex-col md:flex-row items-center justify-between gap-4"
           >
-            Unlink Authenticator
-          </app-button>
-        </div>
-      } @else {
-        <!-- Verification step: ask for TOTP code before removing -->
-        <div class="bg-red-500/5 border border-red-500/30 rounded-xl p-6">
-          <h3 class="text-red-400 font-serif font-bold text-base mb-2">Confirm Authenticator Removal</h3>
-          <p class="text-xs text-stone-400 mb-5">
-            For security, enter a 6-digit code from your authenticator app to confirm removal.
-          </p>
-          <form (ngSubmit)="confirmRemoveAuthenticator()" [formGroup]="removeAuthForm" class="space-y-4">
-            <app-form-field
-              fieldId="removeAuthOtp"
-              formControlName="otp"
-              label="Authenticator Code"
-              placeholder="000000"
-            ></app-form-field>
-            <div class="flex items-center gap-3">
-              <app-button
-                [disabled]="removeAuthForm.invalid || isSaving()"
-                type="submit"
-                variant="danger"
-              >
-                @if (isSaving()) {
-                  <svg class="animate-spin -ml-1 mr-2 h-4 w-4 text-white inline" fill="none"
-                       viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-                    <path class="opacity-75" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
-                          fill="currentColor"></path>
-                  </svg>
-                  Removing...
-                } @else {
-                  Confirm Removal
-                }
-              </app-button>
-              <app-button
-                (btnClick)="cancelRemoveAuthenticator()"
-                [disabled]="isSaving()"
-                variant="ghost"
-              >Cancel
-              </app-button>
-            </div>
-          </form>
-        </div>
-      }
-    } @else {
-      @if (!authQrCode()) {
-        <app-button
-          (btnClick)="setupAuthenticator()"
-          [disabled]="isSaving()"
-          variant="outline"
-        >
-          @if (isSaving()) {
-            <svg class="animate-spin -ml-1 mr-2 h-4 w-4 text-amber-400 inline" fill="none"
-                 viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-              <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-              <path class="opacity-75" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
-                    fill="currentColor"></path>
-            </svg>
-            Generating...
-          } @else {
-            🔑 Configure Authenticator
-          }
-        </app-button>
-      } @else {
-        <div
-          class="flex flex-col lg:flex-row gap-8 items-start bg-stone-950/30 border border-stone-800/50 rounded-2xl p-6">
-          <div class="p-3 bg-white rounded-xl shadow-inner shrink-0 mx-auto lg:mx-0">
-            <img [src]="authQrCode()" alt="Authenticator QR Code" class="w-44 h-44 block" />
-          </div>
-          <div class="flex-1 w-full">
-            <div class="flex items-center justify-between mb-4">
-              <p class="text-xs font-bold text-stone-300 uppercase tracking-widest">
-                Step 1 — Scan with your app
+            <div class="text-center md:text-left">
+              <h3 class="text-stone-200 font-serif font-bold text-base mb-1">
+                Your Authenticator is Connected
+              </h3>
+              <p class="text-xs text-stone-500">
+                To switch apps or stop using TOTP, you can unlink the current authenticator.
               </p>
-              <app-button
-                (btnClick)="cancelAuthenticatorSetup()"
-                [disabled]="isSaving()"
-                size="sm"
-                variant="ghost"
-              >
-                Cancel Setup
-              </app-button>
             </div>
-            <p class="text-xs text-stone-500 mb-5 font-sans leading-relaxed">
-              Scan the QR code with your authenticator. If you cannot scan it, copy this manual configuration key:
-              <span
-                class="block text-amber-400 font-mono break-all mt-2 bg-stone-950 border border-stone-800 px-3 py-1.5 rounded text-sm select-all">
-                {{ authSecret() }}
-              </span>
+            <app-button
+              (btnClick)="startRemoveAuthenticator()"
+              [disabled]="isSaving()"
+              variant="danger"
+            >
+              Unlink Authenticator
+            </app-button>
+          </div>
+        } @else {
+          <!-- Verification step: ask for TOTP code before removing -->
+          <div class="bg-red-500/5 border border-red-500/30 rounded-xl p-6">
+            <h3 class="text-red-400 font-serif font-bold text-base mb-2">
+              Confirm Authenticator Removal
+            </h3>
+            <p class="text-xs text-stone-400 mb-5">
+              For security, enter a 6-digit code from your authenticator app to confirm removal.
             </p>
-            <p class="text-xs font-bold text-stone-300 mb-3 uppercase tracking-widest">
-              Step 2 — Verify Setup Code
-            </p>
-            <form (ngSubmit)="verifyAuthenticator()" [formGroup]="authForm" class="space-y-4">
+            <form
+              (ngSubmit)="confirmRemoveAuthenticator()"
+              [formGroup]="removeAuthForm"
+              class="space-y-4"
+            >
               <app-form-field
-                fieldId="authenticatorOtp"
+                fieldId="removeAuthOtp"
                 formControlName="otp"
-                label="6-Digit Verification Code"
+                label="Authenticator Code"
                 placeholder="000000"
-                type="text"
               ></app-form-field>
-              <app-button
-                [disabled]="authForm.invalid || isSaving()"
-                type="submit"
-                variant="primary"
-              >
-                @if (isSaving()) {
-                  <svg class="animate-spin -ml-1 mr-2 h-4 w-4 text-stone-900 inline" fill="none"
-                       viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-                    <path class="opacity-75" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
-                          fill="currentColor"></path>
-                  </svg>
-                  Verifying...
-                } @else {
-                  Verify & Enable
-                }
-              </app-button>
+              <div class="flex items-center gap-3">
+                <app-button
+                  [disabled]="removeAuthForm.invalid || isSaving()"
+                  type="submit"
+                  variant="danger"
+                >
+                  @if (isSaving()) {
+                    <svg
+                      class="animate-spin -ml-1 mr-2 h-4 w-4 text-white inline"
+                      fill="none"
+                      viewBox="0 0 24 24"
+                      xmlns="http://www.w3.org/2000/svg"
+                    >
+                      <circle
+                        class="opacity-25"
+                        cx="12"
+                        cy="12"
+                        r="10"
+                        stroke="currentColor"
+                        stroke-width="4"
+                      ></circle>
+                      <path
+                        class="opacity-75"
+                        d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+                        fill="currentColor"
+                      ></path>
+                    </svg>
+                    Removing...
+                  } @else {
+                    Confirm Removal
+                  }
+                </app-button>
+                <app-button
+                  (btnClick)="cancelRemoveAuthenticator()"
+                  [disabled]="isSaving()"
+                  variant="ghost"
+                  >Cancel
+                </app-button>
+              </div>
             </form>
           </div>
-        </div>
+        }
+      } @else {
+        @if (!authQrCode()) {
+          <app-button (btnClick)="setupAuthenticator()" [disabled]="isSaving()" variant="outline">
+            @if (isSaving()) {
+              <svg
+                class="animate-spin -ml-1 mr-2 h-4 w-4 text-amber-400 inline"
+                fill="none"
+                viewBox="0 0 24 24"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <circle
+                  class="opacity-25"
+                  cx="12"
+                  cy="12"
+                  r="10"
+                  stroke="currentColor"
+                  stroke-width="4"
+                ></circle>
+                <path
+                  class="opacity-75"
+                  d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+                  fill="currentColor"
+                ></path>
+              </svg>
+              Generating...
+            } @else {
+              🔑 Configure Authenticator
+            }
+          </app-button>
+        } @else {
+          <div
+            class="flex flex-col lg:flex-row gap-8 items-start bg-stone-950/30 border border-stone-800/50 rounded-2xl p-6"
+          >
+            <div class="p-3 bg-white rounded-xl shadow-inner shrink-0 mx-auto lg:mx-0">
+              <img [src]="authQrCode()" alt="Authenticator QR Code" class="w-44 h-44 block" />
+            </div>
+            <div class="flex-1 w-full">
+              <div class="flex items-center justify-between mb-4">
+                <p class="text-xs font-bold text-stone-300 uppercase tracking-widest">
+                  Step 1 — Scan with your app
+                </p>
+                <app-button
+                  (btnClick)="cancelAuthenticatorSetup()"
+                  [disabled]="isSaving()"
+                  size="sm"
+                  variant="ghost"
+                >
+                  Cancel Setup
+                </app-button>
+              </div>
+              <p class="text-xs text-stone-500 mb-5 font-sans leading-relaxed">
+                Scan the QR code with your authenticator. If you cannot scan it, copy this manual
+                configuration key:
+                <span
+                  class="block text-amber-400 font-mono break-all mt-2 bg-stone-950 border border-stone-800 px-3 py-1.5 rounded text-sm select-all"
+                >
+                  {{ authSecret() }}
+                </span>
+              </p>
+              <p class="text-xs font-bold text-stone-300 mb-3 uppercase tracking-widest">
+                Step 2 — Verify Setup Code
+              </p>
+              <form (ngSubmit)="verifyAuthenticator()" [formGroup]="authForm" class="space-y-4">
+                <app-form-field
+                  fieldId="authenticatorOtp"
+                  formControlName="otp"
+                  label="6-Digit Verification Code"
+                  placeholder="000000"
+                  type="text"
+                ></app-form-field>
+                <app-button
+                  [disabled]="authForm.invalid || isSaving()"
+                  type="submit"
+                  variant="primary"
+                >
+                  @if (isSaving()) {
+                    <svg
+                      class="animate-spin -ml-1 mr-2 h-4 w-4 text-stone-900 inline"
+                      fill="none"
+                      viewBox="0 0 24 24"
+                      xmlns="http://www.w3.org/2000/svg"
+                    >
+                      <circle
+                        class="opacity-25"
+                        cx="12"
+                        cy="12"
+                        r="10"
+                        stroke="currentColor"
+                        stroke-width="4"
+                      ></circle>
+                      <path
+                        class="opacity-75"
+                        d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+                        fill="currentColor"
+                      ></path>
+                    </svg>
+                    Verifying...
+                  } @else {
+                    Verify & Enable
+                  }
+                </app-button>
+              </form>
+            </div>
+          </div>
+        }
       }
-    }
-  </div>
+    </div>
+  }
 
   <!-- Active Login Sessions Card -->
   <div class="bg-stone-900/40 border border-stone-800/70 rounded-2xl p-6 md:p-8 shadow-2xl mt-6">
@@ -347,11 +421,25 @@
         variant="ghost"
       >
         @if (isSessionsLoading()) {
-          <svg class="animate-spin h-4 w-4 text-amber-400 inline" fill="none" viewBox="0 0 24 24"
-               xmlns="http://www.w3.org/2000/svg">
-            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-            <path class="opacity-75" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
-                  fill="currentColor"></path>
+          <svg
+            class="animate-spin h-4 w-4 text-amber-400 inline"
+            fill="none"
+            viewBox="0 0 24 24"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <circle
+              class="opacity-25"
+              cx="12"
+              cy="12"
+              r="10"
+              stroke="currentColor"
+              stroke-width="4"
+            ></circle>
+            <path
+              class="opacity-75"
+              d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+              fill="currentColor"
+            ></path>
           </svg>
         } @else {
           Refresh
@@ -360,7 +448,8 @@
     </div>
 
     <p class="text-sm text-stone-400 mb-6 font-sans">
-      These are the devices and browsers currently logged into your account. Revoke any session you don't recognize.
+      These are the devices and browsers currently logged into your account. Revoke any session you
+      don't recognize.
     </p>
 
     @if (sessionMessage()) {
@@ -395,17 +484,45 @@
           >
             <div class="flex items-start gap-4 min-w-0">
               <!-- Device Icon -->
-              <div [ngClass]="session.current ? 'bg-amber-400/10 text-amber-400' : 'bg-stone-800/50 text-stone-400'"
-                   class="shrink-0 w-10 h-10 rounded-lg flex items-center justify-center">
-                @if ((session.deviceName || '').toLowerCase().includes('phone') || (session.deviceName || '').toLowerCase().includes('mobile') || session.clientType === 'mobile') {
-                  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
-                    <path d="M10.5 1.5H8.25A2.25 2.25 0 0 0 6 3.75v16.5a2.25 2.25 0 0 0 2.25 2.25h7.5A2.25 2.25 0 0 0 18 20.25V3.75a2.25 2.25 0 0 0-2.25-2.25H13.5m-3 0V3h3V1.5m-3 0h3" stroke-linecap="round"
-                          stroke-linejoin="round" />
+              <div
+                [ngClass]="
+                  session.current
+                    ? 'bg-amber-400/10 text-amber-400'
+                    : 'bg-stone-800/50 text-stone-400'
+                "
+                class="shrink-0 w-10 h-10 rounded-lg flex items-center justify-center"
+              >
+                @if (
+                  (session.deviceName || '').toLowerCase().includes('phone') ||
+                  (session.deviceName || '').toLowerCase().includes('mobile') ||
+                  session.clientType === 'mobile'
+                ) {
+                  <svg
+                    class="w-5 h-5"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.5"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      d="M10.5 1.5H8.25A2.25 2.25 0 0 0 6 3.75v16.5a2.25 2.25 0 0 0 2.25 2.25h7.5A2.25 2.25 0 0 0 18 20.25V3.75a2.25 2.25 0 0 0-2.25-2.25H13.5m-3 0V3h3V1.5m-3 0h3"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    />
                   </svg>
                 } @else {
-                  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
-                    <path d="M9 17.25v1.007a3 3 0 0 1-.879 2.122L7.5 21h9l-.621-.621A3 3 0 0 1 15 18.257V17.25m6-12V15a2.25 2.25 0 0 1-2.25 2.25H5.25A2.25 2.25 0 0 1 3 15V5.25A2.25 2.25 0 0 1 5.25 3h13.5A2.25 2.25 0 0 1 21 5.25Z" stroke-linecap="round"
-                          stroke-linejoin="round" />
+                  <svg
+                    class="w-5 h-5"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.5"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      d="M9 17.25v1.007a3 3 0 0 1-.879 2.122L7.5 21h9l-.621-.621A3 3 0 0 1 15 18.257V17.25m6-12V15a2.25 2.25 0 0 1-2.25 2.25H5.25A2.25 2.25 0 0 1 3 15V5.25A2.25 2.25 0 0 1 5.25 3h13.5A2.25 2.25 0 0 1 21 5.25Z"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    />
                   </svg>
                 }
               </div>
@@ -418,14 +535,17 @@
                   </h3>
                   @if (session.current) {
                     <span
-                      class="shrink-0 inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-widest text-amber-400 bg-amber-400/10 border border-amber-400/30 px-2 py-0.5 rounded-full">
+                      class="shrink-0 inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-widest text-amber-400 bg-amber-400/10 border border-amber-400/30 px-2 py-0.5 rounded-full"
+                    >
                       <span class="w-1.5 h-1.5 bg-amber-400 rounded-full animate-pulse"></span>
                       Current
                     </span>
                   }
                 </div>
                 <p class="text-xs text-stone-500 mt-1 truncate">
-                  {{ session.osName || 'Unknown OS' }}{{ session.deviceBrand ? ' · ' + session.deviceBrand : '' }}{{ session.deviceModel ? ' ' + session.deviceModel : '' }}
+                  {{ session.osName || 'Unknown OS'
+                  }}{{ session.deviceBrand ? ' · ' + session.deviceBrand : ''
+                  }}{{ session.deviceModel ? ' ' + session.deviceModel : '' }}
                 </p>
                 <div class="flex items-center gap-3 mt-2 flex-wrap">
                   <span class="text-[10px] text-stone-500 font-mono uppercase tracking-wider">
@@ -463,22 +583,30 @@
 
 <!-- REVOKE SESSION CONFIRMATION MODAL -->
 @if (isDeleteSessionModalOpen()) {
-  <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-stone-950/80 backdrop-blur-sm">
-    <div class="bg-stone-900 border border-stone-800/70 rounded-2xl p-6 md:p-8 w-full max-w-md shadow-2xl">
-      <h2 [ngClass]="sessionToDelete()?.current ? 'text-amber-400' : 'text-red-400'"
-          class="text-2xl font-serif font-bold mb-2">
+  <div
+    class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-stone-950/80 backdrop-blur-sm"
+  >
+    <div
+      class="bg-stone-900 border border-stone-800/70 rounded-2xl p-6 md:p-8 w-full max-w-md shadow-2xl"
+    >
+      <h2
+        [ngClass]="sessionToDelete()?.current ? 'text-amber-400' : 'text-red-400'"
+        class="text-2xl font-serif font-bold mb-2"
+      >
         {{ sessionToDelete()?.current ? 'Logout?' : 'Revoke Session?' }}
       </h2>
       <p class="text-stone-300 mb-2">
         @if (sessionToDelete()?.current) {
-          You are about to <span
-            class="text-amber-400 font-bold">end your current session</span>. You will be logged out immediately.
+          You are about to <span class="text-amber-400 font-bold">end your current session</span>.
+          You will be logged out immediately.
         } @else {
           Are you sure you want to revoke this session? The device will be logged out immediately.
         }
       </p>
       <div class="bg-stone-950 border border-stone-800 rounded-lg p-3 mb-6 mt-4">
-        <p class="text-sm text-stone-200 font-bold">{{ sessionToDelete()?.clientName || 'Unknown Browser' }}</p>
+        <p class="text-sm text-stone-200 font-bold">
+          {{ sessionToDelete()?.clientName || 'Unknown Browser' }}
+        </p>
         <p class="text-xs text-stone-500 mt-1">
           {{ sessionToDelete()?.osName || 'Unknown OS' }} · {{ sessionToDelete()?.ip || '—' }}
           @if (sessionToDelete()?.countryName) {
@@ -494,7 +622,13 @@
           [disabled]="isSaving()"
           [variant]="sessionToDelete()?.current ? 'primary' : 'danger'"
         >
-          {{ isSaving() ? 'Revoking...' : (sessionToDelete()?.current ? 'Logout Now' : 'Revoke Session') }}
+          {{
+            isSaving()
+              ? 'Revoking...'
+              : sessionToDelete()?.current
+                ? 'Logout Now'
+                : 'Revoke Session'
+          }}
         </app-button>
       </div>
     </div>

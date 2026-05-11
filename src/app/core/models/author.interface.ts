@@ -4,6 +4,7 @@ export interface IAuthor {
   readonly avatar: string;
   readonly tagline?: string;
   readonly isVerified?: boolean;
+  readonly canPost?: boolean;
   readonly userId?: string;
 }
 
