@@ -25,11 +25,11 @@ export class StorageService {
    * @returns     A result containing the file ID and its public URL.
    */
   async upload(file: File): Promise<IFileUploadResult> {
-    const result = await this.appwrite.storage.createFile(
-      environment.bucketId,
-      ID.unique(),
-      file
-    );
+    const result = await this.appwrite.storage.createFile({
+      bucketId: environment.bucketId,
+      fileId: ID.unique(),
+      file: file
+    });
 
     return {
       fileId: result.$id,
@@ -43,7 +43,7 @@ export class StorageService {
    * @param fileId  The Appwrite file ID to delete.
    */
   async delete(fileId: string): Promise<void> {
-    await this.appwrite.storage.deleteFile(environment.bucketId, fileId);
+    await this.appwrite.storage.deleteFile({ bucketId: environment.bucketId, fileId: fileId });
   }
 
   /**

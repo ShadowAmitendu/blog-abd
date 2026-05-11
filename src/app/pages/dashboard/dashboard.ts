@@ -3,7 +3,7 @@ import { CommonModule } from '@angular/common';
 import { AuthService } from '../../core/services/auth.service';
 import { ManagePosts } from './components/manage-posts/manage-posts';
 import { SiteContent } from './components/site-content/site-content';
-import { SecuritySettings } from './components/security-settings/security-settings';
+import { SecuritySettings } from '../../shared/components/security-settings/security-settings';
 import { ProfileSettings } from './components/profile-settings/profile-settings';
 import { ManageAuthors } from './components/manage-authors/manage-authors';
 import { Button } from '../../shared/components/button/button';

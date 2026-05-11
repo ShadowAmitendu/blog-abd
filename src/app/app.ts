@@ -32,8 +32,10 @@ export class App {
     ).subscribe((event: any) => {
       const url = event.urlAfterRedirects;
       this.hideNavigation.set(
-        url.includes('/dashboard') || 
-        url.includes('/gatekeeper-access-798x')
+        url.includes('/dashboard') ||
+        url.includes('/gatekeeper-access-798x') ||
+        url.includes('/guest-dashboard') ||
+        url.includes('/post-editor')
       );
     });
   }

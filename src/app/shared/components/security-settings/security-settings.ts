@@ -2,9 +2,9 @@ import { Component, inject, signal, computed, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Models } from 'appwrite';
-import { AuthService } from '../../../../core/services/auth.service';
-import { Button } from '../../../../shared/components/button/button';
-import { FormField } from '../../../../shared/components/form-field/form-field';
+import { AuthService } from '../../../core/services/auth.service';
+import { Button } from '../button/button';
+import { FormField } from '../form-field/form-field';
 
 @Component({
   selector: 'app-security-settings',

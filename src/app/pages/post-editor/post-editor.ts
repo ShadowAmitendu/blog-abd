@@ -59,6 +59,9 @@ export class PostEditor implements OnInit {
   showSuccessModal = signal(false);
   errorMessage = signal('');
 
+  isAdmin = signal(true);
+  isGuestVerified = signal(true);
+
   tagColorOptions = [
     { label: 'Amber (Default)', value: 'border-amber-400/40 text-amber-200 bg-amber-500/10' },
     { label: 'Emerald (Green)', value: 'border-emerald-400/40 text-emerald-200 bg-emerald-500/10' },
@@ -116,6 +119,20 @@ export class PostEditor implements OnInit {
   async ngOnInit() {
     this.setupSlugAutoGeneration();
     this.authorOptions = await this.authorFacade.getAuthors();
+
+    // Determine if user is Admin or Guest Author based on route
+    const currentUrl = this.router.url;
+    if (currentUrl.includes('/guest-dashboard')) {
+      this.isAdmin.set(false);
+      const user = this.auth.currentUser(); // Signal call
+      if (user) {
+        // Force the form to use their name
+        this.postForm.patchValue({ authorName: user.name });
+        // Check if they are manually verified by an admin (i.e. linked to an IAuthor record)
+        const isLinked = this.authorOptions.some(a => a.name.toLowerCase() === user.name.toLowerCase());
+        this.isGuestVerified.set(isLinked);
+      }
+    }
 
     this.postId = this.route.snapshot.paramMap.get('id');
     if (this.postId) {
@@ -353,6 +370,10 @@ export class PostEditor implements OnInit {
 
   async onSave() {
     if (this.postForm.invalid) return;
+    if (!this.isAdmin() && !this.isGuestVerified()) {
+      this.errorMessage.set('Your account is pending manual verification by an admin. You cannot publish yet.');
+      return;
+    }
 
     this.isSaving.set(true);
     try {
@@ -412,6 +433,10 @@ export class PostEditor implements OnInit {
 
   goToDashboard() {
     this.showSuccessModal.set(false);
-    this.router.navigate(['/dashboard']);
+    if (this.isAdmin()) {
+      this.router.navigate(['/dashboard']);
+    } else {
+      this.router.navigate(['/guest-dashboard']);
+    }
   }
 }

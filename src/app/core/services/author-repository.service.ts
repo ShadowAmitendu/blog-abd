@@ -9,28 +9,30 @@ export class AuthorRepository {
   constructor(private readonly appwrite: AppwriteService) {}
 
   async findAll(): Promise<IAuthor[]> {
-    const response = await this.appwrite.databases.listDocuments(
-      environment.databaseId,
-      environment.authorsCollectionId,
-      [Query.limit(100)]
-    );
+    const response = await this.appwrite.databases.listDocuments({
+      databaseId: environment.databaseId,
+      collectionId: environment.authorsCollectionId,
+      queries: [Query.limit(100)]
+    });
     return response.documents.map(doc => ({
       $id: doc.$id,
       name: doc['name'],
-      avatar: doc['avatar']
+      avatar: doc['avatar'],
+      tagline: doc['tagline'] || ''
     }));
   }
 
   async create(payload: ICreateAuthorPayload): Promise<string> {
-    const doc = await this.appwrite.databases.createDocument(
-      environment.databaseId,
-      environment.authorsCollectionId,
-      ID.unique(),
-      {
+    const doc = await this.appwrite.databases.createDocument({
+      databaseId: environment.databaseId,
+      collectionId: environment.authorsCollectionId,
+      documentId: ID.unique(),
+      data: {
         name: payload.name,
-        avatar: payload.avatar || ''
+        avatar: payload.avatar || '',
+        tagline: payload.tagline || ''
       }
-    );
+    });
     return doc.$id;
   }
 
@@ -38,20 +40,21 @@ export class AuthorRepository {
     const data: Record<string, any> = {};
     if (payload.name !== undefined) data['name'] = payload.name;
     if (payload.avatar !== undefined) data['avatar'] = payload.avatar;
+    if (payload.tagline !== undefined) data['tagline'] = payload.tagline;
 
-    await this.appwrite.databases.updateDocument(
-      environment.databaseId,
-      environment.authorsCollectionId,
-      id,
-      data
-    );
+    await this.appwrite.databases.updateDocument({
+      databaseId: environment.databaseId,
+      collectionId: environment.authorsCollectionId,
+      documentId: id,
+      data: data
+    });
   }
 
   async delete(id: string): Promise<void> {
-    await this.appwrite.databases.deleteDocument(
-      environment.databaseId,
-      environment.authorsCollectionId,
-      id
-    );
+    await this.appwrite.databases.deleteDocument({
+      databaseId: environment.databaseId,
+      collectionId: environment.authorsCollectionId,
+      documentId: id
+    });
   }
 }

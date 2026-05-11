@@ -2,7 +2,7 @@
   <!-- ====== MOBILE HEADER ====== -->
   <div class="md:hidden flex items-center justify-between p-4 border-b border-stone-800/70 bg-stone-900/40 z-20 shrink-0 w-full">
     <a 
-      routerLink="/dashboard" 
+      [routerLink]="isAdmin() ? '/dashboard' : '/guest-dashboard'" 
       class="inline-flex items-center gap-2 text-stone-400 hover:text-stone-200 transition-colors font-bold text-xs tracking-widest uppercase"
     >
       <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-4 h-4">
@@ -19,7 +19,7 @@
   <aside class="hidden md:flex w-64 min-w-[256px] border-r border-stone-800/70 bg-stone-900/40 sticky top-0 h-screen p-6 flex-col justify-between shadow-2xl">
     <div>
       <a 
-        routerLink="/dashboard" 
+        [routerLink]="isAdmin() ? '/dashboard' : '/guest-dashboard'" 
         class="inline-flex items-center gap-2 text-stone-400 hover:text-stone-200 transition-colors font-bold text-xs tracking-widest uppercase mb-12"
       >
         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-4 h-4">
@@ -75,6 +75,17 @@
       <div class="w-2 h-2 bg-amber-400 rounded-full"></div>
     </div>
   } @else {
+
+    @if (!isAdmin() && !isGuestVerified()) {
+      <div class="mb-6 bg-amber-500/10 border border-amber-500/20 rounded-xl p-4 flex items-start gap-3">
+        <svg class="h-6 w-6 text-amber-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" /></svg>
+        <div>
+          <h3 class="text-sm font-bold text-amber-400 tracking-widest uppercase mb-1">Account Pending Verification</h3>
+          <p class="text-sm text-stone-300">Your author account must be linked and verified by an administrator before you can publish or save posts. You can write your content, but it cannot be saved yet.</p>
+        </div>
+      </div>
+    }
+
     <div class="bg-stone-900/40 border border-stone-800/70 rounded-2xl p-4 sm:p-6 md:p-8 shadow-2xl">
       <form [formGroup]="postForm" (ngSubmit)="onSave()" class="space-y-5 md:space-y-6">
         <!-- Cover Image Upload -->
@@ -229,24 +240,26 @@
           </label>
         </div>
 
-        <div>
-          <label class="block text-sm text-stone-400 mb-1 font-bold tracking-widest uppercase"
-            >Author</label
-          >
-          <div class="flex items-center gap-4">
-            <img [src]="getSelectedAuthorAvatar()" 
-                 class="w-10 h-10 rounded-full border border-stone-800 object-cover" 
-                 alt="Author Avatar" />
-            <select
-              formControlName="authorName"
-              class="w-full bg-stone-950 border border-stone-800 rounded-lg px-4 py-3 text-stone-200 focus:outline-none focus:border-amber-400/50 cursor-pointer"
+        @if (isAdmin()) {
+          <div>
+            <label class="block text-sm text-stone-400 mb-1 font-bold tracking-widest uppercase"
+              >Author</label
             >
-              @for (author of authorOptions; track author.name) {
-                <option [value]="author.name">{{ author.name }}</option>
-              }
-            </select>
+            <div class="flex items-center gap-4">
+              <img [src]="getSelectedAuthorAvatar()" 
+                   class="w-10 h-10 rounded-full border border-stone-800 object-cover" 
+                   alt="Author Avatar" />
+              <select
+                formControlName="authorName"
+                class="w-full bg-stone-950 border border-stone-800 rounded-lg px-4 py-3 text-stone-200 focus:outline-none focus:border-amber-400/50 cursor-pointer"
+              >
+                @for (author of authorOptions; track author.name) {
+                  <option [value]="author.name">{{ author.name }}</option>
+                }
+              </select>
+            </div>
           </div>
-        </div>
+        }
 
         <app-form-field
           label="Excerpt"
