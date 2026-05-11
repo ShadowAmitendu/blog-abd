@@ -83,6 +83,15 @@ export class GuestAuthorRegister implements OnInit {
       // Sync to public listing for Admin
       await this.authorRepo.syncAccount(userId, name!, email!);
 
+      // Automatically add to the author's table (Admin can verify later)
+      await this.authorRepo.create({
+        name: name!,
+        userId: userId,
+        avatar: '',
+        isVerified: false,
+        canPost: false,
+      });
+
       this.successMsg.set('Account created successfully! Redirecting...');
       setTimeout(() => {
         this.completeLogin(name!);
