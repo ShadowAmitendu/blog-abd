@@ -1,10 +1,13 @@
 <div class="min-h-screen bg-stone-950 font-sans text-stone-200 flex flex-col md:flex-row relative">
   <!-- MOBILE HEADER -->
   <div
-    class="md:hidden flex items-center justify-between p-4 border-b border-stone-800/70 bg-stone-950 sticky top-0 z-40">
+    class="md:hidden flex items-center justify-between p-4 border-b border-stone-800/70 bg-stone-950 sticky top-0 z-40"
+  >
     <div class="flex items-center gap-3">
       <div
-        class="w-8 h-8 rounded-full bg-violet-500 text-white flex items-center justify-center font-bold font-serif text-lg">{{ currentUser()?.name?.charAt(0) || 'G' }}
+        class="w-8 h-8 rounded-full bg-violet-500 text-white flex items-center justify-center font-bold font-serif text-lg"
+      >
+        {{ currentUser()?.name?.charAt(0) || 'G' }}
       </div>
       <div>
         <p class="text-sm font-bold text-stone-200">{{ currentUser()?.name || 'Guest' }}</p>
@@ -13,10 +16,20 @@
     </div>
     <button (click)="isMobileMenuOpen.set(!isMobileMenuOpen())" class="text-stone-300 p-2">
       <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-        <path *ngIf="!isMobileMenuOpen()" d="M4 6h16M4 12h16M4 18h16" stroke-linecap="round" stroke-linejoin="round"
-              stroke-width="2" />
-        <path *ngIf="isMobileMenuOpen()" d="M6 18L18 6M6 6l12 12" stroke-linecap="round" stroke-linejoin="round"
-              stroke-width="2" />
+        <path
+          *ngIf="!isMobileMenuOpen()"
+          d="M4 6h16M4 12h16M4 18h16"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          stroke-width="2"
+        />
+        <path
+          *ngIf="isMobileMenuOpen()"
+          d="M6 18L18 6M6 6l12 12"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          stroke-width="2"
+        />
       </svg>
     </button>
   </div>
@@ -24,70 +37,128 @@
   <!-- SIDEBAR -->
   <nav
     [ngClass]="isMobileMenuOpen() ? 'translate-x-0 bg-stone-950' : '-translate-x-full'"
-    class="w-full md:w-64 bg-stone-900/50 border-r border-stone-800/70 p-6 flex flex-col md:sticky md:top-0 md:h-screen fixed inset-0 z-30 transition-transform duration-300 md:translate-x-0">
+    class="w-full md:w-64 bg-stone-900/50 border-r border-stone-800/70 p-6 flex flex-col md:sticky md:top-0 md:h-screen fixed inset-0 z-30 transition-transform duration-300 md:translate-x-0"
+  >
     <div class="hidden md:flex items-center gap-4 mb-10 pb-6 border-b border-stone-800/70">
       <div
-        class="w-10 h-10 rounded-full bg-violet-500 text-white flex items-center justify-center font-bold font-serif text-xl shadow-lg shadow-violet-500/20">{{ currentUser()?.name?.charAt(0) || 'G' }}
+        class="w-10 h-10 rounded-full bg-violet-500 text-white flex items-center justify-center font-bold font-serif text-xl shadow-lg shadow-violet-500/20"
+      >
+        {{ currentUser()?.name?.charAt(0) || 'G' }}
       </div>
       <div>
-        <p [title]="currentUser()?.name"
-           class="text-sm font-bold text-stone-200 truncate w-32">{{ currentUser()?.name || 'Guest' }}</p>
+        <p [title]="currentUser()?.name" class="text-sm font-bold text-stone-200 truncate w-32">
+          {{ currentUser()?.name || 'Guest' }}
+        </p>
         <p class="text-[10px] text-stone-400 font-mono uppercase tracking-widest">Author Panel</p>
       </div>
     </div>
 
     <nav class="space-y-6 pt-16 md:pt-0 flex-1">
       <div>
-        <h3 class="px-5 text-[10px] font-bold text-stone-500 uppercase tracking-widest mb-3">Content</h3>
+        <h3 class="px-5 text-[10px] font-bold text-stone-500 uppercase tracking-widest mb-3">
+          Content
+        </h3>
         <div class="space-y-1">
-          <button (click)="selectTab('posts')" [class.bg-violet-500]="activeTab() === 'posts'"
-                  [class.hover:bg-stone-800 [class.hover:text-stone-200]="activeTab() !== 'posts'"
-                  [class.text-stone-400]="activeTab() !== 'posts'" [class.text-white]="activeTab() === 'posts'"
-          /50]="activeTab() !== 'posts'"
-          class="w-full flex items-center text-left px-5 py-2.5 rounded-lg transition-colors text-sm font-bold">
-          <svg class="w-5 h-5 mr-3 shrink-0" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
-            <path d="M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 1 13.5 7.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 0 0-9-9Z" stroke-linecap="round"
-                  stroke-linejoin="round" />
-          </svg>
-          My Posts
+          <button
+            (click)="selectTab('posts')"
+            [class.bg-violet-500]="activeTab() === 'posts'"
+            [class.text-white]="activeTab() === 'posts'"
+            [class.text-stone-400]="activeTab() !== 'posts'"
+            [class.hover:text-stone-200]="activeTab() !== 'posts'"
+            [class.hover:bg-stone-800/50]="activeTab() !== 'posts'"
+            class="w-full flex items-center text-left px-5 py-2.5 rounded-lg transition-colors text-sm font-bold"
+          >
+            <svg
+              class="w-5 h-5 mr-3 shrink-0"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+              viewBox="0 0 24 24"
+            >
+              <path
+                d="M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 1 13.5 7.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 0 0-9-9Z"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+            My Posts
           </button>
         </div>
       </div>
       <div>
-        <h3 class="px-5 text-[10px] font-bold text-stone-500 uppercase tracking-widest mb-3">Account</h3>
+        <h3 class="px-5 text-[10px] font-bold text-stone-500 uppercase tracking-widest mb-3">
+          Account
+        </h3>
         <div class="space-y-1">
-          <button (click)="selectTab('profile')" [class.bg-violet-500]="activeTab() === 'profile'"
-                  [class.hover:bg-stone-800 [class.hover:text-stone-200]="activeTab() !== 'profile'"
-                  [class.text-stone-400]="activeTab() !== 'profile'" [class.text-white]="activeTab() === 'profile'"
-          /50]="activeTab() !== 'profile'"
-          class="w-full flex items-center text-left px-5 py-2.5 rounded-lg transition-colors text-sm font-bold">
-          <svg class="w-5 h-5 mr-3 shrink-0" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
-            <path d="M17.982 18.725A7.488 7.488 0 0 0 12 15.75a7.488 7.488 0 0 0-5.982 2.975m11.963 0a9 9 0 1 0-11.963 0m11.963 0A8.966 8.966 0 0 1 12 21a8.966 8.966 0 0 1-5.982-2.275M15 9.75a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" stroke-linecap="round"
-                  stroke-linejoin="round" />
-          </svg>
-          My Profile
+          <button
+            (click)="selectTab('profile')"
+            [class.bg-violet-500]="activeTab() === 'profile'"
+            [class.text-white]="activeTab() === 'profile'"
+            [class.text-stone-400]="activeTab() !== 'profile'"
+            [class.hover:text-stone-200]="activeTab() !== 'profile'"
+            [class.hover:bg-stone-800/50]="activeTab() !== 'profile'"
+            class="w-full flex items-center text-left px-5 py-2.5 rounded-lg transition-colors text-sm font-bold"
+          >
+            <svg
+              class="w-5 h-5 mr-3 shrink-0"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+              viewBox="0 0 24 24"
+            >
+              <path
+                d="M17.982 18.725A7.488 7.488 0 0 0 12 15.75a7.488 7.488 0 0 0-5.982 2.975m11.963 0a9 9 0 1 0-11.963 0m11.963 0A8.966 8.966 0 0 1 12 21a8.966 8.966 0 0 1-5.982-2.275M15 9.75a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+            My Profile
           </button>
-          <button (click)="selectTab('security')" [class.bg-violet-500]="activeTab() === 'security'"
-                  [class.hover:bg-stone-800 [class.hover:text-stone-200]="activeTab() !== 'security'"
-                  [class.text-stone-400]="activeTab() !== 'security'" [class.text-white]="activeTab() === 'security'"
-          /50]="activeTab() !== 'security'"
-          class="w-full flex items-center text-left px-5 py-2.5 rounded-lg transition-colors text-sm font-bold">
-          <svg class="w-5 h-5 mr-3 shrink-0" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
-            <path d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z" stroke-linecap="round"
-                  stroke-linejoin="round" />
-          </svg>
-          Security
+          <button
+            (click)="selectTab('security')"
+            [class.bg-violet-500]="activeTab() === 'security'"
+            [class.text-white]="activeTab() === 'security'"
+            [class.text-stone-400]="activeTab() !== 'security'"
+            [class.hover:text-stone-200]="activeTab() !== 'security'"
+            [class.hover:bg-stone-800/50]="activeTab() !== 'security'"
+            class="w-full flex items-center text-left px-5 py-2.5 rounded-lg transition-colors text-sm font-bold"
+          >
+            <svg
+              class="w-5 h-5 mr-3 shrink-0"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+              viewBox="0 0 24 24"
+            >
+              <path
+                d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+            Security
           </button>
         </div>
       </div>
     </nav>
 
     <div class="mt-auto pt-6 border-t border-stone-800/70">
-      <button (click)="logout()"
-              class="w-full flex items-center text-left px-5 py-3 text-red-400 hover:text-red-300 hover:bg-stone-800/50 rounded-lg transition-colors uppercase tracking-widest text-xs font-bold">
-        <svg class="w-5 h-5 mr-3 shrink-0" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
-          <path d="M15.75 9V5.25A2.25 2.25 0 0 0 13.5 3h-6a2.25 2.25 0 0 0-2.25 2.25v13.5A2.25 2.25 0 0 0 7.5 21h6a2.25 2.25 0 0 0 2.25-2.25V15M12 9l-3 3m0 0 3 3m-3-3h12.75" stroke-linecap="round"
-                stroke-linejoin="round" />
+      <button
+        (click)="logout()"
+        class="w-full flex items-center text-left px-5 py-3 text-red-400 hover:text-red-300 hover:bg-stone-800/50 rounded-lg transition-colors uppercase tracking-widest text-xs font-bold"
+      >
+        <svg
+          class="w-5 h-5 mr-3 shrink-0"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.5"
+          viewBox="0 0 24 24"
+        >
+          <path
+            d="M15.75 9V5.25A2.25 2.25 0 0 0 13.5 3h-6a2.25 2.25 0 0 0-2.25 2.25v13.5A2.25 2.25 0 0 0 7.5 21h6a2.25 2.25 0 0 0 2.25-2.25V15M12 9l-3 3m0 0 3 3m-3-3h12.75"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
         </svg>
         Log Out
       </button>
@@ -99,23 +170,32 @@
     @if (activeTab() === 'posts') {
       <div class="max-w-5xl mx-auto">
         <div
-          class="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-8 border-b border-stone-800/70 pb-6 gap-4">
+          class="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-8 border-b border-stone-800/70 pb-6 gap-4"
+        >
           <div>
             <h1 class="text-3xl font-serif text-stone-100 font-bold">My Posts</h1>
-            <p class="text-stone-400 text-sm mt-1 font-sans">Manage your published articles and drafts.</p>
+            <p class="text-stone-400 text-sm mt-1 font-sans">
+              Manage your published articles and drafts.
+            </p>
           </div>
-          <a class="bg-violet-500 text-white px-5 py-2.5 rounded-lg font-bold text-sm hover:bg-violet-400 transition shadow-lg shadow-violet-500/10 tracking-widest uppercase shrink-0"
-             routerLink="/guest-dashboard/post/new">+
-            New Post</a>
+          <a
+            class="bg-violet-500 text-white px-5 py-2.5 rounded-lg font-bold text-sm hover:bg-violet-400 transition shadow-lg shadow-violet-500/10 tracking-widest uppercase shrink-0"
+            routerLink="/guest-dashboard/post/new"
+            >+ New Post</a
+          >
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 mb-8">
           <div class="bg-stone-900/40 border border-stone-800/70 rounded-2xl p-6">
-            <h3 class="text-sm font-bold text-stone-400 mb-1 uppercase tracking-widest">My Articles</h3>
+            <h3 class="text-sm font-bold text-stone-400 mb-1 uppercase tracking-widest">
+              My Articles
+            </h3>
             <p class="text-4xl font-serif text-violet-400">{{ myPosts().length }}</p>
           </div>
           <div class="bg-stone-900/40 border border-stone-800/70 rounded-2xl p-6">
-            <h3 class="text-sm font-bold text-stone-400 mb-1 uppercase tracking-widest">Total Views</h3>
+            <h3 class="text-sm font-bold text-stone-400 mb-1 uppercase tracking-widest">
+              Total Views
+            </h3>
             <p class="text-4xl font-serif text-violet-400">{{ totalViews() | number }}</p>
           </div>
         </div>
@@ -129,9 +209,11 @@
         } @else if (myPosts().length === 0) {
           <div class="bg-stone-900/30 border border-stone-800/50 p-12 text-center rounded-xl">
             <p class="text-stone-400 mb-4 font-serif text-xl">No posts yet. Start writing!</p>
-            <a class="text-violet-400 hover:text-violet-300 font-bold underline underline-offset-4 tracking-widest uppercase text-sm"
-               routerLink="/guest-dashboard/post/new">Write
-              your first post</a>
+            <a
+              class="text-violet-400 hover:text-violet-300 font-bold underline underline-offset-4 tracking-widest uppercase text-sm"
+              routerLink="/guest-dashboard/post/new"
+              >Write your first post</a
+            >
           </div>
         } @else {
           <!-- MOBILE CARDS -->
@@ -142,16 +224,26 @@
                   {{ post.title }}
                   @if (!post.isPublished) {
                     <span
-                      class="ml-2 inline-flex items-center rounded-md bg-stone-800 px-2 py-0.5 text-[10px] font-bold text-stone-300 ring-1 ring-inset ring-stone-700/50 uppercase tracking-widest align-middle">Draft</span>
+                      class="ml-2 inline-flex items-center rounded-md bg-stone-800 px-2 py-0.5 text-[10px] font-bold text-stone-300 ring-1 ring-inset ring-stone-700/50 uppercase tracking-widest align-middle"
+                      >Draft</span
+                    >
                   }
                 </h3>
                 <div class="flex items-center justify-between pt-3 border-t border-stone-800/50">
-                  <span class="text-xs text-stone-500 font-mono uppercase tracking-wider">{{ post.date }}</span>
+                  <span class="text-xs text-stone-500 font-mono uppercase tracking-wider">{{
+                    post.date
+                  }}</span>
                   <div class="flex items-center gap-4">
-                    <a [routerLink]="['/guest-dashboard/post', post.$id]"
-                       class="text-violet-400 hover:text-violet-300 font-bold uppercase text-xs tracking-widest">Edit</a>
-                    <button (click)="openDeleteModal(post)"
-                            class="text-red-400 hover:text-red-300 font-bold uppercase text-xs tracking-widest">Delete
+                    <a
+                      [routerLink]="['/guest-dashboard/post', post.$id]"
+                      class="text-violet-400 hover:text-violet-300 font-bold uppercase text-xs tracking-widest"
+                      >Edit</a
+                    >
+                    <button
+                      (click)="openDeleteModal(post)"
+                      class="text-red-400 hover:text-red-300 font-bold uppercase text-xs tracking-widest"
+                    >
+                      Delete
                     </button>
                   </div>
                 </div>
@@ -160,37 +252,59 @@
           </div>
           <!-- DESKTOP TABLE -->
           <div
-            class="hidden md:block overflow-x-auto rounded-xl border border-stone-800/70 bg-stone-900/40 shadow-xl shadow-black/20">
+            class="hidden md:block overflow-x-auto rounded-xl border border-stone-800/70 bg-stone-900/40 shadow-xl shadow-black/20"
+          >
             <table class="w-full text-left text-sm text-stone-300">
               <thead class="bg-stone-800/50 text-xs uppercase tracking-widest text-stone-400">
-              <tr>
-                <th class="px-6 py-4">Title</th>
-                <th class="px-6 py-4">Date</th>
-                <th class="px-6 py-4 text-center">Views</th>
-                <th class="px-6 py-4 text-right">Actions</th>
-              </tr>
+                <tr>
+                  <th class="px-6 py-4">Title</th>
+                  <th class="px-6 py-4">Date</th>
+                  <th class="px-6 py-4 text-center">Views</th>
+                  <th class="px-6 py-4 text-right">Actions</th>
+                </tr>
               </thead>
               <tbody class="divide-y divide-stone-800/50">
                 @for (post of myPosts(); track post.$id) {
                   <tr class="hover:bg-stone-800/30 transition-colors">
-                    <td class="px-6 py-4 font-sans font-bold text-base text-stone-200 max-w-xs xl:max-w-md">
+                    <td
+                      class="px-6 py-4 font-sans font-bold text-base text-stone-200 max-w-xs xl:max-w-md"
+                    >
                       <div [title]="post.title" class="truncate">{{ post.title }}</div>
                     </td>
                     <td class="px-6 py-4 text-stone-400 whitespace-nowrap">{{ post.date }}</td>
                     <td class="px-6 py-4 text-center whitespace-nowrap">
                       <span class="inline-flex items-center gap-1.5 text-stone-400">
-                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path
-                          d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.64 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.64 0-8.573-3.007-9.963-7.178z" stroke-linecap="round"
-                          stroke-linejoin="round" /><path
-                          d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" stroke-linecap="round" stroke-linejoin="round" /></svg>
+                        <svg
+                          class="w-3.5 h-3.5"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="2"
+                          viewBox="0 0 24 24"
+                        >
+                          <path
+                            d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.64 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.64 0-8.573-3.007-9.963-7.178z"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                          />
+                          <path
+                            d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                          />
+                        </svg>
                         {{ viewCounts().get(post.slug) || 0 | number }}
                       </span>
                     </td>
                     <td class="px-6 py-4 text-right space-x-4 whitespace-nowrap">
-                      <a [routerLink]="['/guest-dashboard/post', post.$id]"
-                         class="text-violet-400 hover:text-violet-300 transition font-bold tracking-widest uppercase text-xs inline-block">Edit</a>
-                      <button (click)="openDeleteModal(post)"
-                              class="text-red-400 hover:text-red-300 transition font-bold tracking-widest uppercase text-xs">
+                      <a
+                        [routerLink]="['/guest-dashboard/post', post.$id]"
+                        class="text-violet-400 hover:text-violet-300 transition font-bold tracking-widest uppercase text-xs inline-block"
+                        >Edit</a
+                      >
+                      <button
+                        (click)="openDeleteModal(post)"
+                        class="text-red-400 hover:text-red-300 transition font-bold tracking-widest uppercase text-xs"
+                      >
                         Delete
                       </button>
                     </td>
@@ -207,14 +321,22 @@
       <div class="max-w-2xl mx-auto space-y-10">
         <div class="border-b border-stone-800/70 pb-6">
           <h1 class="text-3xl font-serif text-stone-100 font-bold">My Profile</h1>
-          <p class="text-stone-400 text-sm mt-1 font-sans">Update your display name and password.</p>
+          <p class="text-stone-400 text-sm mt-1 font-sans">
+            Update your display name and password.
+          </p>
         </div>
-        <div class="bg-stone-900/40 border border-stone-800/70 rounded-2xl p-6 flex items-center gap-6">
+        <div
+          class="bg-stone-900/40 border border-stone-800/70 rounded-2xl p-6 flex items-center gap-6"
+        >
           <div
-            class="w-14 h-14 rounded-full bg-violet-500 text-white flex items-center justify-center font-bold font-serif text-2xl shadow-lg shadow-violet-500/20 shrink-0">{{ currentUser()?.name?.charAt(0) || 'G' }}
+            class="w-14 h-14 rounded-full bg-violet-500 text-white flex items-center justify-center font-bold font-serif text-2xl shadow-lg shadow-violet-500/20 shrink-0"
+          >
+            {{ currentUser()?.name?.charAt(0) || 'G' }}
           </div>
           <div>
-            <p class="text-lg font-bold text-stone-100">{{ currentUser()?.name || 'Guest Author' }}</p>
+            <p class="text-lg font-bold text-stone-100">
+              {{ currentUser()?.name || 'Guest Author' }}
+            </p>
             <p class="text-sm text-stone-400 font-mono">{{ currentUser()?.email }}</p>
           </div>
         </div>
@@ -222,15 +344,37 @@
         <div class="bg-stone-900/40 border border-stone-800/70 rounded-2xl p-6">
           <h2 class="text-lg font-serif text-stone-100 font-bold mb-6">Display Name</h2>
           @if (profileMsg()) {
-            <div [class.bg-emerald-500
-                 class="mb-4 rounded-xl border p-3 text-sm"/10]="profileMsg()?.type === 'success'" [class.border-emerald-500/20]="profileMsg()?.type === 'success'" [class.text-emerald-300]="profileMsg()?.type === 'success'" [class.bg-red-500/10]="profileMsg()?.type === 'error'" [class.border-red-500/20]="profileMsg()?.type === 'error'" [class.text-red-300]="profileMsg()?.type === 'error'">{{ profileMsg()?.text }}</div>
+            <div
+              class="mb-4 rounded-xl border p-3 text-sm"
+              [class.bg-emerald-500/10]="profileMsg()?.type === 'success'"
+              [class.border-emerald-500/20]="profileMsg()?.type === 'success'"
+              [class.text-emerald-300]="profileMsg()?.type === 'success'"
+              [class.bg-red-500/10]="profileMsg()?.type === 'error'"
+              [class.border-red-500/20]="profileMsg()?.type === 'error'"
+              [class.text-red-300]="profileMsg()?.type === 'error'"
+            >
+              {{ profileMsg()?.text }}
+            </div>
           }
-          <form (ngSubmit)="onUpdateName()" [formGroup]="profileForm" class="flex flex-col sm:flex-row gap-4">
-            <app-form-field class="flex-1" fieldId="guestProfileName" formControlName="name"
-                            label="Name" placeholder="Your display name"></app-form-field>
+          <form
+            (ngSubmit)="onUpdateName()"
+            [formGroup]="profileForm"
+            class="flex flex-col sm:flex-row gap-4"
+          >
+            <app-form-field
+              class="flex-1"
+              fieldId="guestProfileName"
+              formControlName="name"
+              label="Name"
+              placeholder="Your display name"
+            ></app-form-field>
             <div class="sm:pt-7">
-              <app-button [disabled]="profileForm.invalid || isSaving()" customClass="!bg-violet-500 !text-white hover:!bg-violet-400" type="submit"
-                          variant="primary">{{ isSaving() ? 'Saving...' : 'Update' }}
+              <app-button
+                [disabled]="profileForm.invalid || isSaving()"
+                customClass="!bg-violet-500 !text-white hover:!bg-violet-400"
+                type="submit"
+                variant="primary"
+                >{{ isSaving() ? 'Saving...' : 'Update' }}
               </app-button>
             </div>
           </form>
@@ -250,35 +394,60 @@
           <p class="text-stone-400 text-sm mt-1 font-sans">Manage account verification and 2FA.</p>
         </div>
 
-
         <!-- Account Verification -->
         <div class="bg-stone-900/40 border border-stone-800/70 rounded-2xl p-6">
           <h2 class="text-lg font-serif text-stone-100 font-bold mb-2">Author Verification</h2>
           <p class="text-sm text-stone-400 mb-6 leading-relaxed">
-            Guest authors must have their account manually verified and linked by an administrator before they can
-            publish posts.
+            Guest authors must have their account manually verified and linked by an administrator
+            before they can publish posts.
           </p>
           <div class="flex items-center gap-3">
             @if (isManuallyVerified()) {
-              <div class="flex items-center justify-center w-10 h-10 rounded-full bg-emerald-500/20 text-emerald-400">
-                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                  <path d="M9 12.75L11.25 15 15 9.75M21 12c0 1.268-.63 2.39-1.593 3.068a3.745 3.745 0 01-1.043 3.296 3.745 3.745 0 01-3.296 1.043A3.745 3.745 0 0112 21c-1.268 0-2.39-.63-3.068-1.593a3.746 3.746 0 01-3.296-1.043 3.745 3.745 0 01-1.043-3.296A3.745 3.745 0 013 12c0-1.268.63-2.39 1.593-3.068a3.745 3.745 0 011.043-3.296 3.746 3.746 0 013.296-1.043A3.746 3.746 0 0112 3c1.268 0 2.39.63 3.068 1.593a3.746 3.746 0 013.296 1.043 3.746 3.746 0 011.043 3.296A3.745 3.745 0 0121 12z" stroke-linecap="round"
-                        stroke-linejoin="round" />
+              <div
+                class="flex items-center justify-center w-10 h-10 rounded-full bg-emerald-500/20 text-emerald-400"
+              >
+                <svg
+                  class="w-6 h-6"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    d="M9 12.75L11.25 15 15 9.75M21 12c0 1.268-.63 2.39-1.593 3.068a3.745 3.745 0 01-1.043 3.296 3.745 3.745 0 01-3.296 1.043A3.745 3.745 0 0112 21c-1.268 0-2.39-.63-3.068-1.593a3.746 3.746 0 01-3.296-1.043 3.745 3.745 0 01-1.043-3.296A3.745 3.745 0 013 12c0-1.268.63-2.39 1.593-3.068a3.745 3.745 0 011.043-3.296 3.746 3.746 0 013.296-1.043A3.746 3.746 0 0112 3c1.268 0 2.39.63 3.068 1.593a3.746 3.746 0 013.296 1.043 3.746 3.746 0 011.043 3.296A3.745 3.745 0 0121 12z"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
                 </svg>
               </div>
               <div>
-                <p class="font-bold text-emerald-400 tracking-widest uppercase text-sm">Verified Account</p>
+                <p class="font-bold text-emerald-400 tracking-widest uppercase text-sm">
+                  Verified Account
+                </p>
                 <p class="text-xs text-stone-500">You are approved to write and publish.</p>
               </div>
             } @else {
-              <div class="flex items-center justify-center w-10 h-10 rounded-full bg-amber-500/20 text-amber-400">
-                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                  <path d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" stroke-linecap="round"
-                        stroke-linejoin="round" />
+              <div
+                class="flex items-center justify-center w-10 h-10 rounded-full bg-amber-500/20 text-amber-400"
+              >
+                <svg
+                  class="w-6 h-6"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
                 </svg>
               </div>
               <div>
-                <p class="font-bold text-amber-400 tracking-widest uppercase text-sm">Pending Verification</p>
+                <p class="font-bold text-amber-400 tracking-widest uppercase text-sm">
+                  Pending Verification
+                </p>
                 <p class="text-xs text-stone-500">Please wait for an admin to link your account.</p>
               </div>
             }
@@ -293,15 +462,23 @@
 </div>
 
 @if (isDeleteModalOpen()) {
-  <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-stone-950/80 backdrop-blur-sm">
-    <div class="bg-stone-900 border border-stone-800/70 rounded-2xl p-6 md:p-8 w-full max-w-md shadow-2xl">
+  <div
+    class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-stone-950/80 backdrop-blur-sm"
+  >
+    <div
+      class="bg-stone-900 border border-stone-800/70 rounded-2xl p-6 md:p-8 w-full max-w-md shadow-2xl"
+    >
       <h2 class="text-2xl font-serif text-red-400 font-bold mb-2">Delete Post?</h2>
-      <p class="text-stone-300 mb-6">Are you sure you want to delete "<span
-        class="text-stone-100 font-serif">{{ postToDelete()?.title }}</span>"? This action cannot be undone.</p>
+      <p class="text-stone-300 mb-6">
+        Are you sure you want to delete "<span class="text-stone-100 font-serif">{{
+          postToDelete()?.title
+        }}</span
+        >"? This action cannot be undone.
+      </p>
       <div class="flex items-center justify-end gap-3">
         <app-button (btnClick)="closeDeleteModal()" variant="ghost">Cancel</app-button>
-        <app-button (btnClick)="confirmDelete()" [disabled]="isDeleting()"
-                    variant="danger">{{ isDeleting() ? 'Deleting...' : 'Delete Permanently' }}
+        <app-button (btnClick)="confirmDelete()" [disabled]="isDeleting()" variant="danger"
+          >{{ isDeleting() ? 'Deleting...' : 'Delete Permanently' }}
         </app-button>
       </div>
     </div>
