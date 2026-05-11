@@ -74,14 +74,14 @@ export class GuestAuthorRegister implements OnInit {
         name: name!,
       });
 
-      // Sync to public listing for Admin
-      await this.authorRepo.syncAccount(userId, name!, email!);
-
-      // Auto-login after signup
+      // Auto-login after signup to gain permissions for DB writes
       await this.appwrite.account.createEmailPasswordSession({
         email: email!,
         password: password!,
       });
+
+      // Sync to public listing for Admin
+      await this.authorRepo.syncAccount(userId, name!, email!);
 
       this.successMsg.set('Account created successfully! Redirecting...');
       setTimeout(() => {

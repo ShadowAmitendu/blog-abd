@@ -70,17 +70,20 @@ export const routes: Routes = [
   { 
     path: 'guest-dashboard', 
     loadComponent: () => import('./pages/guest-dashboard/guest-dashboard').then(m => m.GuestDashboard), 
-    title: 'Author Dashboard' 
+    title: 'Author Dashboard',
+    canActivate: [authGuard]
   },
   { 
     path: 'guest-dashboard/post/new', 
     loadComponent: () => import('./pages/post-editor/post-editor').then(m => m.PostEditor), 
-    title: 'New Post' 
+    title: 'New Post',
+    canActivate: [authGuard]
   },
   { 
     path: 'guest-dashboard/post/:id', 
     loadComponent: () => import('./pages/post-editor/post-editor').then(m => m.PostEditor), 
-    title: 'Edit Post' 
+    title: 'Edit Post',
+    canActivate: [authGuard]
   },
   { 
     path: '**', 
