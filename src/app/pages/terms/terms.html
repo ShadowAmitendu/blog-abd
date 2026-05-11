@@ -1,0 +1,62 @@
+<main class="flex-1">
+  <section class="max-w-4xl mx-auto px-6 lg:px-8 py-16 lg:py-20 space-y-10">
+    <div class="space-y-3">
+      <p class="text-[10px] text-stone-500 font-bold uppercase tracking-[0.3em]">Legal</p>
+      <h1 class="text-3xl sm:text-4xl font-serif font-bold text-stone-100">Terms and Conditions</h1>
+      <p class="text-xs text-stone-500">Last updated: May 11, 2026</p>
+    </div>
+
+    <div class="space-y-6 text-sm sm:text-base text-stone-300 leading-relaxed">
+      <p>
+        Welcome to {{ siteName }}. By accessing or using this site, you agree to these terms and
+        conditions.
+      </p>
+
+      <div class="space-y-2">
+        <h2 class="text-lg font-bold text-stone-100">Use of the Site</h2>
+        <ul class="list-disc pl-5 space-y-2 text-stone-400">
+          <li>Use the site for lawful purposes only.</li>
+          <li>Do not attempt to disrupt, reverse engineer, or compromise the site.</li>
+          <li>Respect intellectual property and content ownership.</li>
+        </ul>
+      </div>
+
+      <div class="space-y-2">
+        <h2 class="text-lg font-bold text-stone-100">Content</h2>
+        <p>
+          Content on this site is provided for informational purposes. We may update, remove, or
+          change content at any time without notice.
+        </p>
+      </div>
+
+      <div class="space-y-2">
+        <h2 class="text-lg font-bold text-stone-100">Third-Party Links</h2>
+        <p>
+          The site may include links to external websites. We are not responsible for their content,
+          availability, or practices.
+        </p>
+      </div>
+
+      <div class="space-y-2">
+        <h2 class="text-lg font-bold text-stone-100">Disclaimer</h2>
+        <p>
+          The site is provided "as is" without warranties of any kind, express or implied. We do not
+          guarantee availability, accuracy, or fitness for a particular purpose.
+        </p>
+      </div>
+
+      <div class="space-y-2">
+        <h2 class="text-lg font-bold text-stone-100">Contact</h2>
+        <p>
+          If you have questions about these terms, contact us at
+          <a
+            [href]="'mailto:' + (config()?.contactEmail || 'hello@example.com')"
+            class="text-amber-400 hover:text-amber-300 transition underline underline-offset-4"
+          >
+            {{ config()?.contactEmail || 'hello@example.com' }} </a
+          >.
+        </p>
+      </div>
+    </div>
+  </section>
+</main>

@@ -1,6 +1,6 @@
 import { Routes } from '@angular/router';
-import { Home } from './pages/home/home';
 import { authGuard } from './core/guards/auth.guard';
+import { Home } from './pages/home/home';
 
 /**
  * Application route table.
@@ -14,80 +14,95 @@ import { authGuard } from './core/guards/auth.guard';
  */
 export const routes: Routes = [
   { path: '', component: Home, pathMatch: 'full', title: 'Home' },
-  { 
-    path: 'about', 
-    loadComponent: () => import('./pages/about/about').then(m => m.About), 
-    title: 'About' 
+  {
+    path: 'about',
+    loadComponent: () => import('./pages/about/about').then((m) => m.About),
+    title: 'About',
   },
-  { 
-    path: 'blog', 
-    loadComponent: () => import('./pages/blog/blog').then(m => m.Blog), 
-    pathMatch: 'full', 
-    title: 'Blog' 
+  {
+    path: 'terms',
+    loadComponent: () => import('./pages/terms/terms').then((m) => m.Terms),
+    title: 'Terms and Conditions',
   },
-  { 
-    path: 'blog/:slug', 
-    loadComponent: () => import('./pages/blog-post/blog-post').then(m => m.BlogPostPage) 
+  {
+    path: 'privacy',
+    loadComponent: () => import('./pages/privacy/privacy').then((m) => m.Privacy),
+    title: 'Privacy Policy',
   },
-  { 
-    path: 'gatekeeper-access-798x', 
-    loadComponent: () => import('./pages/login/login').then(m => m.Login), 
-    title: 'Portal' 
+  {
+    path: 'blog',
+    loadComponent: () => import('./pages/blog/blog').then((m) => m.Blog),
+    pathMatch: 'full',
+    title: 'Blog',
   },
-  { 
-    path: 'dashboard', 
-    loadComponent: () => import('./pages/dashboard/dashboard').then(m => m.Dashboard), 
-    title: 'Dashboard', 
-    canActivate: [authGuard] 
+  {
+    path: 'blog/:slug',
+    loadComponent: () => import('./pages/blog-post/blog-post').then((m) => m.BlogPostPage),
+  },
+  {
+    path: 'gatekeeper-access-798x',
+    loadComponent: () => import('./pages/login/login').then((m) => m.Login),
+    title: 'Portal',
+  },
+  {
+    path: 'dashboard',
+    loadComponent: () => import('./pages/dashboard/dashboard').then((m) => m.Dashboard),
+    title: 'Dashboard',
+    canActivate: [authGuard],
   },
   {
     path: 'dashboard/post/new',
-    loadComponent: () => import('./pages/post-editor/post-editor').then(m => m.PostEditor),
+    loadComponent: () => import('./pages/post-editor/post-editor').then((m) => m.PostEditor),
     title: 'New Post',
     canActivate: [authGuard],
   },
   {
     path: 'dashboard/post/:id',
-    loadComponent: () => import('./pages/post-editor/post-editor').then(m => m.PostEditor),
+    loadComponent: () => import('./pages/post-editor/post-editor').then((m) => m.PostEditor),
     title: 'Edit Post',
     canActivate: [authGuard],
   },
-  { 
-    path: 'author/register', 
-    loadComponent: () => import('./pages/guest-author-register/guest-author-register').then(m => m.GuestAuthorRegister), 
-    title: 'Author Registration' 
+  {
+    path: 'author/register',
+    loadComponent: () =>
+      import('./pages/guest-author-register/guest-author-register').then(
+        (m) => m.GuestAuthorRegister,
+      ),
+    title: 'Author Registration',
   },
   {
     path: 'author/verify',
-    loadComponent: () => import('./pages/verify-email/verify-email').then(m => m.VerifyEmail),
-    title: 'Email Verification'
+    loadComponent: () => import('./pages/verify-email/verify-email').then((m) => m.VerifyEmail),
+    title: 'Email Verification',
   },
-  { 
-    path: 'author/login', 
-    loadComponent: () => import('./pages/guest-author-login/guest-author-login').then(m => m.GuestAuthorLogin), 
-    title: 'Author Portal' 
+  {
+    path: 'author/login',
+    loadComponent: () =>
+      import('./pages/guest-author-login/guest-author-login').then((m) => m.GuestAuthorLogin),
+    title: 'Author Portal',
   },
-  { 
-    path: 'guest-dashboard', 
-    loadComponent: () => import('./pages/guest-dashboard/guest-dashboard').then(m => m.GuestDashboard), 
+  {
+    path: 'guest-dashboard',
+    loadComponent: () =>
+      import('./pages/guest-dashboard/guest-dashboard').then((m) => m.GuestDashboard),
     title: 'Author Dashboard',
-    canActivate: [authGuard]
+    canActivate: [authGuard],
   },
-  { 
-    path: 'guest-dashboard/post/new', 
-    loadComponent: () => import('./pages/post-editor/post-editor').then(m => m.PostEditor), 
+  {
+    path: 'guest-dashboard/post/new',
+    loadComponent: () => import('./pages/post-editor/post-editor').then((m) => m.PostEditor),
     title: 'New Post',
-    canActivate: [authGuard]
+    canActivate: [authGuard],
   },
-  { 
-    path: 'guest-dashboard/post/:id', 
-    loadComponent: () => import('./pages/post-editor/post-editor').then(m => m.PostEditor), 
+  {
+    path: 'guest-dashboard/post/:id',
+    loadComponent: () => import('./pages/post-editor/post-editor').then((m) => m.PostEditor),
     title: 'Edit Post',
-    canActivate: [authGuard]
+    canActivate: [authGuard],
   },
-  { 
-    path: '**', 
-    loadComponent: () => import('./pages/not-found/not-found').then(m => m.NotFound), 
-    title: 'Page Not Found' 
+  {
+    path: '**',
+    loadComponent: () => import('./pages/not-found/not-found').then((m) => m.NotFound),
+    title: 'Page Not Found',
   },
 ];

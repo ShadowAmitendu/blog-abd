@@ -34,9 +34,6 @@ export class Header {
     { label: 'About', path: '/about' },
   ];
 
-  /** Public entry point for guest authors. */
-  authorPortalLink = { label: 'Author Portal', path: '/author/login' };
-
   ngOnInit(): void {}
 
   @HostListener('window:scroll', [])

@@ -27,5 +27,7 @@ export class Footer {
     { label: 'Home', path: '/' },
     { label: 'Blog', path: '/blog' },
     { label: 'About', path: '/about' },
+    { label: 'Terms', path: '/terms' },
+    { label: 'Privacy', path: '/privacy' },
   ];
 }
