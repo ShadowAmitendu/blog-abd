@@ -3,6 +3,8 @@ export interface IAuthor {
   readonly name: string;
   readonly avatar: string;
   readonly tagline?: string;
+  readonly isVerified?: boolean;
+  readonly userId?: string;
 }
 
 export type ICreateAuthorPayload = Omit<IAuthor, '$id'>;

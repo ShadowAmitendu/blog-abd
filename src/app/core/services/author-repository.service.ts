@@ -19,6 +19,8 @@ export class AuthorRepository {
       name: doc['name'],
       avatar: doc['avatar'],
       tagline: doc['tagline'] || '',
+      isVerified: doc['isVerified'] || false,
+      userId: doc['userId'] || '',
     }));
   }
 
@@ -31,6 +33,8 @@ export class AuthorRepository {
         name: payload.name,
         avatar: payload.avatar || '',
         tagline: payload.tagline || '',
+        isVerified: payload.isVerified || false,
+        userId: payload.userId || '',
       },
     });
     return doc.$id;
@@ -41,6 +45,8 @@ export class AuthorRepository {
     if (payload.name !== undefined) data['name'] = payload.name;
     if (payload.avatar !== undefined) data['avatar'] = payload.avatar;
     if (payload.tagline !== undefined) data['tagline'] = payload.tagline;
+    if (payload.isVerified !== undefined) data['isVerified'] = payload.isVerified;
+    if (payload.userId !== undefined) data['userId'] = payload.userId;
 
     await this.appwrite.databases.updateDocument({
       databaseId: environment.databaseId,

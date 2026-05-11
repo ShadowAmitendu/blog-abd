@@ -46,7 +46,11 @@ export class GuestDashboard implements OnInit {
   viewCounts = signal<Map<string, number>>(new Map());
   totalViews = computed(() => {
     let total = 0;
-    for (const count of this.viewCounts().values()) total += count;
+    const mine = this.myPosts();
+    const counts = this.viewCounts();
+    for (const post of mine) {
+      total += counts.get(post.slug) || 0;
+    }
     return total;
   });
   profileMsg = signal<{ type: 'success' | 'error'; text: string } | null>(null);
@@ -70,11 +74,10 @@ export class GuestDashboard implements OnInit {
       this.currentUser.set(user);
       this.profileForm.patchValue({ name: user.name });
 
-      // Check if admin has manually verified this user in Appwrite Auth
-      const isVerified =
-        user.emailVerification ||
-        (user.labels && (user.labels.includes('verified') || user.labels.includes('author')));
-      this.isManuallyVerified.set(isVerified);
+      // Check if admin has manually verified this author in the database
+      const authors = await this.authorFacade.getAuthors();
+      const authorRecord = authors.find(a => a.userId === user.$id);
+      this.isManuallyVerified.set(authorRecord?.isVerified || false);
     } catch {
       this.router.navigate(['/']);
       return;

@@ -26,6 +26,8 @@ export class ManageAuthors implements OnInit {
     name: ['', Validators.required],
     avatar: [''],
     tagline: [''],
+    isVerified: [false],
+    userId: [''],
   });
 
   async ngOnInit() {
@@ -35,7 +37,7 @@ export class ManageAuthors implements OnInit {
   async loadAuthors() {
     this.isAuthorsLoading.set(true);
     try {
-      const authors = await this.authorFacade.getAuthors();
+      const authors = await this.authorFacade.getAuthors(true);
       this.authorsList.set(authors);
     } catch (error) {
       console.error(error);
@@ -52,9 +54,11 @@ export class ManageAuthors implements OnInit {
         name: author.name,
         avatar: author.avatar,
         tagline: author.tagline || '',
+        isVerified: author.isVerified || false,
+        userId: author.userId || '',
       });
     } else {
-      this.authorForm.reset();
+      this.authorForm.reset({ isVerified: false, userId: '' });
     }
     this.isAuthorModalOpen.set(true);
   }
@@ -75,12 +79,16 @@ export class ManageAuthors implements OnInit {
           name: val.name!,
           avatar: val.avatar || '',
           tagline: val.tagline || '',
+          isVerified: val.isVerified || false,
+          userId: val.userId || '',
         });
       } else {
         await this.authorFacade.createAuthor({
           name: val.name!,
           avatar: val.avatar || '',
           tagline: val.tagline || '',
+          isVerified: val.isVerified || false,
+          userId: val.userId || '',
         });
       }
       this.closeAuthorModal();

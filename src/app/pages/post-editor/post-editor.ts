@@ -129,10 +129,9 @@ export class PostEditor implements OnInit {
       if (user) {
         // Force the form to use their name
         this.postForm.patchValue({ authorName: user.name });
-        // Check if admin has manually verified this user in Appwrite Auth
-        const isVerified =
-          user.emailVerification ||
-          (user.labels && (user.labels.includes('verified') || user.labels.includes('author')));
+        // Check if admin has manually verified this author in the database
+        const authorRecord = this.authorOptions.find(a => a.userId === user.$id);
+        const isVerified = authorRecord?.isVerified || false;
         this.isGuestVerified.set(isVerified);
       }
     }
