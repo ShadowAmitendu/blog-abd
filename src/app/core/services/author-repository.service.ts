@@ -29,7 +29,7 @@ export class AuthorRepository {
     const doc = await this.appwrite.databases.createDocument(
       environment.databaseId,
       environment.authorsCollectionId,
-      ID.unique(),
+      payload.userId || ID.unique(),
       {
         name: payload.name,
         avatar: payload.avatar || '',
@@ -85,7 +85,7 @@ export class AuthorRepository {
       await this.appwrite.databases.createDocument(
         environment.databaseId,
         environment.accountsCollectionId,
-        ID.unique(),
+        userId || ID.unique(),
         { userId, name, email },
       );
     } catch (e) {

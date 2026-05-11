@@ -21,8 +21,8 @@ export const authGuard: CanActivateFn = async (route, state) => {
     return router.parseUrl('/gatekeeper-access-798x');
   }
 
-  const prefs = user.prefs as Record<string, any>;
-  const isAdmin = user.$id === environment.userId || prefs?.['isAdmin'] === true || user.labels?.includes('admin');
+  // Check if the user has the 'admin' label
+  const isAdmin = user.labels?.includes('admin');
 
   if (state.url.startsWith('/dashboard')) {
     return isAdmin ? true : router.parseUrl('/guest-dashboard');
