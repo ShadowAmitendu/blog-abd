@@ -3,9 +3,11 @@
   <div class="relative overflow-hidden rounded-3xl bg-stone-900 border border-stone-800 p-8 md:p-12 shadow-2xl">
     <div class="relative z-10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-8">
       <div>
-        <h1 class="text-4xl font-serif font-bold text-stone-100 tracking-tight mb-4">Site <span class="text-stone-500">Architecture</span></h1>
+        <h1 class="text-4xl font-serif font-bold text-stone-100 tracking-tight mb-4">Site <span class="text-stone-500">Architecture</span>
+        </h1>
         <p class="text-stone-400 text-sm max-w-md leading-relaxed">
-          Configure the public-facing elements of your digital portfolio. Manage hero sections, bio data, and communication endpoints.
+          Configure the public-facing elements of your digital portfolio. Manage hero sections, bio data, and
+          communication endpoints.
         </p>
       </div>
       <button
@@ -17,7 +19,8 @@
           <svg class="animate-spin -ml-1 mr-2 h-4 w-4 text-stone-900 inline" fill="none"
                viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
             <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-            <path class="opacity-75" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+            <path class="opacity-75"
+                  d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
                   fill="currentColor"></path>
           </svg>
           Syncing...
@@ -46,10 +49,16 @@
   <form [formGroup]="configForm" class="space-y-8">
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
       <!-- HERO / HOME CARD -->
-      <div class="bg-stone-900/40 backdrop-blur-md border border-stone-800 rounded-3xl p-8 shadow-xl group hover:border-stone-700 transition-all duration-500">
+      <div
+        class="bg-stone-900/40 backdrop-blur-md border border-stone-800 rounded-3xl p-8 shadow-xl group hover:border-stone-700 transition-all duration-500">
         <div class="flex items-center gap-4 mb-10">
-          <div class="p-3 bg-stone-800 text-stone-300 rounded-2xl border border-stone-700 group-hover:scale-110 transition-transform">
-            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path d="m2.25 12 8.954-8.955c.44-.439 1.152-.439 1.591 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75M8.25 21h8.25" stroke-linecap="round" stroke-linejoin="round" /></svg>
+          <div
+            class="p-3 bg-stone-800 text-stone-300 rounded-2xl border border-stone-700 group-hover:scale-110 transition-transform">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+              <path
+                d="m2.25 12 8.954-8.955c.44-.439 1.152-.439 1.591 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75M8.25 21h8.25"
+                stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
           </div>
           <div>
             <h2 class="text-2xl font-bold text-stone-100">Hero Section</h2>
@@ -58,36 +67,46 @@
         </div>
 
         <div class="space-y-8">
-          <app-form-field fieldId="heroTitle" formControlName="heroTitle" label="Identity Title" placeholder="Your Name or Brand"></app-form-field>
-          <app-form-field [rows]="3" fieldId="heroSubtitle" formControlName="heroSubtitle" label="Tagline / Manifesto" type="textarea" placeholder="Describe your mission..."></app-form-field>
-          
-          <div class="flex items-center justify-between p-5 bg-stone-950/50 rounded-2xl border border-stone-800 group/toggle">
-            <label class="text-xs font-bold text-stone-400 uppercase tracking-widest cursor-pointer" for="availableForWork">Available for Work</label>
-            <button 
-              type="button"
+          <app-form-field fieldId="heroTitle" formControlName="heroTitle" label="Identity Title"
+                          placeholder="Your Name or Brand"></app-form-field>
+          <app-form-field [rows]="3" fieldId="heroSubtitle" formControlName="heroSubtitle" label="Tagline / Manifesto"
+                          placeholder="Describe your mission..." type="textarea"></app-form-field>
+
+          <div
+            class="flex items-center justify-between p-5 bg-stone-950/50 rounded-2xl border border-stone-800 group/toggle">
+            <label class="text-xs font-bold text-stone-400 uppercase tracking-widest cursor-pointer"
+                   for="availableForWork">Available for Work</label>
+            <button
               (click)="configForm.patchValue({ availableForWork: !configForm.value.availableForWork })"
               [class.bg-stone-100]="configForm.value.availableForWork"
               [class.bg-stone-800]="!configForm.value.availableForWork"
               class="w-10 h-5 rounded-full relative transition-colors duration-200 focus:outline-none"
+              type="button"
             >
-              <div 
-                [class.translate-x-5]="configForm.value.availableForWork"
-                [class.translate-x-1]="!configForm.value.availableForWork"
-                [class.bg-stone-950]="configForm.value.availableForWork"
+              <div
                 [class.bg-stone-500]="!configForm.value.availableForWork"
+                [class.bg-stone-950]="configForm.value.availableForWork"
+                [class.translate-x-1]="!configForm.value.availableForWork"
+                [class.translate-x-5]="configForm.value.availableForWork"
                 class="absolute top-1 w-3 h-3 rounded-full transition-transform duration-200"
               ></div>
             </button>
-            <input type="checkbox" formControlName="availableForWork" id="availableForWork" class="hidden" />
+            <input class="hidden" formControlName="availableForWork" id="availableForWork" type="checkbox" />
           </div>
         </div>
       </div>
 
       <!-- ABOUT ME CARD -->
-      <div class="bg-stone-900/40 backdrop-blur-md border border-stone-800 rounded-3xl p-8 shadow-xl group hover:border-stone-700 transition-all duration-500">
+      <div
+        class="bg-stone-900/40 backdrop-blur-md border border-stone-800 rounded-3xl p-8 shadow-xl group hover:border-stone-700 transition-all duration-500">
         <div class="flex items-center gap-4 mb-10">
-          <div class="p-3 bg-stone-800 text-stone-300 rounded-2xl border border-stone-700 group-hover:scale-110 transition-transform">
-            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0A17.933 17.933 0 0 1 12 21.75c-2.676 0-5.216-.584-7.499-1.632Z" stroke-linecap="round" stroke-linejoin="round" /></svg>
+          <div
+            class="p-3 bg-stone-800 text-stone-300 rounded-2xl border border-stone-700 group-hover:scale-110 transition-transform">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+              <path
+                d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0A17.933 17.933 0 0 1 12 21.75c-2.676 0-5.216-.584-7.499-1.632Z"
+                stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
           </div>
           <div>
             <h2 class="text-2xl font-bold text-stone-100">Biography</h2>
@@ -100,24 +119,31 @@
             [rows]="9"
             fieldId="aboutText"
             formControlName="aboutText"
-            label="Root Biography Text"
-            type="textarea"
-            placeholder="Share your story..."
             inputClass="text-sm leading-relaxed"
+            label="Root Biography Text"
+            placeholder="Share your story..."
+            type="textarea"
           ></app-form-field>
         </div>
       </div>
     </div>
 
     <!-- CONTACT INFRASTRUCTURE CARD -->
-    <div class="bg-stone-900/40 backdrop-blur-md border border-stone-800 rounded-[2.5rem] p-8 md:p-12 shadow-2xl group hover:border-stone-700 transition-all duration-500 relative overflow-hidden">
+    <div
+      class="bg-stone-900/40 backdrop-blur-md border border-stone-800 rounded-[2.5rem] p-8 md:p-12 shadow-2xl group hover:border-stone-700 transition-all duration-500 relative overflow-hidden">
       <div class="relative z-10">
         <div class="flex items-center gap-5 mb-10">
-          <div class="p-4 bg-stone-800 text-stone-100 rounded-3xl border border-stone-700 shadow-inner group-hover:scale-105 transition-transform">
-            <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path d="M21.75 6.75v10.5a2.25 2.25 0 0 1-2.25 2.25h-15a2.25 2.25 0 0 1-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0 0 19.5 4.5h-15a2.25 2.25 0 0 0-2.25 2.25m19.5 0v.243a2.25 2.25 0 0 1-1.07 1.916l-7.5 4.615a2.25 2.25 0 0 1-2.36 0L3.32 8.91a2.25 2.25 0 0 1-1.07-1.916V6.75" stroke-linecap="round" stroke-linejoin="round" /></svg>
+          <div
+            class="p-4 bg-stone-800 text-stone-100 rounded-3xl border border-stone-700 shadow-inner group-hover:scale-105 transition-transform">
+            <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+              <path
+                d="M21.75 6.75v10.5a2.25 2.25 0 0 1-2.25 2.25h-15a2.25 2.25 0 0 1-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0 0 19.5 4.5h-15a2.25 2.25 0 0 0-2.25 2.25m19.5 0v.243a2.25 2.25 0 0 1-1.07 1.916l-7.5 4.615a2.25 2.25 0 0 1-2.36 0L3.32 8.91a2.25 2.25 0 0 1-1.07-1.916V6.75"
+                stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
           </div>
           <div>
-            <h2 class="text-3xl font-serif font-bold text-stone-100">Contact <span class="text-stone-500">Endpoints</span></h2>
+            <h2 class="text-3xl font-serif font-bold text-stone-100">Contact <span
+              class="text-stone-500">Endpoints</span></h2>
             <p class="text-xs text-stone-500 font-bold uppercase tracking-[0.2em] mt-1">Communication Channels</p>
           </div>
         </div>
@@ -139,7 +165,10 @@
         </div>
       </div>
       <!-- Decorative Background Text -->
-      <div class="absolute bottom-0 right-0 text-[10rem] font-serif font-black text-stone-100/[0.02] -mb-16 -mr-8 select-none pointer-events-none">CONTACT</div>
+      <div
+        class="absolute bottom-0 right-0 text-[10rem] font-serif font-black text-stone-100/[0.02] -mb-16 -mr-8 select-none pointer-events-none">
+        CONTACT
+      </div>
     </div>
   </form>
 </div>

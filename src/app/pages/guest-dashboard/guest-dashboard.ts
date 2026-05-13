@@ -1,6 +1,6 @@
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { AppwriteService } from '../../core/services/appwrite.service';
 import { AuthService } from '../../core/services/auth.service';
@@ -62,8 +62,10 @@ export class GuestDashboard implements OnInit {
   isDeleteModalOpen = signal(false);
   postToDelete = signal<IBlogPost | null>(null);
   isDeleting = signal(false);
-  private appwrite = inject(AppwriteService);
   public auth = inject(AuthService);
+  isNavigating = signal(false);
+  isEmailVerified = computed(() => this.currentUser()?.emailVerification || false);
+  private appwrite = inject(AppwriteService);
   private blogService = inject(BlogFacade);
   private viewCounter = inject(ViewCounterService);
   private authorFacade = inject(AuthorFacade);
@@ -72,12 +74,14 @@ export class GuestDashboard implements OnInit {
   private fb = inject(FormBuilder);
   profileForm = this.fb.group({ name: ['', Validators.required] });
 
-  isNavigating = signal(false);
-
   async ngOnInit() {
     this.setInitialTab();
     try {
-      const user = await this.appwrite.account.get();
+      const user = await this.auth.waitForSession();
+      if (!user) {
+        this.router.navigate(['/']);
+        return;
+      }
       this.currentUser.set(user);
       this.profileForm.patchValue({ name: user.name });
       await this.refreshVerificationStatus();
@@ -162,6 +166,7 @@ export class GuestDashboard implements OnInit {
     this.postToDelete.set(post);
     this.isDeleteModalOpen.set(true);
   }
+
   closeDeleteModal() {
     this.isDeleteModalOpen.set(false);
     this.postToDelete.set(null);
@@ -181,8 +186,6 @@ export class GuestDashboard implements OnInit {
       this.isDeleting.set(false);
     }
   }
-
-  isEmailVerified = computed(() => this.currentUser()?.emailVerification || false);
 
   async sendVerificationEmail() {
     this.isSaving.set(true);
@@ -204,16 +207,7 @@ export class GuestDashboard implements OnInit {
   }
 
   async logout() {
-    try {
-      await this.appwrite.account.deleteSession({ sessionId: 'current' });
-    } catch (e) {
-      console.error('Logout failed:', e);
-    } finally {
-      sessionStorage.removeItem('isLoggedIn');
-      sessionStorage.removeItem('guestAuthorLoggedIn');
-      sessionStorage.removeItem('guestAuthorName');
-      this.router.navigate(['/']);
-    }
+    await this.auth.logout();
   }
 
   private setInitialTab() {

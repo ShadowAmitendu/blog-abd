@@ -190,15 +190,12 @@ quill-editor {
 .scrollbar-none::-webkit-scrollbar {
   display: none;
 }
+
 .scrollbar-none {
   -ms-overflow-style: none;
   scrollbar-width: none;
 }
 
-/* Snappy UX Utilities - Removed fade-in for "instant" feel as requested */
-.snappy-content {
-  /* No animation for instant transitions */
-}
 
 @keyframes content-enter {
   from {
@@ -218,7 +215,7 @@ quill-editor {
 
 /* YouTube-style Loading Bar */
 .top-loading-bar {
-  @apply fixed top-0 left-0 right-0 h-[3px] z-[100] pointer-events-none overflow-hidden;
+  @apply fixed top-0 left-0 right-0 h-0.75 z-100 pointer-events-none overflow-hidden;
 }
 
 .top-loading-bar-inner {
@@ -239,9 +236,15 @@ quill-editor {
 }
 
 @keyframes loading-progress {
-  0% { transform: translateX(-100%); }
-  50% { transform: translateX(0); }
-  100% { transform: translateX(100%); }
+  0% {
+    transform: translateX(-100%);
+  }
+  50% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(100%);
+  }
 }
 
 .animate-loading {

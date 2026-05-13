@@ -51,6 +51,7 @@ export class SecuritySettings implements OnInit {
     this.authSetupMessage.set(null);
     try {
       const response = await this.auth.addAuthenticator();
+      if (!response) return;
       this.authSecret.set(response.secret);
       const qrDataUrl = await this.auth.getAuthenticatorQr(response.uri);
       this.authQrCode.set(qrDataUrl);
@@ -110,7 +111,11 @@ export class SecuritySettings implements OnInit {
     this.isSaving.set(true);
     this.authSetupMessage.set(null);
     try {
-      const { challengeId } = await this.auth.sendMfaChallenge();
+      const challenge = await this.auth.sendMfaChallenge();
+      if (!challenge) {
+        throw new Error('Failed to start MFA challenge.');
+      }
+      const { challengeId } = challenge;
       await this.auth.verifyMfa(challengeId, this.removeAuthForm.value.otp!);
       await this.auth.removeAuthenticator();
       this.authSetupMessage.set({

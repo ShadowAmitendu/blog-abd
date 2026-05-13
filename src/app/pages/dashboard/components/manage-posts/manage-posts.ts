@@ -18,14 +18,6 @@ export class ManagePosts implements OnInit {
   isLoading = signal(true);
   isSaving = signal(false);
   viewCounts = signal<Map<string, number>>(new Map());
-  isAdmin = computed(() => this.auth.currentUser()?.labels?.includes('admin') ?? false);
-  visiblePosts = computed(() => {
-    const posts = this.posts();
-    if (this.isAdmin()) return posts;
-    const userName = this.normalizeName(this.auth.currentUser()?.name);
-    if (!userName) return [];
-    return posts.filter((post) => this.isPostOwner(post, userName));
-  });
   totalViews = computed(() => {
     let total = 0;
     const visible = this.visiblePosts();
@@ -51,8 +43,15 @@ export class ManagePosts implements OnInit {
   // --- Delete Post ---
   isDeleteModalOpen = signal(false);
   postToDelete = signal<IBlogPost | null>(null);
-
   public auth = inject(AuthService);
+  isAdmin = computed(() => this.auth.currentUser()?.labels?.includes('admin') ?? false);
+  visiblePosts = computed(() => {
+    const posts = this.posts();
+    if (this.isAdmin()) return posts;
+    const userName = this.normalizeName(this.auth.currentUser()?.name);
+    if (!userName) return [];
+    return posts.filter((post) => this.isPostOwner(post, userName));
+  });
   private blogService = inject(BlogFacade);
   private viewCounter = inject(ViewCounterService);
 

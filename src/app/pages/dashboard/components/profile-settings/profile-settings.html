@@ -12,19 +12,26 @@
     <div class="bg-stone-900 border border-stone-800 rounded-xl p-8 shadow-sm">
       <div class="flex items-center gap-3 mb-8">
         <div class="p-2 bg-stone-800 text-stone-300 rounded-lg">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0A17.933 17.933 0 0 1 12 21.75c-2.676 0-5.216-.584-7.499-1.632Z" stroke-linecap="round" stroke-linejoin="round" /></svg>
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path
+              d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0A17.933 17.933 0 0 1 12 21.75c-2.676 0-5.216-.584-7.499-1.632Z"
+              stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
         </div>
         <h2 class="text-lg font-bold text-stone-100">Public Name</h2>
       </div>
       <form (ngSubmit)="onUpdateProfile()" [formGroup]="profileForm" class="space-y-6">
-        <app-form-field fieldId="name" formControlName="name" label="Display Name" placeholder="Jane Doe"></app-form-field>
+        <app-form-field fieldId="name" formControlName="name" label="Display Name"
+                        placeholder="Jane Doe"></app-form-field>
         @if (profileUpdateMessage()) {
-          <div [class]="profileUpdateMessage()?.type === 'success' ? 'bg-emerald-500/10 text-emerald-500 border-emerald-500/20' : 'bg-red-500/10 text-red-500 border-red-500/20'"
-               class="p-4 rounded-lg border text-xs font-bold uppercase tracking-widest">
+          <div
+            [class]="profileUpdateMessage()?.type === 'success' ? 'bg-emerald-500/10 text-emerald-500 border-emerald-500/20' : 'bg-red-500/10 text-red-500 border-red-500/20'"
+            class="p-4 rounded-lg border text-xs font-bold uppercase tracking-widest">
             {{ profileUpdateMessage()?.text }}
           </div>
         }
-        <button [disabled]="profileForm.invalid || profileForm.pristine || isSaving()" type="submit" class="w-full bg-stone-100 text-stone-950 hover:bg-white disabled:opacity-30 px-6 py-2.5 rounded-md text-xs font-bold transition-all shadow-sm">
+        <button [disabled]="profileForm.invalid || profileForm.pristine || isSaving()" class="w-full bg-stone-100 text-stone-950 hover:bg-white disabled:opacity-30 px-6 py-2.5 rounded-md text-xs font-bold transition-all shadow-sm"
+                type="submit">
           {{ isSaving() ? 'Saving...' : 'Update Name' }}
         </button>
       </form>
@@ -34,20 +41,27 @@
     <div class="bg-stone-900 border border-stone-800 rounded-xl p-8 shadow-sm">
       <div class="flex items-center gap-3 mb-8">
         <div class="p-2 bg-stone-800 text-stone-300 rounded-lg">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21.75 6.75v10.5a2.25 2.25 0 0 1-2.25 2.25h-15a2.25 2.25 0 0 1-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0 0 19.5 4.5h-15a2.25 2.25 0 0 0-2.25 2.25m19.5 0v.243a2.25 2.25 0 0 1-1.07 1.916l-7.5 4.615a2.25 2.25 0 0 1-2.36 0L3.32 8.91a2.25 2.25 0 0 1-1.07-1.916V6.75" stroke-linecap="round" stroke-linejoin="round" /></svg>
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path
+              d="M21.75 6.75v10.5a2.25 2.25 0 0 1-2.25 2.25h-15a2.25 2.25 0 0 1-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0 0 19.5 4.5h-15a2.25 2.25 0 0 0-2.25 2.25m19.5 0v.243a2.25 2.25 0 0 1-1.07 1.916l-7.5 4.615a2.25 2.25 0 0 1-2.36 0L3.32 8.91a2.25 2.25 0 0 1-1.07-1.916V6.75"
+              stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
         </div>
         <h2 class="text-lg font-bold text-stone-100">Email Relay</h2>
       </div>
       <form (ngSubmit)="onUpdateEmail()" [formGroup]="emailForm" class="space-y-6">
         <app-form-field fieldId="email" formControlName="email" label="New Email" type="email"></app-form-field>
-        <app-form-field fieldId="emailPass" formControlName="password" label="Confirm Password" type="password"></app-form-field>
+        <app-form-field fieldId="emailPass" formControlName="password" label="Confirm Password"
+                        type="password"></app-form-field>
         @if (emailUpdateMessage()) {
-          <div [class]="emailUpdateMessage()?.type === 'success' ? 'bg-emerald-500/10 text-emerald-500 border-emerald-500/20' : 'bg-red-500/10 text-red-500 border-red-500/20'"
-               class="p-4 rounded-lg border text-xs font-bold uppercase tracking-widest">
+          <div
+            [class]="emailUpdateMessage()?.type === 'success' ? 'bg-emerald-500/10 text-emerald-500 border-emerald-500/20' : 'bg-red-500/10 text-red-500 border-red-500/20'"
+            class="p-4 rounded-lg border text-xs font-bold uppercase tracking-widest">
             {{ emailUpdateMessage()?.text }}
           </div>
         }
-        <button [disabled]="emailForm.invalid || emailForm.pristine || isSaving()" type="submit" class="w-full bg-stone-100 text-stone-950 hover:bg-white disabled:opacity-30 px-6 py-2.5 rounded-md text-xs font-bold transition-all shadow-sm">
+        <button [disabled]="emailForm.invalid || emailForm.pristine || isSaving()" class="w-full bg-stone-100 text-stone-950 hover:bg-white disabled:opacity-30 px-6 py-2.5 rounded-md text-xs font-bold transition-all shadow-sm"
+                type="submit">
           {{ isSaving() ? 'Saving...' : 'Update Email' }}
         </button>
       </form>
@@ -58,7 +72,11 @@
   <div class="bg-stone-900 border border-stone-800 rounded-xl p-8 shadow-sm">
     <div class="flex items-center gap-3 mb-10 pb-6 border-b border-stone-800">
       <div class="p-2 bg-stone-800 text-stone-300 rounded-lg">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M2.25 6.75c0 8.284 6.716 15 15 15h2.25a2.25 2.25 0 0 0 2.25-2.25v-1.372c0-.516-.351-.966-.852-1.091l-4.423-1.106c-.44-.11-.902.055-1.173.417l-.97 1.293c-.282.376-.769.542-1.21.38a12.035 12.035 0 0 1-7.143-7.143c-.162-.441.004-.928.38-1.21l1.293-.97c.363-.271.527-.734.417-1.173L6.963 3.102a1.125 1.125 0 0 0-1.091-.852H4.5A2.25 2.25 0 0 0 2.25 4.5v2.25Z" stroke-linecap="round" stroke-linejoin="round" /></svg>
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path
+            d="M2.25 6.75c0 8.284 6.716 15 15 15h2.25a2.25 2.25 0 0 0 2.25-2.25v-1.372c0-.516-.351-.966-.852-1.091l-4.423-1.106c-.44-.11-.902.055-1.173.417l-.97 1.293c-.282.376-.769.542-1.21.38a12.035 12.035 0 0 1-7.143-7.143c-.162-.441.004-.928.38-1.21l1.293-.97c.363-.271.527-.734.417-1.173L6.963 3.102a1.125 1.125 0 0 0-1.091-.852H4.5A2.25 2.25 0 0 0 2.25 4.5v2.25Z"
+            stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
       </div>
       <h2 class="text-xl font-bold text-stone-100">Mobile Linkage</h2>
     </div>
@@ -66,23 +84,29 @@
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-12">
       <div class="lg:col-span-7">
         <form (ngSubmit)="onUpdatePhone()" [formGroup]="phoneForm" class="space-y-6">
-          <app-form-field fieldId="phone" formControlName="phone" label="Phone Number" placeholder="+1234567890"></app-form-field>
-          <app-form-field fieldId="phonePass" formControlName="password" label="Confirm Password" type="password"></app-form-field>
+          <app-form-field fieldId="phone" formControlName="phone" label="Phone Number"
+                          placeholder="+1234567890"></app-form-field>
+          <app-form-field fieldId="phonePass" formControlName="password" label="Confirm Password"
+                          type="password"></app-form-field>
           @if (phoneUpdateMessage()) {
-            <div [class]="phoneUpdateMessage()?.type === 'success' ? 'bg-emerald-500/10 text-emerald-500 border-emerald-500/20' : 'bg-red-500/10 text-red-500 border-red-500/20'"
-                 class="p-4 rounded-lg border text-xs font-bold uppercase tracking-widest">
+            <div
+              [class]="phoneUpdateMessage()?.type === 'success' ? 'bg-emerald-500/10 text-emerald-500 border-emerald-500/20' : 'bg-red-500/10 text-red-500 border-red-500/20'"
+              class="p-4 rounded-lg border text-xs font-bold uppercase tracking-widest">
               {{ phoneUpdateMessage()?.text }}
             </div>
           }
-          <button [disabled]="phoneForm.invalid || phoneForm.pristine || isSaving()" type="submit" class="bg-stone-100 text-stone-950 hover:bg-white disabled:opacity-30 px-8 py-2.5 rounded-md text-xs font-bold transition-all shadow-sm">
+          <button [disabled]="phoneForm.invalid || phoneForm.pristine || isSaving()" class="bg-stone-100 text-stone-950 hover:bg-white disabled:opacity-30 px-8 py-2.5 rounded-md text-xs font-bold transition-all shadow-sm"
+                  type="submit">
             {{ isSaving() ? 'Linking...' : 'Update Phone' }}
           </button>
         </form>
       </div>
-      <div class="lg:col-span-5 bg-stone-950 border border-stone-800 rounded-xl p-6 flex flex-col justify-center items-center text-center">
+      <div
+        class="lg:col-span-5 bg-stone-950 border border-stone-800 rounded-xl p-6 flex flex-col justify-center items-center text-center">
         <p class="text-[10px] font-bold text-stone-500 uppercase tracking-widest mb-4">Linked Device</p>
         <p class="text-2xl font-mono font-bold text-stone-100 mb-2">{{ auth.currentUser()?.phone || 'No Link' }}</p>
-        <p class="text-xs text-stone-500 max-w-[200px]">Linked phones enable SMS verification and enhanced identity recovery.</p>
+        <p class="text-xs text-stone-500 max-w-50">Linked phones enable SMS verification and enhanced identity
+          recovery.</p>
       </div>
     </div>
   </div>

@@ -2,6 +2,7 @@ import { Injectable, signal } from '@angular/core';
 import { AppwriteService } from './appwrite.service';
 import { AuthenticationFactor, AuthenticatorType, Models } from 'appwrite';
 import { Router } from '@angular/router';
+import { ToastService } from './toast.service';
 
 /**
  * Manages user authentication state via Appwrite.
@@ -19,45 +20,74 @@ export class AuthService {
   /** The currently authenticated user, or null if logged out. */
   readonly currentUser = signal<Models.User<Models.Preferences> | null>(null);
 
-  /** Active MFA factors for the logged in user. */
+  /** Active MFA factors for the logged-in user. */
   readonly mfaFactors = signal<Models.MfaFactors | null>(null);
 
   /** True while the initial session check is in progress. */
   readonly isLoading = signal<boolean>(true);
+  private sessionCheckPromise: Promise<Models.User<Models.Preferences> | null> | null = null;
 
   constructor(
     private readonly appwrite: AppwriteService,
     private readonly router: Router,
+    private readonly toast: ToastService,
   ) {
-    this.checkSession();
+    if (this.hasSessionHint()) {
+      this.checkSession(true);
+    } else {
+      this.isLoading.set(false);
+    }
   }
 
   /**
    * Checks if there is an active session and sets the user accordingly.
    * Called automatically on construction and can be called manually.
    */
-  async checkSession(): Promise<void> {
-    try {
-      this.isLoading.set(true);
-      const user = await this.appwrite.account.get();
-      this.currentUser.set(user);
-      sessionStorage.setItem('isLoggedIn', 'true');
+  async checkSession(force = false): Promise<Models.User<Models.Preferences> | null> {
+    if (this.sessionCheckPromise) return this.sessionCheckPromise;
 
-      // Load user's active MFA factors (TOTP status, etc.)
-      try {
-        const factors = await this.appwrite.account.listMFAFactors();
-        this.mfaFactors.set(factors);
-      } catch (e) {
-        console.error('Failed to load MFA factors:', e);
-        this.mfaFactors.set(null);
-      }
-    } catch {
+    if (!force && !this.hasSessionHint()) {
       this.currentUser.set(null);
       this.mfaFactors.set(null);
-      sessionStorage.removeItem('isLoggedIn');
-    } finally {
       this.isLoading.set(false);
+      return null;
     }
+
+    this.sessionCheckPromise = (async () => {
+      try {
+        this.isLoading.set(true);
+        const user = await this.appwrite.account.get();
+        this.currentUser.set(user);
+        sessionStorage.setItem('isLoggedIn', 'true');
+
+        // Load user's active MFA factors (TOTP status, etc.)
+        try {
+          const factors = await this.appwrite.account.listMFAFactors();
+          this.mfaFactors.set(factors);
+        } catch (e) {
+          this.mfaFactors.set(null);
+        }
+        return user;
+      } catch {
+        this.currentUser.set(null);
+        this.mfaFactors.set(null);
+        sessionStorage.clear();
+        return null;
+      } finally {
+        this.isLoading.set(false);
+        this.sessionCheckPromise = null;
+      }
+    })();
+
+    return this.sessionCheckPromise;
+  }
+
+  /**
+   * Returns the appropriate dashboard URL based on user roles/labels.
+   */
+  getDashboardUrl(user: Models.User<Models.Preferences> | null): string {
+    if (!user) return '/';
+    return user.labels?.includes('admin') ? '/dashboard' : '/guest-dashboard';
   }
 
   /**
@@ -67,15 +97,18 @@ export class AuthService {
    * Used by the auth guard to avoid reaching into private internals.
    */
   async waitForSession(): Promise<Models.User<Models.Preferences> | null> {
-    if (this.isLoading() || !this.currentUser()) {
-      await this.checkSession();
+    if (this.sessionCheckPromise) {
+      return this.sessionCheckPromise;
+    }
+    if (!this.currentUser()) {
+      return await this.checkSession();
     }
     return this.currentUser();
   }
 
   /**
    * Authenticates the user with email and password.
-   * Redirects to /dashboard on success unless MFA is required.
+   * Redirects to the appropriate dashboard on success unless MFA is required.
    */
   async login(
     email: string,
@@ -85,13 +118,15 @@ export class AuthService {
       await this.appwrite.account.createEmailPasswordSession({ email, password });
       sessionStorage.setItem('isLoggedIn', 'true');
       await this.checkSession();
-      this.router.navigate(['/dashboard']);
+
+      const user = this.currentUser();
+      this.router.navigate([this.getDashboardUrl(user)]);
       return { success: true };
     } catch (error: any) {
       if (error.message?.includes('Creation of a session is prohibited when a session is active')) {
         sessionStorage.setItem('isLoggedIn', 'true');
         await this.checkSession();
-        this.router.navigate(['/dashboard']);
+        this.router.navigate([this.getDashboardUrl(this.currentUser())]);
         return { success: true };
       }
 
@@ -103,7 +138,8 @@ export class AuthService {
         return { success: false, requiresMfa: true };
       }
 
-      throw error;
+      this.toast.error(error.message || 'Login failed');
+      return { success: false };
     }
   }
 
@@ -114,7 +150,7 @@ export class AuthService {
   async sendMfaChallenge(): Promise<{
     challengeId: string;
     providerType: 'totp' | 'email' | 'phone';
-  }> {
+  } | null> {
     try {
       const factors = await this.appwrite.account.listMFAFactors();
 
@@ -136,9 +172,9 @@ export class AuthService {
 
       const challenge = await this.appwrite.account.createMFAChallenge({ factor: factorType });
       return { challengeId: challenge.$id, providerType };
-    } catch (error) {
-      console.error('Failed to initiate MFA challenge:', error);
-      throw error;
+    } catch (error: any) {
+      this.toast.error(error.message || 'Failed to initiate MFA challenge');
+      return null as any; // Allow the caller to handle null
     }
   }
 
@@ -150,11 +186,11 @@ export class AuthService {
       await this.appwrite.account.updateMFAChallenge({ challengeId, otp });
       sessionStorage.setItem('isLoggedIn', 'true');
       await this.checkSession();
-      this.router.navigate(['/dashboard']);
+      this.router.navigate([this.getDashboardUrl(this.currentUser())]);
       return true;
-    } catch (error) {
-      console.error('MFA verification failed:', error);
-      throw error;
+    } catch (error: any) {
+      this.toast.error(error.message || 'MFA verification failed');
+      return false;
     }
   }
 
@@ -165,11 +201,11 @@ export class AuthService {
     try {
       await this.appwrite.account.deleteSession({ sessionId: 'current' });
     } catch (error) {
-      console.error('Logout failed:', error);
+      // Silence expected errors
     } finally {
       this.currentUser.set(null);
       this.mfaFactors.set(null);
-      sessionStorage.removeItem('isLoggedIn');
+      sessionStorage.clear(); // Clear all auth-related items
       this.router.navigate(['/']);
     }
   }
@@ -180,10 +216,11 @@ export class AuthService {
   async updatePassword(newPassword: string, oldPassword: string): Promise<boolean> {
     try {
       await this.appwrite.account.updatePassword({ password: newPassword, oldPassword });
+      this.toast.success('Password updated successfully');
       return true;
-    } catch (error) {
-      console.error('Password update failed:', error);
-      throw error;
+    } catch (error: any) {
+      this.toast.error(error.message || 'Password update failed');
+      return false;
     }
   }
 
@@ -194,10 +231,11 @@ export class AuthService {
     try {
       await this.appwrite.account.updateName({ name });
       await this.checkSession();
+      this.toast.success('Name updated successfully');
       return true;
-    } catch (error) {
-      console.error('Name update failed:', error);
-      throw error;
+    } catch (error: any) {
+      this.toast.error(error.message || 'Name update failed');
+      return false;
     }
   }
 
@@ -208,10 +246,11 @@ export class AuthService {
     try {
       await this.appwrite.account.updateEmail({ email, password });
       await this.checkSession();
+      this.toast.success('Email updated successfully');
       return true;
-    } catch (error) {
-      console.error('Email update failed:', error);
-      throw error;
+    } catch (error: any) {
+      this.toast.error(error.message || 'Email update failed');
+      return false;
     }
   }
 
@@ -222,10 +261,11 @@ export class AuthService {
     try {
       const url = window.location.origin + '/author/verify';
       await this.appwrite.account.createVerification({ url });
+      this.toast.success('Verification email sent');
       return true;
-    } catch (error) {
-      console.error('Email verification creation failed:', error);
-      throw error;
+    } catch (error: any) {
+      this.toast.error(error.message || 'Verification failed');
+      return false;
     }
   }
 
@@ -236,10 +276,11 @@ export class AuthService {
     try {
       await this.appwrite.account.updateVerification({ userId, secret });
       await this.checkSession();
+      this.toast.success('Email verified successfully');
       return true;
-    } catch (error) {
-      console.error('Email verification confirmation failed:', error);
-      throw error;
+    } catch (error: any) {
+      this.toast.error(error.message || 'Verification confirmation failed');
+      return false;
     }
   }
 
@@ -250,12 +291,14 @@ export class AuthService {
     try {
       await this.appwrite.account.updateMFA({ mfa: enable });
       await this.checkSession();
+      this.toast.success(`MFA ${enable ? 'enabled' : 'disabled'} successfully`);
       return true;
-    } catch (error) {
-      console.error('MFA update failed:', error);
-      throw error;
+    } catch (error: any) {
+      this.toast.error(error.message || 'MFA update failed');
+      return false;
     }
   }
+
   /**
    * Updates the user's phone number. Requires the current password.
    * Phone must be in E.164 format (e.g. +12065550100).
@@ -265,22 +308,22 @@ export class AuthService {
       await this.appwrite.account.updatePhone({ phone, password });
       await this.checkSession();
       return true;
-    } catch (error) {
-      console.error('Phone update failed:', error);
-      throw error;
+    } catch (error: any) {
+      this.toast.error(error.message || 'Phone update failed');
+      return false;
     }
   }
 
   /**
    * Generates a TOTP authenticator QR code URI and secret.
    */
-  async addAuthenticator() {
+  async addAuthenticator(): Promise<Models.MfaType | null> {
     try {
       // Create an authenticator; returns secret and URI (for QR code)
       return await this.appwrite.account.createMFAAuthenticator({ type: AuthenticatorType.Totp });
-    } catch (error) {
-      console.error('Failed to create authenticator:', error);
-      throw error;
+    } catch (error: any) {
+      this.toast.error(error.message || 'Failed to create authenticator');
+      return null as any;
     }
   }
 
@@ -292,9 +335,9 @@ export class AuthService {
       await this.appwrite.account.updateMFAAuthenticator({ type: AuthenticatorType.Totp, otp });
       await this.checkSession();
       return true;
-    } catch (error) {
-      console.error('Failed to verify authenticator:', error);
-      throw error;
+    } catch (error: any) {
+      this.toast.error(error.message || 'Authenticator verification failed');
+      return false;
     }
   }
 
@@ -306,9 +349,9 @@ export class AuthService {
       await this.appwrite.account.deleteMFAAuthenticator({ type: AuthenticatorType.Totp });
       await this.checkSession();
       return true;
-    } catch (error) {
-      console.error('Failed to remove authenticator:', error);
-      throw error;
+    } catch (error: any) {
+      this.toast.error(error.message || 'Failed to remove authenticator');
+      return false;
     }
   }
 
@@ -319,9 +362,9 @@ export class AuthService {
     try {
       const result = await this.appwrite.account.listSessions();
       return result.sessions;
-    } catch (error) {
-      console.error('Failed to list sessions:', error);
-      throw error;
+    } catch (error: any) {
+      this.toast.error(error.message || 'Failed to list sessions');
+      return [];
     }
   }
 
@@ -332,9 +375,8 @@ export class AuthService {
   async deleteSession(sessionId: string): Promise<void> {
     try {
       await this.appwrite.account.deleteSession({ sessionId });
-    } catch (error) {
-      console.error('Failed to delete session:', error);
-      throw error;
+    } catch (error: any) {
+      this.toast.error(error.message || 'Failed to delete session');
     }
   }
 
@@ -345,5 +387,9 @@ export class AuthService {
   async getAuthenticatorQr(uri: string): Promise<string> {
     const QRCode = (await import('qrcode')).default;
     return QRCode.toDataURL(uri, { width: 400, margin: 2 });
+  }
+
+  private hasSessionHint(): boolean {
+    return sessionStorage.getItem('isLoggedIn') === 'true';
   }
 }

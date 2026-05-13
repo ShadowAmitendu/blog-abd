@@ -1,8 +1,21 @@
-<div class="relative h-[100dvh] flex flex-col justify-center py-4 sm:px-6 lg:px-8 bg-stone-950 overflow-hidden">
+@if (isInitialLoading()) {
   <div
-    class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[900px] h-[700px] bg-indigo-500/5 blur-[140px] rounded-full pointer-events-none"></div>
+    class="fixed inset-0 z-100 flex items-center justify-center bg-stone-950 backdrop-blur-sm animate-[fadeIn_0.3s_ease-out]">
+    <div class="relative flex flex-col items-center">
+      <div class="w-16 h-16 rounded-full border-4 border-violet-500/10 border-t-violet-500 animate-spin"></div>
+      <div
+        class="absolute inset-0 w-16 h-16 rounded-full border-4 border-transparent border-b-violet-500/30 animate-[spin_2s_linear_infinite]"></div>
+      <p class="mt-4 text-xs font-mono uppercase tracking-[0.3em] text-violet-500/70 animate-pulse">Verifying
+        Session</p>
+    </div>
+  </div>
+}
+
+<div class="relative h-dvh flex flex-col justify-center py-4 sm:px-6 lg:px-8 bg-stone-950 overflow-hidden">
   <div
-    class="absolute top-1/3 right-1/3 w-[350px] h-[350px] bg-violet-500/4 blur-[100px] rounded-full pointer-events-none animate-pulse"></div>
+    class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-225 h-175 bg-indigo-500/5 blur-[140px] rounded-full pointer-events-none"></div>
+  <div
+    class="absolute top-1/3 right-1/3 w-87.5 h-87.5 bg-violet-500/4 blur-[100px] rounded-full pointer-events-none animate-pulse"></div>
   <div
     class="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAiIGhlaWdodD0iMjAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PGNpcmNsZSBjeD0iMiIgY3k9IjIiIHI9IjEiIGZpbGw9InJnYmEoMTY3LCAxMzksIDI1MCwgMC4wMykiLz48L3N2Zz4=')] opacity-50 pointer-events-none"></div>
 
@@ -65,7 +78,9 @@
           <div>
             <label class="block text-xs font-mono uppercase tracking-widest text-stone-400 mb-2" for="mfaOtp">Verification
               Code</label>
-            <input autocomplete="one-time-code" class="block w-full bg-stone-950/50 border border-stone-800 rounded-xl py-3.5 text-stone-200 placeholder-stone-600 focus:outline-none focus:ring-2 focus:ring-violet-500/30 focus:border-violet-500/50 transition-all font-mono tracking-[0.5em] sm:text-xl text-center" formControlName="otp" id="mfaOtp" inputmode="numeric" maxlength="6"
+            <input autocomplete="one-time-code"
+                   class="block w-full bg-stone-950/50 border border-stone-800 rounded-xl py-3.5 text-stone-200 placeholder-stone-600 focus:outline-none focus:ring-2 focus:ring-violet-500/30 focus:border-violet-500/50 transition-all font-mono tracking-[0.5em] sm:text-xl text-center"
+                   formControlName="otp" id="mfaOtp" inputmode="numeric" maxlength="6"
                    pattern="[0-9]*"
                    placeholder="000000" type="text">
             <p class="mt-3 text-xs text-stone-500 text-center font-sans leading-relaxed">
@@ -79,7 +94,9 @@
             </p>
           </div>
           <div class="pt-1">
-            <app-button [disabled]="mfaForm.invalid || isSubmitting()" customClass="w-full justify-center text-sm font-bold uppercase tracking-widest !bg-violet-500 !text-white hover:!bg-violet-400" size="lg"
+            <app-button [disabled]="mfaForm.invalid || isSubmitting()"
+                        customClass="w-full justify-center text-sm font-bold uppercase tracking-widest !bg-violet-500 !text-white hover:!bg-violet-400"
+                        size="lg"
                         type="submit"
                         variant="primary">
               @if (isSubmitting()) {
@@ -90,7 +107,8 @@
             </app-button>
           </div>
           <div class="text-center">
-            <button (click)="cancelMfa()" class="text-xs text-stone-500 hover:text-violet-400 font-mono uppercase tracking-widest transition-colors inline-flex items-center gap-1.5"
+            <button (click)="cancelMfa()"
+                    class="text-xs text-stone-500 hover:text-violet-400 font-mono uppercase tracking-widest transition-colors inline-flex items-center gap-1.5"
                     type="button">
               <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <path d="M9 15L3 9m0 0l6-6M3 9h12a6 6 0 010 12h-3" stroke-linecap="round" stroke-linejoin="round" />
@@ -106,36 +124,46 @@
           <div>
             <label class="block text-xs font-mono uppercase tracking-widest text-stone-400 mb-2" for="guestEmail">Email
               Address</label>
-            <input autocomplete="email" class="block w-full pl-4 pr-4 bg-stone-950/50 border border-stone-800 rounded-xl py-3 text-stone-200 placeholder-stone-600 focus:outline-none focus:ring-2 focus:ring-violet-500/30 focus:border-violet-500/50 transition-all font-sans sm:text-sm" formControlName="email"
+            <input autocomplete="email"
+                   class="block w-full pl-4 pr-4 bg-stone-950/50 border border-stone-800 rounded-xl py-3 text-stone-200 placeholder-stone-600 focus:outline-none focus:ring-2 focus:ring-violet-500/30 focus:border-violet-500/50 transition-all font-sans sm:text-sm"
+                   formControlName="email"
                    id="guestEmail"
                    placeholder="your@email.com" type="email">
           </div>
           <div>
             <label class="block text-xs font-mono uppercase tracking-widest text-stone-400 mb-2" for="guestPassword">Password</label>
             <div class="relative">
-              <input [type]="showPassword() ? 'text' : 'password'" autocomplete="current-password" class="block w-full pl-4 pr-12 bg-stone-950/50 border border-stone-800 rounded-xl py-3 text-stone-200 placeholder-stone-600 focus:outline-none focus:ring-2 focus:ring-violet-500/30 focus:border-violet-500/50 transition-all font-sans sm:text-sm"
+              <input [type]="showPassword() ? 'text' : 'password'" autocomplete="current-password"
+                     class="block w-full pl-4 pr-12 bg-stone-950/50 border border-stone-800 rounded-xl py-3 text-stone-200 placeholder-stone-600 focus:outline-none focus:ring-2 focus:ring-violet-500/30 focus:border-violet-500/50 transition-all font-sans sm:text-sm"
                      formControlName="password"
                      id="guestPassword" placeholder="••••••••••••">
-              <button (click)="togglePasswordVisibility()" class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-stone-500 hover:text-violet-400 transition-colors"
+              <button (click)="togglePasswordVisibility()"
+                      class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-stone-500 hover:text-violet-400 transition-colors"
                       tabindex="-1"
                       type="button">
                 @if (!showPassword()) {
                   <svg class="h-4.5 w-4.5" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
-                    <path d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z" stroke-linecap="round"
-                          stroke-linejoin="round" />
+                    <path
+                      d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z"
+                      stroke-linecap="round"
+                      stroke-linejoin="round" />
                     <path d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" stroke-linecap="round" stroke-linejoin="round" />
                   </svg>
                 } @else {
                   <svg class="h-4.5 w-4.5" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
-                    <path d="M3.98 8.223A10.477 10.477 0 001.934 12C3.226 16.338 7.244 19.5 12 19.5c.993 0 1.953-.138 2.863-.395M6.228 6.228A10.45 10.45 0 0112 4.5c4.756 0 8.773 3.162 10.065 7.498a10.523 10.523 0 01-4.293 5.774M6.228 6.228L3 3m3.228 3.228l3.65 3.65m7.894 7.894L21 21m-3.228-3.228l-3.65-3.65m0 0a3 3 0 10-4.243-4.243m4.242 4.242L9.88 9.88" stroke-linecap="round"
-                          stroke-linejoin="round" />
+                    <path
+                      d="M3.98 8.223A10.477 10.477 0 001.934 12C3.226 16.338 7.244 19.5 12 19.5c.993 0 1.953-.138 2.863-.395M6.228 6.228A10.45 10.45 0 0112 4.5c4.756 0 8.773 3.162 10.065 7.498a10.523 10.523 0 01-4.293 5.774M6.228 6.228L3 3m3.228 3.228l3.65 3.65m7.894 7.894L21 21m-3.228-3.228l-3.65-3.65m0 0a3 3 0 10-4.243-4.243m4.242 4.242L9.88 9.88"
+                      stroke-linecap="round"
+                      stroke-linejoin="round" />
                   </svg>
                 }
               </button>
             </div>
           </div>
           <div class="pt-1">
-            <app-button [disabled]="loginForm.invalid || isSubmitting()" customClass="w-full justify-center text-sm font-bold uppercase tracking-widest !bg-violet-500 !text-white hover:!bg-violet-400 !shadow-violet-500/20" size="lg"
+            <app-button [disabled]="loginForm.invalid || isSubmitting()"
+                        customClass="w-full justify-center text-sm font-bold uppercase tracking-widest !bg-violet-500 !text-white hover:!bg-violet-400 !shadow-violet-500/20"
+                        size="lg"
                         type="submit"
                         variant="primary">
               @if (isSubmitting()) {
@@ -165,8 +193,9 @@
       </p>
     </div>
     <div class="mt-2 text-center">
-      <a class="text-xs font-mono uppercase tracking-widest text-stone-600 hover:text-violet-400 transition-colors duration-300 inline-flex items-center gap-2 group"
-         routerLink="/">
+      <a
+        class="text-xs font-mono uppercase tracking-widest text-stone-600 hover:text-violet-400 transition-colors duration-300 inline-flex items-center gap-2 group"
+        routerLink="/">
         <svg class="w-4 h-4 transition-transform group-hover:-translate-x-0.5" fill="none" stroke="currentColor"
              stroke-width="2" viewBox="0 0 24 24">
           <path d="M9 15L3 9m0 0l6-6M3 9h12a6 6 0 010 12h-3" stroke-linecap="round" stroke-linejoin="round" />

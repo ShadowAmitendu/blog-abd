@@ -8,17 +8,17 @@
   </section>
 } @else if (post) {
   <app-page
-    [title]="post.title"
-    [subtitle]="post.excerpt"
-    [tag]="post.tag"
-    [tagClass]="post.tagClass"
-    [date]="post.date"
-    [readTime]="post.readTime || '5 min read'"
-    [authorName]="post.authorName || 'Guest'"
     [authorAvatar]="post.authorAvatar || '/images/guest.jpg'"
+    [authorName]="post.authorName || 'Guest'"
     [authorTagline]="post.authorTagline || 'Guest Writer'"
     [coverImage]="post.coverImage"
+    [date]="post.date"
+    [readTime]="post.readTime || '5 min read'"
+    [subtitle]="post.excerpt"
+    [tagClass]="post.tagClass"
+    [tag]="post.tag"
     [titleFont]="post.titleFont || ''"
+    [title]="post.title"
     [viewCount]="viewCount()"
   >
     <!-- RENDER PARSED MARKDOWN -->
@@ -34,8 +34,8 @@
     <p class="font-serif text-[36px] font-semibold text-amber-400">Post Not Found</p>
     <p class="mt-4 text-base text-stone-300">This post does not exist or has been removed.</p>
     <a
-      routerLink="/blog"
       class="mt-8 inline-flex items-center rounded-full border border-stone-800/70 px-6 py-2.5 text-sm font-bold tracking-widest uppercase text-stone-300 transition hover:border-amber-400 hover:text-amber-400"
+      routerLink="/blog"
     >
       Back to Blog
     </a>

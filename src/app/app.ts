@@ -3,6 +3,7 @@ import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
 import { filter } from 'rxjs';
 import { Header } from './shared/components/header/header';
 import { Footer } from './shared/components/footer/footer';
+import { ToastsComponent } from './shared/components/toasts/toasts';
 
 /**
  * Root application component.
@@ -14,7 +15,7 @@ import { Footer } from './shared/components/footer/footer';
  */
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, Header, Footer],
+  imports: [RouterOutlet, Header, Footer, ToastsComponent],
   templateUrl: './app.html',
   styleUrl: './app.css',
 })

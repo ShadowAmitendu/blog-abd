@@ -19,7 +19,7 @@
     >
       {{
         config()?.heroSubtitle ||
-          'A calm corner for longform notes on design, engineering, and the quiet craft of building digital products.'
+        'A calm corner for longform notes on design, engineering, and the quiet craft of building digital products.'
       }}
     </p>
   </div>
@@ -40,8 +40,8 @@
           <h2 class="text-3xl sm:text-4xl font-serif font-bold text-stone-100">Recent Writing</h2>
         </div>
         <a
-          routerLink="/blog"
           class="text-xs font-bold uppercase tracking-widest text-amber-400 hover:text-amber-300 transition hidden sm:block"
+          routerLink="/blog"
         >
           View All →
         </a>
@@ -57,8 +57,8 @@
             @if (post.coverImage) {
               <div class="relative h-48 overflow-hidden">
                 <img
-                  [src]="post.coverImage"
                   [alt]="post.title"
+                  [src]="post.coverImage"
                   class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                 />
                 <div class="absolute inset-0 bg-linear-to-t from-stone-950/80 to-transparent"></div>
@@ -81,12 +81,12 @@
               <p class="text-sm text-stone-500 line-clamp-2 leading-relaxed">{{ post.excerpt }}</p>
               <div class="flex items-center gap-3 pt-1">
                 <span class="text-[10px] text-stone-600 font-bold uppercase tracking-widest">{{
-                  post.date
-                }}</span>
+                    post.date
+                  }}</span>
                 <span class="text-stone-800">·</span>
                 <span class="text-[10px] text-stone-600 font-bold uppercase tracking-widest">{{
-                  post.readTime
-                }}</span>
+                    post.readTime
+                  }}</span>
               </div>
             </div>
           </a>
@@ -95,8 +95,8 @@
 
       <div class="mt-10 text-center sm:hidden">
         <a
-          routerLink="/blog"
           class="inline-flex items-center gap-2 text-sm font-bold uppercase tracking-widest text-amber-400 hover:text-amber-300 transition"
+          routerLink="/blog"
         >
           View All Posts →
         </a>

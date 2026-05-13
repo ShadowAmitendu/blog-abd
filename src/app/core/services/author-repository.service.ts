@@ -9,11 +9,11 @@ export class AuthorRepository {
   constructor(private readonly appwrite: AppwriteService) {}
 
   async findAll(): Promise<IAuthor[]> {
-    const response = await this.appwrite.databases.listDocuments(
-      environment.databaseId,
-      environment.authorsCollectionId,
-      [Query.limit(100)],
-    );
+    const response = await this.appwrite.databases.listDocuments({
+      databaseId: environment.databaseId,
+      collectionId: environment.authorsCollectionId,
+      queries: [Query.limit(100)],
+    });
     return response.documents.map((doc) => ({
       $id: doc.$id,
       name: doc['name'],
@@ -68,11 +68,11 @@ export class AuthorRepository {
   }
 
   async listRegisteredAccounts(): Promise<{ userId: string; name: string; email: string }[]> {
-    const response = await this.appwrite.databases.listDocuments(
-      environment.databaseId,
-      environment.accountsCollectionId,
-      [Query.limit(100)],
-    );
+    const response = await this.appwrite.databases.listDocuments({
+      databaseId: environment.databaseId,
+      collectionId: environment.accountsCollectionId,
+      queries: [Query.limit(100)],
+    });
     return response.documents.map((doc) => ({
       userId: doc['userId'],
       name: doc['name'],
@@ -89,7 +89,7 @@ export class AuthorRepository {
         { userId, name, email },
       );
     } catch (e) {
-      console.error('Failed to sync account:', e);
+      // Best effort sync
     }
   }
 }

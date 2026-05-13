@@ -131,23 +131,23 @@
             <div class="flex flex-col gap-1">
               <a
                 [routerLink]="['/blog', post.slug]"
-                target="_blank"
                 class="text-lg font-bold text-stone-100 hover:text-amber-400 transition-colors"
-                >{{ post.title }}</a
+                target="_blank"
+              >{{ post.title }}</a
               >
               <span class="text-[10px] text-stone-500 font-mono uppercase tracking-tighter">{{
-                post.date
-              }}</span>
+                  post.date
+                }}</span>
             </div>
             @if (post.isPublished) {
               <span
                 class="px-2 py-0.5 rounded-lg text-[8px] font-black uppercase tracking-widest bg-emerald-500/10 text-emerald-500 border border-emerald-500/20"
-                >Live</span
+              >Live</span
               >
             } @else {
               <span
                 class="px-2 py-0.5 rounded-lg text-[8px] font-black uppercase tracking-widest bg-stone-800 text-stone-500 border border-stone-700"
-                >Draft</span
+              >Draft</span
               >
             }
           </div>
@@ -175,7 +175,7 @@
                 />
               </svg>
               <span class="text-xs font-mono font-bold text-stone-400"
-                >{{ viewCounts().get(post.slug) || 0 | number }}
+              >{{ viewCounts().get(post.slug) || 0 | number }}
                 <span class="text-[9px] text-stone-600 uppercase ml-0.5">Reads</span></span
               >
             </div>
@@ -187,8 +187,8 @@
             <div class="flex items-center gap-2">
               <a
                 [routerLink]="['/blog', post.slug]"
-                target="_blank"
                 class="p-2.5 bg-stone-800/50 text-stone-500 hover:text-stone-100 rounded-xl transition-all border border-stone-800"
+                target="_blank"
                 title="View"
               >
                 <svg
@@ -270,26 +270,26 @@
       <div class="overflow-x-auto">
         <table class="w-full text-left text-sm text-stone-300">
           <thead>
-            <tr class="bg-stone-900/50 border-b border-stone-800">
-              <th class="px-8 py-5 text-[10px] font-bold text-stone-500 uppercase tracking-widest">
-                Publication
-              </th>
-              <th
-                class="px-8 py-5 text-[10px] font-bold text-stone-500 uppercase tracking-widest text-center"
-              >
-                Status
-              </th>
-              <th
-                class="px-8 py-5 text-[10px] font-bold text-stone-500 uppercase tracking-widest text-center"
-              >
-                Engagement
-              </th>
-              <th
-                class="px-8 py-5 text-[10px] font-bold text-stone-500 uppercase tracking-widest text-right"
-              >
-                Telemetry
-              </th>
-            </tr>
+          <tr class="bg-stone-900/50 border-b border-stone-800">
+            <th class="px-8 py-5 text-[10px] font-bold text-stone-500 uppercase tracking-widest">
+              Publication
+            </th>
+            <th
+              class="px-8 py-5 text-[10px] font-bold text-stone-500 uppercase tracking-widest text-center"
+            >
+              Status
+            </th>
+            <th
+              class="px-8 py-5 text-[10px] font-bold text-stone-500 uppercase tracking-widest text-center"
+            >
+              Engagement
+            </th>
+            <th
+              class="px-8 py-5 text-[10px] font-bold text-stone-500 uppercase tracking-widest text-right"
+            >
+              Telemetry
+            </th>
+          </tr>
           </thead>
           <tbody class="divide-y divide-stone-800">
             @for (post of paginatedPosts(); track post.$id) {
@@ -297,8 +297,8 @@
                 <td class="px-8 py-6">
                   <a
                     [routerLink]="['/blog', post.slug]"
-                    target="_blank"
                     class="flex flex-col group/title"
+                    target="_blank"
                   >
                     <span
                       class="text-base font-bold text-stone-100 group-hover/title:text-amber-400 transition-colors flex items-center gap-2"
@@ -320,7 +320,7 @@
                     </span>
                     <span
                       class="text-[10px] text-stone-500 font-mono mt-1 uppercase tracking-tighter"
-                      >{{ post.date }}</span
+                    >{{ post.date }}</span
                     >
                   </a>
                 </td>
@@ -328,19 +328,19 @@
                   @if (post.isPublished) {
                     <span
                       class="inline-flex items-center px-2.5 py-1 rounded-lg text-[9px] font-black uppercase tracking-widest bg-emerald-500/10 text-emerald-500 border border-emerald-500/20 shadow-lg shadow-emerald-500/5"
-                      >Published</span
+                    >Published</span
                     >
                   } @else {
                     <span
                       class="inline-flex items-center px-2.5 py-1 rounded-lg text-[9px] font-black uppercase tracking-widest bg-stone-800 text-stone-500 border border-stone-700"
-                      >Draft</span
+                    >Draft</span
                     >
                   }
                 </td>
                 <td class="px-8 py-6 text-center">
                   <span
                     class="text-xs font-mono font-bold text-stone-400 bg-stone-900/50 px-3 py-1 rounded-lg border border-stone-800"
-                    >{{ viewCounts().get(post.slug) || 0 | number }}
+                  >{{ viewCounts().get(post.slug) || 0 | number }}
                     <span class="text-[9px] text-stone-600 ml-1">VIEWS</span></span
                   >
                 </td>
@@ -350,8 +350,8 @@
                   >
                     <a
                       [routerLink]="['/blog', post.slug]"
-                      target="_blank"
                       class="p-2.5 bg-stone-800/50 text-stone-500 hover:text-stone-100 hover:bg-stone-800 rounded-xl transition-all"
+                      target="_blank"
                       title="View Publication"
                     >
                       <svg
@@ -485,7 +485,7 @@
         Are you certain you want to permanently delete "<span class="text-stone-100 font-bold">{{
           postToDelete()?.title
         }}</span
-        >"? This protocol is irreversible and will invalidate all engagement telemetry.
+      >"? This protocol is irreversible and will invalidate all engagement telemetry.
       </p>
       <div class="flex items-center justify-end gap-4">
         <button

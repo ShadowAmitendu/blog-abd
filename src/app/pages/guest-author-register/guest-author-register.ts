@@ -7,6 +7,7 @@ import { AppwriteService } from '../../core/services/appwrite.service';
 import { ID } from 'appwrite';
 import { Button } from '../../shared/components/button/button';
 import { AuthorRepository } from '../../core/services/author-repository.service';
+import { AuthService } from '../../core/services/auth.service';
 
 /**
  * Guest Author Registration portal.
@@ -23,6 +24,7 @@ import { AuthorRepository } from '../../core/services/author-repository.service'
   styleUrl: './guest-author-register.css',
 })
 export class GuestAuthorRegister implements OnInit {
+  isInitialLoading = signal(true);
   isSubmitting = signal(false);
   errorMsg = signal('');
   successMsg = signal('');
@@ -41,9 +43,20 @@ export class GuestAuthorRegister implements OnInit {
   private appwrite = inject(AppwriteService);
   private authorRepo = inject(AuthorRepository);
 
-  ngOnInit() {
+  private auth = inject(AuthService);
+
+  async ngOnInit() {
     this.meta.addTag({ name: 'robots', content: 'noindex, nofollow' });
     this.title.setTitle('Author Portal — Register');
+
+    try {
+      const user = await this.auth.waitForSession();
+      if (user) {
+        this.router.navigate([this.auth.getDashboardUrl(user)]);
+      }
+    } finally {
+      this.isInitialLoading.set(false);
+    }
   }
 
   togglePasswordVisibility() {
@@ -53,6 +66,13 @@ export class GuestAuthorRegister implements OnInit {
   /** Handles signup submission. */
   async onSignup() {
     if (this.signupForm.invalid) return;
+
+    // Prohibit registration if a session is already active
+    const user = await this.auth.waitForSession();
+    if (user) {
+      this.router.navigate([this.auth.getDashboardUrl(user)]);
+      return;
+    }
 
     const { name, email, password, confirmPassword } = this.signupForm.value;
 
@@ -74,10 +94,7 @@ export class GuestAuthorRegister implements OnInit {
       });
 
       // Auto-login after signup to gain permissions for DB writes
-      await this.appwrite.account.createEmailPasswordSession({
-        email: email!,
-        password: password!,
-      });
+      await this.auth.login(email!, password!);
 
       const authUserId = createdUser.$id;
       const authorName = createdUser.name || name!;
@@ -97,9 +114,8 @@ export class GuestAuthorRegister implements OnInit {
       });
 
       this.successMsg.set('Account created successfully! Redirecting...');
-      setTimeout(() => {
-        this.completeLogin(authorName);
-      }, 1500);
+      // Navigation is handled by auth.login() internally now,
+      // but we wait a moment for the success message to be seen
     } catch (err: any) {
       if (err.message?.includes('already exists')) {
         this.errorMsg.set('An account with this email already exists. Try logging in instead.');
@@ -109,14 +125,5 @@ export class GuestAuthorRegister implements OnInit {
     } finally {
       this.isSubmitting.set(false);
     }
-  }
-
-  /** Completes login and redirects to the guest dashboard. */
-  private completeLogin(name: string) {
-    const firstName = name.split(' ')[0];
-    sessionStorage.setItem('isLoggedIn', 'true');
-    sessionStorage.setItem('guestAuthorLoggedIn', 'true');
-    sessionStorage.setItem('guestAuthorName', firstName);
-    this.router.navigate(['/guest-dashboard']);
   }
 }

@@ -7,6 +7,7 @@ import { CacheService } from './cache.service';
 import { AuthorFacade } from './author-facade.service';
 import { IBlogPost, ICreatePostPayload, IUpdatePostPayload } from '../models/blog-post.interface';
 import { ICompressionOptions } from '../models/image-compression.interface';
+import { ToastService } from './toast.service';
 
 /** Cache key constants — single source of truth for key naming. */
 const CACHE_KEYS = {
@@ -54,6 +55,7 @@ export class BlogFacade {
     private readonly imageCompression: ImageCompressionService,
     private readonly cache: CacheService,
     private readonly authorFacade: AuthorFacade,
+    private readonly toast: ToastService,
   ) {}
 
   // ─── Post Queries ─────────────────────────────────────────────
@@ -111,7 +113,6 @@ export class BlogFacade {
       }
       return post;
     } catch (error) {
-      console.error('Error fetching post by slug:', error);
       return null;
     }
   }
@@ -138,7 +139,6 @@ export class BlogFacade {
       }
       return post;
     } catch (error) {
-      console.error('Error fetching post by id:', error);
       return null;
     }
   }
@@ -149,16 +149,26 @@ export class BlogFacade {
    * Creates a new post and invalidates all caches.
    */
   async createPost(payload: ICreatePostPayload): Promise<void> {
-    await this.postRepo.create(payload);
-    this.invalidateCache();
+    try {
+      await this.postRepo.create(payload);
+      this.invalidateCache();
+      this.toast.success('Post created successfully');
+    } catch (error: any) {
+      this.toast.error(error.message || 'Failed to create post');
+    }
   }
 
   /**
    * Updates an existing post and invalidates all caches.
    */
   async updatePost(id: string, payload: IUpdatePostPayload): Promise<void> {
-    await this.postRepo.update(id, payload);
-    this.invalidateCache();
+    try {
+      await this.postRepo.update(id, payload);
+      this.invalidateCache();
+      this.toast.success('Post updated successfully');
+    } catch (error: any) {
+      this.toast.error(error.message || 'Failed to update post');
+    }
   }
 
   /**
@@ -166,23 +176,28 @@ export class BlogFacade {
    * and invalidates all caches.
    */
   async deletePost(id: string): Promise<void> {
-    const post = await this.getPostById(id);
+    try {
+      const post = await this.getPostById(id);
 
-    await this.postRepo.delete(id);
+      await this.postRepo.delete(id);
 
-    // Best-effort cleanup of the cover image from storage
-    if (post?.coverImage) {
-      const fileId = this.storage.extractFileId(post.coverImage);
-      if (fileId) {
-        try {
-          await this.storage.delete(fileId);
-        } catch (e) {
-          console.error('Could not delete associated cover image:', e);
+      // Best-effort cleanup of the cover image from storage
+      if (post?.coverImage) {
+        const fileId = this.storage.extractFileId(post.coverImage);
+        if (fileId) {
+          try {
+            await this.storage.delete(fileId);
+          } catch (e) {
+            // Best effort
+          }
         }
       }
-    }
 
-    this.invalidateCache();
+      this.invalidateCache();
+      this.toast.success('Post deleted successfully');
+    } catch (error: any) {
+      this.toast.error(error.message || 'Failed to delete post');
+    }
   }
 
   // ─── Image Upload ─────────────────────────────────────────────
@@ -197,14 +212,6 @@ export class BlogFacade {
   async uploadImage(file: File, compressionOpts?: ICompressionOptions): Promise<string> {
     // 1. Compress
     const compressed = await this.imageCompression.compress(file, compressionOpts);
-
-    if (compressed.wasCompressed) {
-      const pct = ((1 - compressed.compressedSize / compressed.originalSize) * 100).toFixed(0);
-      console.log(
-        `Image compressed: ${this.formatBytes(compressed.originalSize)} → ` +
-          `${this.formatBytes(compressed.compressedSize)} (${pct}% smaller)`,
-      );
-    }
 
     // 2. Upload
     const result = await this.storage.upload(compressed.file);
@@ -228,7 +235,6 @@ export class BlogFacade {
 
       return posts;
     } catch (error) {
-      console.error('Error fetching posts:', error);
       return [];
     }
   }

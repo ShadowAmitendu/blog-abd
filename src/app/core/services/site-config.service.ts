@@ -69,7 +69,7 @@ export class SiteConfigService {
         environment.databaseId,
         CONFIG_COLLECTION,
         CONFIG_DOCUMENT,
-        updates
+        updates,
       );
 
       const merged = { ...this.config()!, ...updates } as ISiteConfig;
@@ -89,7 +89,7 @@ export class SiteConfigService {
       const doc = await this.appwrite.databases.getDocument(
         environment.databaseId,
         CONFIG_COLLECTION,
-        CONFIG_DOCUMENT
+        CONFIG_DOCUMENT,
       );
 
       const siteConfig = this.mapToSiteConfig(doc);

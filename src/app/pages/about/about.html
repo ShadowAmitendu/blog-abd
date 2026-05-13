@@ -22,7 +22,8 @@
     <!-- Social Links -->
     <div class="flex items-center gap-5 pt-4 flex-wrap">
       @for (social of socialLinks; track social.platform) {
-        <a [attr.aria-label]="social.ariaLabel" [href]="social.url" class="text-stone-400 hover:text-amber-400 transition transform hover:scale-110"
+        <a [attr.aria-label]="social.ariaLabel" [href]="social.url"
+           class="text-stone-400 hover:text-amber-400 transition transform hover:scale-110"
            rel="noopener noreferrer"
            target="_blank">
           <ng-icon [name]="social.icon" size="22"></ng-icon>

@@ -178,7 +178,7 @@
             <!-- Cover Image Upload -->
             <div>
               <label class="block text-sm text-stone-400 mb-2 font-bold tracking-widest uppercase"
-                >Cover Image</label
+              >Cover Image</label
               >
 
               @if (previewImageUrl() || currentCoverImageUrl()) {
@@ -265,7 +265,7 @@
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6">
               <div>
                 <label class="block text-sm text-stone-400 mb-1 font-bold tracking-widest uppercase"
-                  >Title</label
+                >Title</label
                 >
                 <input
                   class="w-full bg-stone-950 border border-stone-800 rounded-lg px-4 py-3 text-stone-200 focus:outline-none focus:border-amber-400/50"
@@ -284,7 +284,7 @@
               </div>
               <div>
                 <label class="block text-sm text-stone-400 mb-1 font-bold tracking-widest uppercase"
-                  >Title Font</label
+                >Title Font</label
                 >
                 <select
                   (change)="loadPreviewFont()"
@@ -317,7 +317,7 @@
               <div class="md:col-span-2 lg:col-span-1">
                 <div class="flex items-center justify-between mb-1">
                   <label class="block text-sm text-stone-400 font-bold tracking-widest uppercase"
-                    >Tag Color</label
+                  >Tag Color</label
                   >
                   <!-- Live Preview Badge -->
                   <span
@@ -362,7 +362,7 @@
             @if (isAdmin()) {
               <div>
                 <label class="block text-sm text-stone-400 mb-1 font-bold tracking-widest uppercase"
-                  >Author</label
+                >Author</label
                 >
                 <div class="flex items-center gap-4">
                   <img
@@ -393,7 +393,7 @@
 
             <div>
               <label class="block text-sm text-stone-400 mb-1 font-bold tracking-widest uppercase"
-                >Body</label
+              >Body</label
               >
               <quill-editor
                 (onEditorCreated)="onEditorCreated($event)"

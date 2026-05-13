@@ -23,17 +23,15 @@ import { ManageAuthors } from './components/manage-authors/manage-authors';
 })
 export class Dashboard implements OnInit {
   auth = inject(AuthService);
-  private router = inject(Router);
-  private route = inject(ActivatedRoute);
-
   activeTab = signal<'posts' | 'site_config' | 'settings' | 'profile' | 'authors'>('posts');
   isMobileMenuOpen = signal(false);
   isNavigating = signal(false);
-
   mfaRequired = computed(() => {
     const user = this.auth.currentUser();
     return user ? !user.mfa : false;
   });
+  private router = inject(Router);
+  private route = inject(ActivatedRoute);
 
   ngOnInit() {
     this.setInitialTab();

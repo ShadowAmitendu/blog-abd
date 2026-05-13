@@ -24,7 +24,7 @@ export class PostRepository {
     const response = await this.appwrite.databases.listDocuments(
       environment.databaseId,
       environment.postsCollectionId,
-      [Query.orderDesc('date')]
+      [Query.orderDesc('date')],
     );
     return response.documents;
   }
@@ -36,7 +36,7 @@ export class PostRepository {
     const response = await this.appwrite.databases.listDocuments(
       environment.databaseId,
       environment.postsCollectionId,
-      [Query.equal('slug', slug), Query.limit(1)]
+      [Query.equal('slug', slug), Query.limit(1)],
     );
     return response.documents[0] ?? null;
   }
@@ -49,7 +49,7 @@ export class PostRepository {
       return await this.appwrite.databases.getDocument(
         environment.databaseId,
         environment.postsCollectionId,
-        id
+        id,
       );
     } catch {
       return null;
@@ -76,7 +76,7 @@ export class PostRepository {
         titleFont: payload.titleFont || '',
         isPublished: payload.isPublished ?? true,
         date: new Date().toISOString(),
-      }
+      },
     );
     return doc.$id;
   }
@@ -103,7 +103,7 @@ export class PostRepository {
       environment.databaseId,
       environment.postsCollectionId,
       id,
-      data
+      data,
     );
   }
 
@@ -114,7 +114,7 @@ export class PostRepository {
     await this.appwrite.databases.deleteDocument(
       environment.databaseId,
       environment.postsCollectionId,
-      id
+      id,
     );
   }
 }

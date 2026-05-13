@@ -1,4 +1,4 @@
-import { Component, effect, inject, signal } from '@angular/core';
+import { Component, inject, OnInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { AuthService } from '../../core/services/auth.service';
@@ -21,7 +21,8 @@ import { Button } from '../../shared/components/button/button';
  *
  * Automatically redirects already-authenticated users to `/dashboard`.
  */
-export class Login {
+export class Login implements OnInit {
+  isInitialLoading = signal(true);
   isSubmitting = signal(false);
   errorMsg = signal('');
   mfaChallengeId = signal<string | null>(null);
@@ -41,11 +42,17 @@ export class Login {
 
   constructor() {
     this.meta.addTag({ name: 'robots', content: 'noindex, nofollow' });
-    effect(() => {
-      if (this.auth.currentUser()) {
-        this.router.navigate(['/dashboard']);
+  }
+
+  async ngOnInit() {
+    try {
+      const user = await this.auth.waitForSession();
+      if (user) {
+        this.router.navigate([this.auth.getDashboardUrl(user)]);
       }
-    });
+    } finally {
+      this.isInitialLoading.set(false);
+    }
   }
 
   /** Toggles password field visibility between text and dots. */
@@ -64,9 +71,12 @@ export class Login {
     try {
       const result = await this.auth.login(email!, password!);
       if (result.requiresMfa) {
-        const { challengeId, providerType } = await this.auth.sendMfaChallenge();
-        this.mfaChallengeId.set(challengeId);
-        this.mfaProviderType.set(providerType);
+        const res = await this.auth.sendMfaChallenge();
+        if (res) {
+          const { challengeId, providerType } = res;
+          this.mfaChallengeId.set(challengeId);
+          this.mfaProviderType.set(providerType);
+        }
       }
     } catch (err: any) {
       this.errorMsg.set(err.message || 'Failed to login. Please check your credentials.');
