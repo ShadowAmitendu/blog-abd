@@ -53,6 +53,7 @@
   letter-spacing: -0.025em;
   padding-bottom: 0.6rem;
   border-bottom: 2px solid rgba(251, 191, 36, 0.15);
+  text-align: left;
 }
 
 .blog-content ::ng-deep h2 {
@@ -66,6 +67,7 @@
   letter-spacing: -0.02em;
   position: relative;
   padding-left: 1rem;
+  text-align: left;
 }
 
 .blog-content ::ng-deep h2::before {
@@ -87,6 +89,7 @@
   margin-top: 2.5rem;
   margin-bottom: 0.6rem;
   line-height: 1.35;
+  text-align: left;
 }
 
 .blog-content ::ng-deep h4 {
@@ -98,6 +101,7 @@
   margin-bottom: 0.5rem;
   text-transform: uppercase;
   letter-spacing: 0.15em;
+  text-align: left;
 }
 
 /* ── Links ───────────────────────────────────────────────────── */
