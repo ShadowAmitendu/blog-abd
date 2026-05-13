@@ -7,20 +7,7 @@
       [routerLink]="isAdmin() ? '/dashboard' : '/guest-dashboard'"
       class="inline-flex items-center gap-2 text-stone-400 hover:text-stone-200 transition-colors font-bold text-xs tracking-widest uppercase"
     >
-      <svg
-        class="w-4 h-4"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="2"
-        viewBox="0 0 24 24"
-        xmlns="http://www.w3.org/2000/svg"
-      >
-        <path
-          d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-        />
-      </svg>
+      <span class="material-symbols-outlined !text-base">arrow_back</span>
       Dashboard
     </a>
     <h2 class="text-lg font-serif text-amber-400 font-bold">
@@ -37,20 +24,7 @@
         [routerLink]="isAdmin() ? '/dashboard' : '/guest-dashboard'"
         class="inline-flex items-center gap-2 text-stone-400 hover:text-stone-200 transition-colors font-bold text-xs tracking-widest uppercase mb-12"
       >
-        <svg
-          class="w-4 h-4"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2"
-          viewBox="0 0 24 24"
-          xmlns="http://www.w3.org/2000/svg"
-        >
-          <path
-            d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          />
-        </svg>
+        <span class="material-symbols-outlined !text-base">arrow_back</span>
         Back to Dashboard
       </a>
     </div>
@@ -66,26 +40,7 @@
         variant="primary"
       >
         @if (isSaving()) {
-          <svg
-            class="animate-spin -ml-1 mr-2 h-4 w-4 text-stone-900 inline"
-            fill="none"
-            viewBox="0 0 24 24"
-            xmlns="http://www.w3.org/2000/svg"
-          >
-            <circle
-              class="opacity-25"
-              cx="12"
-              cy="12"
-              r="10"
-              stroke="currentColor"
-              stroke-width="4"
-            ></circle>
-            <path
-              class="opacity-75"
-              d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
-              fill="currentColor"
-            ></path>
-          </svg>
+          <span class="material-symbols-outlined animate-spin -ml-1 mr-2 !text-base text-stone-900 inline">sync</span>
           {{ postForm.get('isPublished')?.value ? 'Publishing...' : 'Saving...' }}
         } @else {
           @if (postForm.get('isPublished')?.value) {
@@ -127,19 +82,7 @@
           <div
             class="mb-6 bg-amber-500/10 border border-amber-500/20 rounded-xl p-4 flex items-start gap-3"
           >
-            <svg
-              class="h-6 w-6 text-amber-400 shrink-0"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              viewBox="0 0 24 24"
-            >
-              <path
-                d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              />
-            </svg>
+            <span class="material-symbols-outlined !text-2xl text-amber-400 shrink-0">warning</span>
             <div>
               <h3 class="text-sm font-bold text-amber-400 tracking-widest uppercase mb-1">
                 Posting Access Disabled
@@ -155,15 +98,7 @@
             class="mb-6 bg-emerald-500/10 border border-emerald-500/20 rounded-xl p-3 flex items-center gap-3"
           >
             <div class="bg-emerald-500 text-stone-950 p-1 rounded-full shadow-lg">
-              <svg
-                class="w-3 h-3"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="3"
-                viewBox="0 0 24 24"
-              >
-                <path d="M4.5 12.75l6 6 9-13.5" stroke-linecap="round" stroke-linejoin="round" />
-              </svg>
+              <span class="material-symbols-outlined !text-xs">check</span>
             </div>
             <p class="text-xs font-bold text-emerald-400 tracking-widest uppercase">
               Verified Author Account
@@ -194,20 +129,7 @@
                     title="Remove image"
                     type="button"
                   >
-                    <svg
-                      class="w-5 h-5"
-                      fill="none"
-                      stroke="currentColor"
-                      stroke-width="2.5"
-                      viewBox="0 0 24 24"
-                      xmlns="http://www.w3.org/2000/svg"
-                    >
-                      <path
-                        d="M6 18L18 6M6 6l12 12"
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                      />
-                    </svg>
+                    <span class="material-symbols-outlined !text-xl">close</span>
                   </button>
                 </div>
                 @if (selectedFile) {
@@ -227,21 +149,7 @@
                     for="dropzone-file"
                   >
                     <div class="flex flex-col items-center justify-center pt-5 pb-6">
-                      <svg
-                        aria-hidden="true"
-                        class="w-8 h-8 mb-4 text-stone-400"
-                        fill="none"
-                        viewBox="0 0 20 16"
-                        xmlns="http://www.w3.org/2000/svg"
-                      >
-                        <path
-                          d="M13 13h3a3 3 0 0 0 0-6h-.025A5.56 5.56 0 0 0 16 6.5 5.5 5.5 0 0 0 5.207 5.021C5.137 5.017 5.071 5 5 5a4 4 0 0 0 0 8h2.167M10 15V6m0 0L8 8m2-2 2 2"
-                          stroke="currentColor"
-                          stroke-linecap="round"
-                          stroke-linejoin="round"
-                          stroke-width="2"
-                        />
-                      </svg>
+                      <span class="material-symbols-outlined !text-4xl mb-4 text-stone-400">cloud_upload</span>
                       <p class="mb-2 text-sm text-stone-400">
                         <span class="font-semibold text-amber-400">Click to upload</span> or drag
                         and drop
@@ -432,26 +340,7 @@
     variant="primary"
   >
     @if (isSaving()) {
-      <svg
-        class="animate-spin -ml-1 mr-2 h-4 w-4 text-stone-900 inline"
-        fill="none"
-        viewBox="0 0 24 24"
-        xmlns="http://www.w3.org/2000/svg"
-      >
-        <circle
-          class="opacity-25"
-          cx="12"
-          cy="12"
-          r="10"
-          stroke="currentColor"
-          stroke-width="4"
-        ></circle>
-        <path
-          class="opacity-75"
-          d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
-          fill="currentColor"
-        ></path>
-      </svg>
+      <span class="material-symbols-outlined animate-spin -ml-1 mr-2 !text-base text-stone-900 inline">sync</span>
       {{ postForm.get('isPublished')?.value ? 'Publishing...' : 'Saving...' }}
     } @else {
       @if (postForm.get('isPublished')?.value) {
@@ -495,16 +384,7 @@
       <div
         class="w-16 h-16 mx-auto mb-6 bg-green-500/10 rounded-full flex items-center justify-center border border-green-500/30"
       >
-        <svg
-          class="w-8 h-8 text-green-400"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2.5"
-          viewBox="0 0 24 24"
-          xmlns="http://www.w3.org/2000/svg"
-        >
-          <path d="M4.5 12.75l6 6 9-13.5" stroke-linecap="round" stroke-linejoin="round" />
-        </svg>
+        <span class="material-symbols-outlined !text-4xl text-green-400">check_circle</span>
       </div>
       <h2 class="text-2xl font-serif text-stone-100 font-bold mb-2">
         @if (postForm.get('isPublished')?.value) {

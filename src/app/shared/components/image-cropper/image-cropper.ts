@@ -84,20 +84,7 @@ import { CommonModule } from '@angular/common';
 
         <!-- Zoom Slider -->
         <div class="px-6 py-4 flex items-center gap-4 border-t border-stone-800/70">
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            fill="none"
-            viewBox="0 0 24 24"
-            stroke-width="2"
-            stroke="currentColor"
-            class="w-4 h-4 text-stone-500 flex-shrink-0"
-          >
-            <path
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607zM13.5 10.5h-6"
-            />
-          </svg>
+          <span class="material-symbols-outlined !text-base text-stone-500 flex-shrink-0">zoom_out</span>
           <input
             type="range"
             [min]="0.5"
@@ -107,20 +94,7 @@ import { CommonModule } from '@angular/common';
             (input)="onZoomChange($event)"
             class="flex-1 h-1.5 bg-stone-800 rounded-lg appearance-none cursor-pointer accent-amber-400"
           />
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            fill="none"
-            viewBox="0 0 24 24"
-            stroke-width="2"
-            stroke="currentColor"
-            class="w-4 h-4 text-stone-500 flex-shrink-0"
-          >
-            <path
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607zM10.5 7.5v6m3-3h-6"
-            />
-          </svg>
+          <span class="material-symbols-outlined !text-base text-stone-500 flex-shrink-0">zoom_in</span>
         </div>
 
         <!-- Actions -->

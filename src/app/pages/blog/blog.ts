@@ -3,7 +3,7 @@ import { Component, inject, OnInit, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { IBlogPost } from '../../core/models/blog-post.interface';
 import { BlogFacade } from '../../core/services/blog-facade.service';
-import { NgIconComponent, provideIcons } from '@ng-icons/core';
+import { provideIcons } from '@ng-icons/core';
 import {
   heroChevronDoubleLeftSolid,
   heroChevronDoubleRightSolid,
@@ -13,7 +13,7 @@ import {
 
 @Component({
   selector: 'app-blog',
-  imports: [CommonModule, RouterLink, NgIconComponent],
+  imports: [CommonModule, RouterLink],
   providers: [
     provideIcons({
       heroChevronDoubleLeftSolid,

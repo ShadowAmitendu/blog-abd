@@ -11,14 +11,9 @@
         type="button"
       >
         @if (!isSearchVisibleMobile()) {
-          <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" stroke-linecap="round" stroke-linejoin="round"
-                  stroke-width="2" />
-          </svg>
+          <span class="material-symbols-outlined !text-2xl">search</span>
         } @else {
-          <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path d="M6 18L18 6M6 6l12 12" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" />
-          </svg>
+          <span class="material-symbols-outlined !text-2xl">close</span>
         }
       </button>
     </div>
@@ -30,10 +25,7 @@
       class="relative max-w-sm w-full"
     >
       <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-        <svg class="h-5 w-5 text-stone-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" stroke-linecap="round" stroke-linejoin="round"
-                stroke-width="2" />
-        </svg>
+        <span class="material-symbols-outlined !text-xl text-stone-500">search</span>
       </div>
       <input
         (input)="setSearchQuery($event)"
@@ -112,9 +104,7 @@
             <!-- Arrow Indicator -->
             <div
               class="hidden sm:flex items-center shrink-0 text-stone-700 group-hover:text-amber-400 transition-all group-hover:translate-x-1">
-              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" stroke-linecap="round" stroke-linejoin="round" />
-              </svg>
+              <span class="material-symbols-outlined !text-xl">arrow_forward</span>
             </div>
           </div>
         </a>
@@ -130,8 +120,8 @@
           class="inline-flex items-center justify-center rounded-full border-2 border-stone-800/70 px-3 sm:px-4 py-2 text-xs sm:text-base font-bold uppercase tracking-[0.2em] sm:tracking-[0.3em] text-stone-300 transition disabled:opacity-40 font-inter"
           type="button"
         >
-          <span class="sm:hidden">
-            <ng-icon aria-hidden="true" class="h-4 w-4" name="heroChevronDoubleLeftSolid"></ng-icon>
+          <span class="sm:hidden flex items-center">
+            <span class="material-symbols-outlined !text-lg">keyboard_double_arrow_left</span>
           </span>
           <span class="hidden sm:inline">First</span>
         </button>
@@ -142,8 +132,8 @@
           class="inline-flex items-center justify-center rounded-full border-2 border-stone-800/70 px-3 sm:px-4 py-2 text-xs sm:text-base font-bold uppercase tracking-[0.2em] sm:tracking-[0.3em] text-stone-300 transition disabled:opacity-40 font-inter"
           type="button"
         >
-          <span class="sm:hidden">
-            <ng-icon aria-hidden="true" class="h-4 w-4" name="heroChevronLeftSolid"></ng-icon>
+          <span class="sm:hidden flex items-center">
+            <span class="material-symbols-outlined !text-lg">chevron_left</span>
           </span>
           <span class="hidden sm:inline">Prev</span>
         </button>
@@ -165,8 +155,8 @@
           class="inline-flex items-center justify-center rounded-full border-2 border-stone-800/70 px-3 sm:px-4 py-2 text-xs sm:text-base font-bold uppercase tracking-[0.2em] sm:tracking-[0.3em] text-stone-300 transition disabled:opacity-40 font-inter"
           type="button"
         >
-          <span class="sm:hidden">
-            <ng-icon aria-hidden="true" class="h-4 w-4" name="heroChevronRightSolid"></ng-icon>
+          <span class="sm:hidden flex items-center">
+            <span class="material-symbols-outlined !text-lg">chevron_right</span>
           </span>
           <span class="hidden sm:inline">Next</span>
         </button>
@@ -177,8 +167,8 @@
           class="inline-flex items-center justify-center rounded-full border-2 border-stone-800/70 px-3 sm:px-4 py-2 text-xs sm:text-base font-bold uppercase tracking-[0.2em] sm:tracking-[0.3em] text-stone-300 transition disabled:opacity-40 font-inter"
           type="button"
         >
-          <span class="sm:hidden">
-            <ng-icon aria-hidden="true" class="h-4 w-4" name="heroChevronDoubleRightSolid"></ng-icon>
+          <span class="sm:hidden flex items-center">
+            <span class="material-symbols-outlined !text-lg">keyboard_double_arrow_right</span>
           </span>
           <span class="hidden sm:inline">Last</span>
         </button>

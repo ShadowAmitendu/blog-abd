@@ -19,47 +19,11 @@ import { ToastService } from '../../../core/services/toast.service';
         >
           <div class="flex items-center gap-3">
             @if (toast.type === 'success') {
-              <svg
-                class="w-5 h-5 text-emerald-400"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
-                <path
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  stroke-width="2"
-                  d="M5 13l4 4L19 7"
-                />
-              </svg>
+              <span class="material-symbols-outlined !text-xl text-emerald-400">check</span>
             } @else if (toast.type === 'error') {
-              <svg
-                class="w-5 h-5 text-red-400"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
-                <path
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  stroke-width="2"
-                  d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
-                />
-              </svg>
+              <span class="material-symbols-outlined !text-xl text-red-400">error</span>
             } @else {
-              <svg
-                class="w-5 h-5 text-stone-400"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
-                <path
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  stroke-width="2"
-                  d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
-                />
-              </svg>
+              <span class="material-symbols-outlined !text-xl text-stone-400">info</span>
             }
             <span class="text-sm font-medium">{{ toast.message }}</span>
           </div>
@@ -67,14 +31,7 @@ import { ToastService } from '../../../core/services/toast.service';
             (click)="toastService.remove(toast.id)"
             class="text-stone-500 hover:text-stone-300 transition-colors"
           >
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-width="2"
-                d="M6 18L18 6M6 6l12 12"
-              />
-            </svg>
+            <span class="material-symbols-outlined !text-base">close</span>
           </button>
         </div>
       }
