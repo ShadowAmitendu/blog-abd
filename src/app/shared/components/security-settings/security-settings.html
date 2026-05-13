@@ -1,8 +1,8 @@
 <div class="max-w-5xl mx-auto space-y-12 snappy-content">
   <!-- HEADER -->
   <div class="pb-8 border-b border-stone-800">
-    <h1 class="text-3xl font-bold text-stone-100 tracking-tight mb-2">Security</h1>
-    <p class="text-stone-400 text-sm">
+    <h1 class="text-3xl font-bold text-stone-100 tracking-tight mb-2 font-sans">Security</h1>
+    <p class="text-stone-400 text-sm font-sans">
       Manage your encryption, multi-factor authentication, and active session telemetry.
     </p>
     @if (!allowMfa) {
@@ -18,50 +18,105 @@
   <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
     <!-- MFA TOGGLE -->
     @if (allowMfa) {
-      <div
-        class="bg-stone-900 border border-stone-800 rounded-xl p-8 shadow-sm flex flex-col group"
-      >
+      <div class="bg-stone-900/50 border border-stone-800 rounded-lg p-6 flex flex-col group">
         <div class="flex items-center gap-3 mb-6">
           <div class="p-2 bg-stone-800 text-stone-300 rounded-lg">
             <span class="material-symbols-outlined !text-xl">shield</span>
           </div>
           <h2 class="text-lg font-bold text-stone-100">Multi-factor</h2>
         </div>
-        <p class="text-stone-500 text-xs leading-relaxed mb-8">
-          Add a secondary verification layer. Secure your identity with 6-digit cryptographic
-          challenges.
+        <p class="text-stone-500 text-xs leading-relaxed mb-6">
+          Require a secondary verification layer for all sessions. Protect your account with TOTP,
+          Email, or Phone challenges.
         </p>
+
+        <!-- Factor Status Grid -->
+        <div class="grid grid-cols-3 gap-3 mb-8">
+          <div class="p-3 bg-stone-950/50 border border-stone-800 rounded-lg text-center">
+            <span
+              class="material-symbols-outlined !text-lg mb-1 block"
+              [class.text-emerald-500]="auth.mfaFactors()?.totp"
+              [class.text-stone-700]="!auth.mfaFactors()?.totp"
+              >smartphone</span
+            >
+            <span class="text-[8px] font-bold uppercase tracking-tighter text-stone-500">TOTP</span>
+          </div>
+          <div class="p-3 bg-stone-950/50 border border-stone-800 rounded-lg text-center">
+            <span
+              class="material-symbols-outlined !text-lg mb-1 block"
+              [class.text-emerald-500]="auth.mfaFactors()?.email"
+              [class.text-stone-700]="!auth.mfaFactors()?.email"
+              >mail</span
+            >
+            <span class="text-[8px] font-bold uppercase tracking-tighter text-stone-500"
+              >Email</span
+            >
+          </div>
+          <div class="p-3 bg-stone-950/50 border border-stone-800 rounded-lg text-center">
+            <span
+              class="material-symbols-outlined !text-lg mb-1 block"
+              [class.text-emerald-500]="auth.mfaFactors()?.phone"
+              [class.text-stone-700]="!auth.mfaFactors()?.phone"
+              >call</span
+            >
+            <span class="text-[8px] font-bold uppercase tracking-tighter text-stone-500"
+              >Phone</span
+            >
+          </div>
+        </div>
+
         <div class="mt-auto flex items-center justify-between pt-6 border-t border-stone-800">
           <div class="flex flex-col">
             <span class="text-[9px] font-bold text-stone-500 uppercase tracking-widest"
-            >Status</span
+              >Protection</span
             >
             <span
               [class.text-emerald-500]="auth.currentUser()?.mfa"
               [class.text-stone-500]="!auth.currentUser()?.mfa"
               class="text-xs font-bold uppercase tracking-widest"
             >
-              {{ auth.currentUser()?.mfa ? 'Active' : 'Standby' }}
+              {{ auth.currentUser()?.mfa ? 'Enforced' : 'Optional' }}
             </span>
           </div>
-          <button
-            (click)="toggleMfa()"
-            [disabled]="isSaving()"
-            class="px-4 py-2 bg-stone-800 hover:bg-stone-700 text-stone-100 text-xs font-bold rounded-md transition-colors border border-stone-700"
-          >
-            {{ auth.currentUser()?.mfa ? 'Disable' : 'Enable' }}
-          </button>
+          <div class="flex flex-col items-end gap-1">
+            <button
+              (click)="toggleMfa()"
+              [disabled]="
+                isSaving() ||
+                (!auth.currentUser()?.mfa &&
+                  !auth.mfaFactors()?.totp &&
+                  !auth.mfaFactors()?.email &&
+                  !auth.mfaFactors()?.phone)
+              "
+              class="px-4 py-2 bg-stone-800 hover:bg-stone-700 text-stone-100 text-xs font-bold rounded-md transition-colors border border-stone-700 disabled:opacity-30 flex items-center gap-2"
+            >
+              @if (isSaving()) {
+                <span class="material-symbols-outlined !text-xs animate-spin">sync</span>
+              }
+              {{ auth.currentUser()?.mfa ? 'Disable' : 'Enable' }}
+            </button>
+            @if (
+              !auth.currentUser()?.mfa &&
+              !auth.mfaFactors()?.totp &&
+              !auth.mfaFactors()?.email &&
+              !auth.mfaFactors()?.phone
+            ) {
+              <span class="text-[8px] font-bold text-amber-500 uppercase tracking-widest"
+                >No factors active</span
+              >
+            }
+          </div>
         </div>
       </div>
     }
 
     <!-- PASSWORD UPDATE -->
-    <div class="bg-stone-900 border border-stone-800 rounded-xl p-8 shadow-sm">
+    <div class="bg-stone-900/50 border border-stone-800 rounded-lg p-6">
       <div class="flex items-center gap-3 mb-8">
         <div class="p-2 bg-stone-800 text-stone-300 rounded-lg">
           <span class="material-symbols-outlined !text-xl">key</span>
         </div>
-        <h2 class="text-lg font-bold text-stone-100">Cipher Rotation</h2>
+        <h2 class="text-lg font-bold text-stone-100 font-sans">Cipher Rotation</h2>
       </div>
       <form (ngSubmit)="onUpdatePassword()" [formGroup]="passwordForm" class="space-y-6">
         <app-form-field
@@ -90,9 +145,12 @@
         }
         <button
           [disabled]="passwordForm.invalid || passwordForm.pristine || isSaving()"
-          class="w-full bg-stone-100 text-stone-950 hover:bg-white disabled:opacity-30 px-6 py-2.5 rounded-md text-xs font-bold transition-all shadow-sm"
+          class="w-full bg-stone-100 text-stone-950 hover:bg-white disabled:opacity-30 px-6 py-2.5 rounded-md text-xs font-bold transition-all shadow-sm flex items-center justify-center gap-2"
           type="submit"
         >
+          @if (isSaving()) {
+            <span class="material-symbols-outlined !text-xs animate-spin">sync</span>
+          }
           {{ isSaving() ? 'Rotating...' : 'Rotate Cipher' }}
         </button>
       </form>
@@ -101,7 +159,7 @@
 
   <!-- TOTP VAULT -->
   @if (allowMfa) {
-    <div class="bg-stone-900 border border-stone-800 rounded-xl p-8 shadow-sm">
+    <div class="bg-stone-900/50 border border-stone-800 rounded-lg p-6">
       <div
         class="flex flex-col md:flex-row md:items-center justify-between gap-6 mb-10 pb-6 border-b border-stone-800"
       >
@@ -110,7 +168,7 @@
             <span class="material-symbols-outlined !text-xl">smartphone</span>
           </div>
           <div>
-            <h2 class="text-xl font-bold text-stone-100">TOTP Vault</h2>
+            <h2 class="text-xl font-bold text-stone-100 font-sans">TOTP Vault</h2>
             <p class="text-[10px] text-stone-500 font-bold uppercase tracking-widest">
               Authenticator Protocol
             </p>
@@ -203,8 +261,11 @@
               <button
                 (click)="setupAuthenticator()"
                 [disabled]="isSaving()"
-                class="px-6 py-3 bg-stone-100 text-stone-950 hover:bg-white rounded-md text-[10px] font-bold uppercase tracking-[0.2em] transition-all shadow-sm"
+                class="px-6 py-3 bg-stone-100 text-stone-950 hover:bg-white rounded-md text-[10px] font-bold uppercase tracking-[0.2em] transition-all shadow-sm flex items-center gap-2"
               >
+                @if (isSaving()) {
+                  <span class="material-symbols-outlined !text-xs animate-spin">sync</span>
+                }
                 {{ isSaving() ? 'Initializing...' : 'Execute Setup Protocol' }}
               </button>
             }
@@ -227,9 +288,12 @@
                 <div class="flex flex-col gap-3">
                   <button
                     [disabled]="authForm.invalid || isSaving()"
-                    class="w-full py-3 bg-stone-100 text-stone-950 hover:bg-white rounded-md text-[10px] font-bold uppercase tracking-widest shadow-sm"
+                    class="w-full py-3 bg-stone-100 text-stone-950 hover:bg-white rounded-md text-[10px] font-bold uppercase tracking-widest shadow-sm flex items-center justify-center gap-2"
                     type="submit"
                   >
+                    @if (isSaving()) {
+                      <span class="material-symbols-outlined !text-xs animate-spin">sync</span>
+                    }
                     {{ isSaving() ? 'Finalizing...' : 'Verify & Sync' }}
                   </button>
                   <button
@@ -249,7 +313,9 @@
             <div
               class="w-full p-12 border border-dashed border-stone-800 rounded-xl flex flex-col items-center justify-center opacity-30"
             >
-              <span class="material-symbols-outlined !text-5xl text-stone-700 mb-4">add_circle</span>
+              <span class="material-symbols-outlined !text-5xl text-stone-700 mb-4"
+                >add_circle</span
+              >
               <p class="text-[9px] font-bold uppercase tracking-widest">
                 Waiting for initialization
               </p>
@@ -260,21 +326,82 @@
     </div>
   }
 
+  <!-- RECOVERY CODES -->
+  @if (allowMfa && auth.currentUser()?.mfa) {
+    <div class="bg-stone-900/50 border border-stone-800 rounded-lg p-6">
+      <div class="flex items-center gap-3 mb-6">
+        <div class="p-2 bg-stone-800 text-stone-300 rounded-lg">
+          <span class="material-symbols-outlined !text-xl">vpn_key</span>
+        </div>
+        <h2 class="text-lg font-bold text-stone-100 font-sans">Emergency Recovery</h2>
+      </div>
+      <p class="text-stone-500 text-xs leading-relaxed mb-8 max-w-2xl">
+        Recovery codes provide access to your account if you lose your MFA device. Each code can be
+        used once. Store these in a secure offline location.
+      </p>
+
+      @if (!showRecoveryCodes()) {
+        <button
+          (click)="fetchRecoveryCodes()"
+          [disabled]="isRecoveryLoading()"
+          class="px-6 py-3 bg-stone-800 hover:bg-stone-700 text-stone-100 text-[10px] font-bold uppercase tracking-widest rounded-md border border-stone-700 transition-all flex items-center gap-2"
+        >
+          @if (isRecoveryLoading()) {
+            <span class="material-symbols-outlined !text-xs animate-spin">sync</span>
+          }
+          {{ isRecoveryLoading() ? 'Fetching Vault...' : 'Show Recovery Codes' }}
+        </button>
+      } @else {
+        <div class="bg-stone-950 border border-stone-800 rounded-lg p-6">
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-8">
+            @for (code of recoveryCodes(); track code) {
+              <div
+                class="font-mono text-stone-300 text-xs bg-stone-900 p-3 rounded border border-stone-800 text-center select-all"
+              >
+                {{ code }}
+              </div>
+            }
+          </div>
+          <div class="flex items-center gap-4">
+            <button
+              (click)="regenerateRecoveryCodes()"
+              [disabled]="isRecoveryLoading()"
+              class="px-4 py-2 bg-stone-100 text-stone-950 hover:bg-white text-[10px] font-bold uppercase tracking-widest rounded-md transition-all flex items-center gap-2"
+            >
+              @if (isRecoveryLoading()) {
+                <span class="material-symbols-outlined !text-xs animate-spin">sync</span>
+              }
+              Regenerate
+            </button>
+            <button
+              (click)="hideRecoveryCodes()"
+              class="px-4 py-2 bg-stone-800 hover:bg-stone-700 text-stone-400 text-[10px] font-bold uppercase tracking-widest rounded-md transition-all"
+            >
+              Hide
+            </button>
+          </div>
+        </div>
+      }
+    </div>
+  }
+
   <!-- ACTIVE SESSIONS -->
-  <div class="bg-stone-900 border border-stone-800 rounded-xl p-8 shadow-sm">
+  <div class="bg-stone-900/50 border border-stone-800 rounded-lg p-6">
     <div class="flex items-center justify-between mb-10 pb-6 border-b border-stone-800">
       <div class="flex items-center gap-3">
         <div class="p-2 bg-stone-800 text-stone-300 rounded-lg">
-            <span class="material-symbols-outlined !text-xl">monitor</span>
+          <span class="material-symbols-outlined !text-xl">monitor</span>
         </div>
-        <h2 class="text-xl font-bold text-stone-100">Active Sessions</h2>
+        <h2 class="text-xl font-bold text-stone-100 font-sans">Active Sessions</h2>
       </div>
       <button
         (click)="loadSessions()"
         [disabled]="isSessionsLoading()"
         class="text-[10px] font-bold text-stone-500 hover:text-stone-100 uppercase tracking-widest transition-colors flex items-center gap-2"
       >
-        <span class="material-symbols-outlined !text-xs" [class.animate-spin]="isSessionsLoading()">refresh</span>
+        <span class="material-symbols-outlined !text-xs" [class.animate-spin]="isSessionsLoading()"
+          >refresh</span
+        >
         Refresh
       </button>
     </div>
@@ -302,50 +429,51 @@
         <div
           [class.bg-stone-950/50]="session.current"
           [class.border-stone-700]="session.current"
-          class="bg-stone-950/30 border border-stone-800 rounded-xl p-5 flex flex-col sm:flex-row items-center justify-between gap-6 group">
-        <div class="flex items-center gap-5 flex-1 min-w-0">
-          <div
-            class="p-3 bg-stone-900 text-stone-500 rounded-lg border border-stone-800 group-hover:text-stone-300 transition-colors"
-          >
-            @if ((session.deviceName || '').toLowerCase().includes('phone')) {
-              <span class="material-symbols-outlined !text-xl">smartphone</span>
-            } @else {
-              <span class="material-symbols-outlined !text-xl">monitor</span>
-            }
-          </div>
-          <div class="min-w-0 flex-1">
-            <div class="flex items-center gap-3 flex-wrap">
-                <span class="text-sm font-bold text-stone-100">{{
-                    session.clientName || 'Unknown Browser'
-                  }}</span>
-              @if (session.current) {
-                <span
-                  class="px-2 py-0.5 bg-stone-100 text-stone-950 rounded text-[8px] font-bold uppercase tracking-widest"
-                >Active</span
-                >
+          class="bg-stone-950/30 border border-stone-800 rounded-xl p-5 flex flex-col sm:flex-row items-center justify-between gap-6 group"
+        >
+          <div class="flex items-center gap-5 flex-1 min-w-0">
+            <div
+              class="p-3 bg-stone-900 text-stone-500 rounded-lg border border-stone-800 group-hover:text-stone-300 transition-colors"
+            >
+              @if ((session.deviceName || '').toLowerCase().includes('phone')) {
+                <span class="material-symbols-outlined !text-xl">smartphone</span>
+              } @else {
+                <span class="material-symbols-outlined !text-xl">monitor</span>
               }
             </div>
-            <p class="text-[10px] text-stone-500 mt-1 uppercase tracking-widest font-medium">
-              {{ session.osName || 'Unknown OS' }} · {{ session.ip || '—' }}
-              @if (session.countryName) {
-                · {{ session.countryName }}
-              }
-            </p>
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-3 flex-wrap">
+                <span class="text-sm font-bold text-stone-100">{{
+                  session.clientName || 'Unknown Browser'
+                }}</span>
+                @if (session.current) {
+                  <span
+                    class="px-2 py-0.5 bg-stone-100 text-stone-950 rounded text-[8px] font-bold uppercase tracking-widest"
+                    >Active</span
+                  >
+                }
+              </div>
+              <p class="text-[10px] text-stone-500 mt-1 uppercase tracking-widest font-medium">
+                {{ session.osName || 'Unknown OS' }} · {{ session.ip || '—' }}
+                @if (session.countryName) {
+                  · {{ session.countryName }}
+                }
+              </p>
+            </div>
           </div>
-        </div>
-        <button
-          (click)="openDeleteSessionModal(session)"
-          [disabled]="isSaving()"
-          class="shrink-0 text-[10px] font-bold uppercase tracking-widest py-2 px-4 rounded-md transition-all"
-          [class.bg-red-500/10]="!session.current"
-          [class.text-red-500]="!session.current"
-          [class.bg-stone-800]="session.current"
-          [class.text-stone-400]="session.current"
-          [class.hover:bg-red-500]="!session.current"
-          [class.hover:text-white]="!session.current"
-        >
-        {{ session.current ? 'Logout' : 'Revoke' }}
-        </button>
+          <button
+            (click)="openDeleteSessionModal(session)"
+            [disabled]="isSaving()"
+            class="shrink-0 text-[10px] font-bold uppercase tracking-widest py-2 px-4 rounded-md transition-all"
+            [class.bg-red-500/10]="!session.current"
+            [class.text-red-500]="!session.current"
+            [class.bg-stone-800]="session.current"
+            [class.text-stone-400]="session.current"
+            [class.hover:bg-red-500]="!session.current"
+            [class.hover:text-white]="!session.current"
+          >
+            {{ session.current ? 'Logout' : 'Revoke' }}
+          </button>
         </div>
       }
     </div>
@@ -357,7 +485,7 @@
   <div
     class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-stone-950/80 backdrop-blur-sm"
   >
-    <div class="bg-stone-900 border border-stone-800 rounded-xl p-8 w-full max-w-md shadow-2xl">
+    <div class="bg-stone-900 border border-stone-800 rounded-lg p-6 w-full max-w-md shadow-2xl">
       <h2
         [class.text-red-500]="!sessionToDelete()?.current"
         [class.text-stone-100]="sessionToDelete()?.current"
@@ -382,8 +510,11 @@
         <button
           (click)="confirmDeleteSession()"
           [disabled]="isSaving()"
-          class="px-4 py-2 bg-red-600 hover:bg-red-500 text-white text-xs font-bold rounded-md transition-colors shadow-lg shadow-red-600/10"
+          class="px-4 py-2 bg-red-600 hover:bg-red-500 text-white text-xs font-bold rounded-md transition-colors shadow-lg shadow-red-600/10 flex items-center gap-2"
         >
+          @if (isSaving()) {
+            <span class="material-symbols-outlined !text-xs animate-spin">sync</span>
+          }
           {{ isSaving() ? 'Processing...' : 'Confirm' }}
         </button>
       </div>

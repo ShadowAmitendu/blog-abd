@@ -20,12 +20,12 @@
   <!-- CONTENT -->
   @if (isAuthorsLoading()) {
     <div
-      class="flex flex-col items-center justify-center py-24 gap-4 bg-stone-900/50 border border-stone-800 rounded-xl border-dashed">
+      class="flex flex-col items-center justify-center py-24 gap-4 bg-stone-900/50 border border-stone-800 rounded-lg border-dashed">
       <div class="w-8 h-8 border-2 border-stone-800 border-t-stone-100 rounded-full animate-spin"></div>
       <p class="text-[10px] font-bold text-stone-500 uppercase tracking-widest">Syncing Author Registry...</p>
     </div>
   } @else if (authorsList().length === 0) {
-    <div class="bg-stone-900/50 border border-stone-800 border-dashed rounded-xl p-16 text-center">
+    <div class="bg-stone-900/50 border border-stone-800 border-dashed rounded-lg p-16 text-center">
       <h3 class="text-lg font-bold text-stone-200 mb-2">No authors registered</h3>
       <p class="text-stone-500 text-sm mb-8 max-w-xs mx-auto">Your contributor registry is currently empty. Start by
         registering your first author.</p>
@@ -38,7 +38,7 @@
     <!-- MOBILE CARDS -->
     <div class="md:hidden space-y-4">
       @for (author of authorsList(); track author.$id) {
-        <div class="bg-stone-900 border border-stone-800 rounded-xl p-6 shadow-sm flex flex-col group">
+        <div class="bg-stone-900 border border-stone-800 rounded-lg p-6 shadow-sm flex flex-col group">
           <div class="flex items-start justify-between mb-6">
             <div class="relative">
               <div class="w-16 h-16 rounded-full overflow-hidden bg-stone-800 border border-stone-700 shadow-inner">
@@ -118,7 +118,7 @@
     </div>
 
     <!-- DESKTOP ROWS -->
-    <div class="hidden md:block overflow-x-auto bg-stone-950 border border-stone-800 rounded-xl shadow-sm">
+    <div class="hidden md:block overflow-x-auto bg-stone-950 border border-stone-800 rounded-lg shadow-sm">
       <table class="w-full text-left text-sm text-stone-300">
         <thead>
         <tr class="bg-stone-900/50 border-b border-stone-800">
@@ -211,7 +211,7 @@
       <div class="p-8">
         <div class="flex items-center justify-between mb-8 pb-6 border-b border-stone-800/50">
           <div>
-            <h2 class="text-2xl font-serif font-bold text-stone-100">
+            <h2 class="text-2xl font-bold text-stone-100 font-sans">
               {{ authorForm.get('id')?.value ? 'Edit' : 'Register' }} <span class="text-amber-400">Author</span>
             </h2>
             <p class="text-xs text-stone-500 mt-1 uppercase tracking-widest">Profile Configuration</p>
@@ -238,7 +238,7 @@
               <div class="relative group">
                 <select
                   (change)="onAccountSelected()"
-                  class="w-full bg-stone-950 border border-stone-800 rounded-xl px-4 py-3 text-sm text-stone-200 appearance-none focus:outline-none focus:border-amber-400/50 transition-all cursor-pointer group-hover:border-stone-700"
+                  class="w-full bg-stone-950 border border-stone-800 rounded-lg px-4 py-3 text-sm text-stone-200 appearance-none focus:outline-none focus:border-amber-400/50 transition-all cursor-pointer group-hover:border-stone-700"
                   formControlName="userId"
                 >
                   <option disabled value="">Select a registered user...</option>
@@ -293,10 +293,13 @@
             <app-button (btnClick)="closeAuthorModal()" variant="ghost">Cancel</app-button>
             <app-button
               [disabled]="authorForm.invalid || isAuthorSaving()"
-              customClass="!bg-amber-400 !text-stone-950 hover:!bg-amber-300 shadow-xl shadow-amber-400/10"
+              customClass="!bg-amber-400 !text-stone-950 hover:!bg-amber-300 shadow-xl shadow-amber-400/10 flex items-center justify-center gap-2"
               type="submit"
               variant="primary"
             >
+              @if (isAuthorSaving()) {
+                <span class="material-symbols-outlined !text-xs animate-spin text-stone-950">sync</span>
+              }
               {{ isAuthorSaving() ? 'Processing...' : (authorForm.get('id')?.value ? 'Update Profile' : 'Register Author') }}
             </app-button>
           </div>
@@ -317,7 +320,7 @@
           class="w-16 h-16 bg-red-500/10 border border-red-500/20 rounded-2xl flex items-center justify-center mb-6 text-red-500">
           <span class="material-symbols-outlined !text-4xl">warning</span>
         </div>
-        <h2 class="text-2xl font-serif font-bold text-stone-100 mb-2">Remove Author?</h2>
+        <h2 class="text-2xl font-bold text-stone-100 mb-2 font-sans">Remove Author?</h2>
         <p class="text-stone-400 text-sm leading-relaxed mb-8">
           This will permanently revoke all access for <span
           class="text-stone-100 font-bold">{{ authorToDelete()?.name }}</span>.
@@ -329,9 +332,12 @@
           <app-button
             (btnClick)="confirmDeleteAuthor()"
             [disabled]="isAuthorSaving()"
-            customClass="shadow-xl shadow-red-500/10"
+            customClass="shadow-xl shadow-red-500/10 flex items-center justify-center gap-2"
             variant="danger"
           >
+            @if (isAuthorSaving()) {
+              <span class="material-symbols-outlined !text-xs animate-spin text-white">sync</span>
+            }
             {{ isAuthorSaving() ? 'Removing...' : 'Confirm Removal' }}
           </app-button>
         </div>

@@ -5,7 +5,7 @@
   >
     <div class="flex items-center gap-3">
       <div
-        class="w-8 h-8 rounded-lg bg-stone-100 text-stone-950 flex items-center justify-center font-bold font-serif text-lg"
+        class="w-8 h-8 rounded-lg bg-stone-100 text-stone-950 flex items-center justify-center font-bold text-lg"
       >
         {{ auth.currentUser()?.name?.charAt(0) || 'G' }}
       </div>
@@ -25,21 +25,18 @@
 
   <!-- BACKDROP -->
   @if (isMobileMenuOpen()) {
-    <div
-      (click)="isMobileMenuOpen.set(false)"
-      class="sidebar-backdrop"
-    ></div>
+    <div (click)="isMobileMenuOpen.set(false)" class="sidebar-backdrop"></div>
   }
 
   <!-- SIDEBAR (SHADCN STYLE) -->
   <nav
     [ngClass]="isMobileMenuOpen() ? 'translate-x-0' : '-translate-x-full'"
-    class="w-72 md:w-64 bg-stone-950 border-r border-stone-800 p-6 flex flex-col md:sticky md:top-0 md:h-screen fixed inset-y-0 left-0 z-50 transition-transform duration-300 md:translate-x-0 shadow-2xl md:shadow-none"
+    class="w-72 md:w-64 bg-stone-950 border-r border-stone-800 p-4 flex flex-col md:sticky md:top-0 md:h-screen fixed inset-y-0 left-0 z-50 transition-transform duration-300 md:translate-x-0 md:shadow-none"
   >
-    <div class="flex items-center justify-between mb-10 pb-6 border-b border-stone-800">
+    <div class="flex items-center justify-between mb-6 pb-4 border-b border-stone-800">
       <div class="flex items-center gap-3">
         <div
-          class="w-10 h-10 rounded-lg bg-stone-100 text-stone-950 flex items-center justify-center font-bold font-serif text-xl"
+          class="w-10 h-10 rounded-lg bg-stone-100 text-stone-950 flex items-center justify-center font-bold text-xl"
         >
           {{ auth.currentUser()?.name?.charAt(0) || 'G' }}
         </div>
@@ -66,7 +63,7 @@
       </button>
     </div>
 
-    <div class="flex-1 space-y-8 overflow-y-auto pr-2 scrollbar-none">
+    <div class="flex-1 space-y-6 overflow-y-auto pr-2 scrollbar-none">
       <div>
         <h3 class="px-3 text-[10px] font-bold text-stone-500 uppercase tracking-widest mb-4">
           Content
@@ -181,12 +178,11 @@
         <div class="top-loading-bar-inner guest animate-loading w-full"></div>
       </div>
     }
-
-    <div class="p-6 md:p-10 max-w-5xl mx-auto">
+    <div class="p-6 max-w-5xl mx-auto">
       <!-- Verification Banner (Shadcn style) -->
       @if (!isManuallyVerified()) {
         <div
-          class="mb-10 bg-stone-900 border border-amber-500/20 rounded-xl p-6 flex flex-col md:flex-row items-center justify-between gap-6"
+          class="mb-6 bg-stone-900/50 border border-amber-500/20 rounded-lg p-4 flex flex-col md:flex-row items-center justify-between gap-4"
         >
           <div class="flex items-center gap-4">
             <div
@@ -222,7 +218,7 @@
           <app-manage-posts [canCreate]="canPost()"></app-manage-posts>
         }
         @if (activeTab() === 'security') {
-          <app-security-settings [allowMfa]="false"></app-security-settings>
+          <app-security-settings [allowMfa]="true"></app-security-settings>
         }
         @if (activeTab() === 'profile') {
           <app-profile-settings></app-profile-settings>

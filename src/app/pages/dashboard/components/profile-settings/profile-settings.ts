@@ -15,6 +15,7 @@ export class ProfileSettings {
   profileUpdateMessage = signal<{ type: 'success' | 'error'; text: string } | null>(null);
   emailUpdateMessage = signal<{ type: 'success' | 'error'; text: string } | null>(null);
   phoneUpdateMessage = signal<{ type: 'success' | 'error'; text: string } | null>(null);
+  verificationMessage = signal<{ type: 'success' | 'error'; text: string } | null>(null);
   private fb = inject(FormBuilder);
   // Profile Form
   profileForm = this.fb.group({
@@ -89,6 +90,25 @@ export class ProfileSettings {
       this.phoneUpdateMessage.set({
         type: 'error',
         text: error.message || 'Failed to update phone.',
+      });
+    } finally {
+      this.isSaving.set(false);
+    }
+  }
+
+  async onSendVerification() {
+    this.isSaving.set(true);
+    this.verificationMessage.set(null);
+    try {
+      await this.auth.createVerification();
+      this.verificationMessage.set({
+        type: 'success',
+        text: 'Verification email dispatched successfully.',
+      });
+    } catch (error: any) {
+      this.verificationMessage.set({
+        type: 'error',
+        text: error.message || 'Failed to send verification.',
       });
     } finally {
       this.isSaving.set(false);

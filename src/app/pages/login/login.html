@@ -12,21 +12,15 @@
 
 <div class="relative min-h-screen flex flex-col justify-center py-12 sm:px-6 lg:px-8 bg-stone-950 overflow-hidden">
 
-  <!-- Ambient Background Glow -->
-  <div
-    class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-200 h-150 bg-amber-500/5 blur-[120px] rounded-full pointer-events-none"></div>
-  <div
-    class="absolute top-1/4 right-1/4 w-75 h-75 bg-amber-600/3 blur-[100px] rounded-full pointer-events-none animate-pulse"></div>
-
   <!-- Decorative Pattern -->
   <div
-    class="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAiIGhlaWdodD0iMjAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PGNpcmNsZSBjeD0iMiIgY3k9IjIiIHI9IjEiIGZpbGw9InJnYmEoMjUwLCAyMTIsIDE0MiwgMC4wMykiLz48L3N2Zz4=')] opacity-50 pointer-events-none"></div>
+    class="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAiIGhlaWdodD0iMjAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PGNpcmNsZSBjeD0iMiIgY3k9IjIiIHI9IjEiIGZpbGw9InJnYmEoMjUwLCAyMTIsIDE0MiwgMC4wMTUpIi8+PC9zdmc+')] opacity-50 pointer-events-none"></div>
 
   <div class="relative sm:mx-auto sm:w-full sm:max-w-md z-10">
     <!-- Lock Icon -->
     <div class="flex justify-center mb-6">
       <div
-        class="w-16 h-16 rounded-2xl bg-amber-400/10 border border-amber-400/20 flex items-center justify-center shadow-lg shadow-amber-500/5 backdrop-blur-sm transition-transform duration-300 hover:scale-105">
+        class="w-16 h-16 rounded-lg bg-stone-900 border border-stone-800 flex items-center justify-center shadow-sm backdrop-blur-sm transition-colors duration-300">
         @if (!mfaChallengeId()) {
           <span class="material-symbols-outlined !text-4xl text-amber-400">lock</span>
         } @else {
@@ -36,7 +30,7 @@
     </div>
 
     <!-- Title -->
-    <h2 class="mt-2 text-center text-3xl font-serif font-bold tracking-tight text-stone-100">
+    <h2 class="mt-2 text-center text-3xl font-bold tracking-tight text-stone-100 font-sans">
       @if (!mfaChallengeId()) {
         Restricted Area
       } @else {
@@ -54,12 +48,12 @@
 
   <div class="relative mt-8 sm:mx-auto sm:w-full sm:max-w-md z-10 px-4 sm:px-0">
     <div
-      class="bg-stone-900/60 py-8 px-6 sm:px-10 shadow-2xl shadow-black/50 rounded-3xl border border-stone-800/60 backdrop-blur-xl">
+      class="bg-stone-900/60 py-8 px-6 sm:px-10 shadow-2xl rounded-lg border border-stone-800/60 backdrop-blur-xl">
 
       <!-- Error Message -->
       @if (errorMsg()) {
         <div
-          class="mb-6 rounded-xl bg-red-500/10 border border-red-500/20 p-4 flex items-start gap-3 animate-[fadeIn_0.2s_ease-out]">
+          class="mb-6 rounded-lg bg-red-500/10 border border-red-500/20 p-4 flex items-start gap-3 animate-[fadeIn_0.2s_ease-out]">
           <span class="material-symbols-outlined !text-xl text-red-400 mt-0.5 shrink-0">cancel</span>
           <p class="text-sm text-red-300 font-sans leading-relaxed">{{ errorMsg() }}</p>
         </div>
@@ -78,7 +72,7 @@
               </div>
               <input
                 autocomplete="email"
-                class="block w-full pl-11 pr-4 bg-stone-950/50 border border-stone-800 rounded-xl py-3 text-stone-200 placeholder-stone-600 focus:outline-none focus:ring-2 focus:ring-amber-500/30 focus:border-amber-500/50 transition-all font-sans sm:text-sm"
+                class="block w-full pl-11 pr-4 bg-stone-950/50 border border-stone-800 rounded-md py-3 text-stone-200 placeholder-stone-600 focus:outline-none focus:ring-2 focus:ring-stone-500/30 focus:border-stone-500/50 transition-all font-sans sm:text-sm"
                 formControlName="email"
                 id="loginEmail"
                 placeholder="admin@example.com"
@@ -98,7 +92,7 @@
               <input
                 [type]="showPassword() ? 'text' : 'password'"
                 autocomplete="current-password"
-                class="block w-full pl-11 pr-12 bg-stone-950/50 border border-stone-800 rounded-xl py-3 text-stone-200 placeholder-stone-600 focus:outline-none focus:ring-2 focus:ring-amber-500/30 focus:border-amber-500/50 transition-all font-sans sm:text-sm"
+                class="block w-full pl-11 pr-12 bg-stone-950/50 border border-stone-800 rounded-md py-3 text-stone-200 placeholder-stone-600 focus:outline-none focus:ring-2 focus:ring-stone-500/30 focus:border-stone-500/50 transition-all font-sans sm:text-sm"
                 formControlName="password"
                 id="loginPassword"
                 placeholder="••••••••••••"
@@ -179,7 +173,7 @@
               </div>
               <input
                 autocomplete="one-time-code"
-                class="block w-full pl-11 pr-4 bg-stone-950/50 border border-stone-800 rounded-xl py-3.5 text-stone-200 placeholder-stone-600 focus:outline-none focus:ring-2 focus:ring-amber-500/30 focus:border-amber-500/50 transition-all font-mono tracking-[0.5em] sm:text-xl text-center"
+                class="block w-full pl-11 pr-4 bg-stone-950/50 border border-stone-800 rounded-md py-3.5 text-stone-200 placeholder-stone-600 focus:outline-none focus:ring-2 focus:ring-stone-500/30 focus:border-stone-500/50 transition-all font-mono tracking-[0.5em] sm:text-xl text-center"
                 formControlName="otp"
                 id="mfaOtp"
                 inputmode="numeric"
@@ -217,6 +211,48 @@
               }
             </app-button>
           </div>
+
+          <!-- Alternative Methods -->
+          @if (hasMultipleFactors) {
+            <div class="space-y-4 pt-4 border-t border-stone-800/50">
+              <p class="text-[10px] text-stone-600 font-mono uppercase tracking-widest text-center">Try another method</p>
+              <div class="flex flex-wrap justify-center gap-3">
+                @if (availableFactors()?.totp && mfaProviderType() !== 'totp') {
+                  <button
+                    (click)="selectMfaFactor(AuthenticationFactor.Totp)"
+                    [disabled]="isSubmitting()"
+                    class="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-stone-950/50 border border-stone-800 text-stone-400 hover:text-amber-400 hover:border-amber-500/30 transition-all text-[10px] font-bold uppercase tracking-widest"
+                    type="button"
+                  >
+                    <span class="material-symbols-outlined !text-sm">smartphone</span>
+                    App
+                  </button>
+                }
+                @if (availableFactors()?.email && mfaProviderType() !== 'email') {
+                  <button
+                    (click)="selectMfaFactor(AuthenticationFactor.Email)"
+                    [disabled]="isSubmitting()"
+                    class="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-stone-950/50 border border-stone-800 text-stone-400 hover:text-emerald-400 hover:border-emerald-500/30 transition-all text-[10px] font-bold uppercase tracking-widest"
+                    type="button"
+                  >
+                    <span class="material-symbols-outlined !text-sm">mail</span>
+                    Email
+                  </button>
+                }
+                @if (availableFactors()?.phone && mfaProviderType() !== 'phone') {
+                  <button
+                    (click)="selectMfaFactor(AuthenticationFactor.Phone)"
+                    [disabled]="isSubmitting()"
+                    class="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-stone-950/50 border border-stone-800 text-stone-400 hover:text-blue-400 hover:border-blue-500/30 transition-all text-[10px] font-bold uppercase tracking-widest"
+                    type="button"
+                  >
+                    <span class="material-symbols-outlined !text-sm">chat</span>
+                    SMS
+                  </button>
+                }
+              </div>
+            </div>
+          }
 
           <!-- Cancel Link -->
           <div class="text-center">

@@ -28,6 +28,11 @@ export class SecuritySettings implements OnInit {
   sessionMessage = signal<{ type: 'success' | 'error'; text: string } | null>(null);
   sessionToDelete = signal<Models.Session | null>(null);
   isDeleteSessionModalOpen = signal(false);
+
+  // Recovery Codes
+  recoveryCodes = signal<string[]>([]);
+  showRecoveryCodes = signal(false);
+  isRecoveryLoading = signal(false);
   private fb = inject(FormBuilder);
   // Password Update Form
   passwordForm = this.fb.group({
@@ -225,6 +230,32 @@ export class SecuritySettings implements OnInit {
     } finally {
       this.isSaving.set(false);
     }
+  }
+
+  async fetchRecoveryCodes() {
+    this.isRecoveryLoading.set(true);
+    try {
+      const codes = await this.auth.getRecoveryCodes();
+      this.recoveryCodes.set(codes);
+      this.showRecoveryCodes.set(true);
+    } finally {
+      this.isRecoveryLoading.set(false);
+    }
+  }
+
+  async regenerateRecoveryCodes() {
+    this.isRecoveryLoading.set(true);
+    try {
+      const codes = await this.auth.regenerateRecoveryCodes();
+      this.recoveryCodes.set(codes);
+      this.showRecoveryCodes.set(true);
+    } finally {
+      this.isRecoveryLoading.set(false);
+    }
+  }
+
+  hideRecoveryCodes() {
+    this.showRecoveryCodes.set(false);
   }
 
   formatSessionDate(isoDate: string): string {

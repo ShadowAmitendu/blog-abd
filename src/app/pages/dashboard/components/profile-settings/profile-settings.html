@@ -1,100 +1,202 @@
 <div class="max-w-5xl mx-auto space-y-12 snappy-content">
   <!-- HEADER -->
   <div class="pb-8 border-b border-stone-800">
-    <h1 class="text-3xl font-bold text-stone-100 tracking-tight mb-2">Profile Settings</h1>
-    <p class="text-stone-400 text-sm">
-      Manage your public identity and linked communication channels.
+    <h1 class="text-3xl font-bold text-stone-100 tracking-tight mb-2 font-sans">
+      Profile Settings
+    </h1>
+    <p class="text-stone-400 text-sm font-sans">
+      Manage your public identity, communication relays, and multi-factor authentication factors.
     </p>
   </div>
 
   <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
     <!-- NAME UPDATE -->
-    <div class="bg-stone-900 border border-stone-800 rounded-xl p-8 shadow-sm">
+    <div class="bg-stone-900/50 border border-stone-800 rounded-lg p-6">
       <div class="flex items-center gap-3 mb-8">
         <div class="p-2 bg-stone-800 text-stone-300 rounded-lg">
           <span class="material-symbols-outlined !text-xl">person</span>
         </div>
-        <h2 class="text-lg font-bold text-stone-100">Public Name</h2>
+        <h2 class="text-lg font-bold text-stone-100 font-sans">Public Name</h2>
       </div>
       <form (ngSubmit)="onUpdateProfile()" [formGroup]="profileForm" class="space-y-6">
-        <app-form-field fieldId="name" formControlName="name" label="Display Name"
-                        placeholder="Jane Doe"></app-form-field>
+        <app-form-field
+          fieldId="name"
+          formControlName="name"
+          label="Display Name"
+          placeholder="Jane Doe"
+        ></app-form-field>
         @if (profileUpdateMessage()) {
           <div
-            [class]="profileUpdateMessage()?.type === 'success' ? 'bg-emerald-500/10 text-emerald-500 border-emerald-500/20' : 'bg-red-500/10 text-red-500 border-red-500/20'"
-            class="p-4 rounded-lg border text-xs font-bold uppercase tracking-widest">
+            [class]="
+              profileUpdateMessage()?.type === 'success'
+                ? 'bg-emerald-500/10 text-emerald-500 border-emerald-500/20'
+                : 'bg-red-500/10 text-red-500 border-red-500/20'
+            "
+            class="p-4 rounded-lg border text-xs font-bold uppercase tracking-widest"
+          >
             {{ profileUpdateMessage()?.text }}
           </div>
         }
-        <button [disabled]="profileForm.invalid || profileForm.pristine || isSaving()" class="w-full bg-stone-100 text-stone-950 hover:bg-white disabled:opacity-30 px-6 py-2.5 rounded-md text-xs font-bold transition-all shadow-sm"
-                type="submit">
+        <button
+          [disabled]="profileForm.invalid || profileForm.pristine || isSaving()"
+          class="w-full bg-stone-100 text-stone-950 hover:bg-white disabled:opacity-30 px-6 py-2.5 rounded-md text-xs font-bold transition-all shadow-sm flex items-center justify-center gap-2"
+          type="submit"
+        >
+          @if (isSaving()) {
+            <span class="material-symbols-outlined !text-xs animate-spin">sync</span>
+          }
           {{ isSaving() ? 'Saving...' : 'Update Name' }}
         </button>
       </form>
     </div>
 
     <!-- EMAIL UPDATE -->
-    <div class="bg-stone-900 border border-stone-800 rounded-xl p-8 shadow-sm">
+    <div class="bg-stone-900/50 border border-stone-800 rounded-lg p-6">
       <div class="flex items-center gap-3 mb-8">
         <div class="p-2 bg-stone-800 text-stone-300 rounded-lg">
           <span class="material-symbols-outlined !text-xl">mail</span>
         </div>
-        <h2 class="text-lg font-bold text-stone-100">Email Relay</h2>
+        <h2 class="text-lg font-bold text-stone-100 font-sans">Email Relay</h2>
       </div>
       <form (ngSubmit)="onUpdateEmail()" [formGroup]="emailForm" class="space-y-6">
-        <app-form-field fieldId="email" formControlName="email" label="New Email" type="email"></app-form-field>
-        <app-form-field fieldId="emailPass" formControlName="password" label="Confirm Password"
-                        type="password"></app-form-field>
+        <app-form-field
+          fieldId="email"
+          formControlName="email"
+          label="New Email"
+          type="email"
+        ></app-form-field>
+        <app-form-field
+          fieldId="emailPass"
+          formControlName="password"
+          label="Confirm Password"
+          type="password"
+        ></app-form-field>
         @if (emailUpdateMessage()) {
           <div
-            [class]="emailUpdateMessage()?.type === 'success' ? 'bg-emerald-500/10 text-emerald-500 border-emerald-500/20' : 'bg-red-500/10 text-red-500 border-red-500/20'"
-            class="p-4 rounded-lg border text-xs font-bold uppercase tracking-widest">
+            [class]="
+              emailUpdateMessage()?.type === 'success'
+                ? 'bg-emerald-500/10 text-emerald-500 border-emerald-500/20'
+                : 'bg-red-500/10 text-red-500 border-red-500/20'
+            "
+            class="p-4 rounded-lg border text-xs font-bold uppercase tracking-widest"
+          >
             {{ emailUpdateMessage()?.text }}
           </div>
         }
-        <button [disabled]="emailForm.invalid || emailForm.pristine || isSaving()" class="w-full bg-stone-100 text-stone-950 hover:bg-white disabled:opacity-30 px-6 py-2.5 rounded-md text-xs font-bold transition-all shadow-sm"
-                type="submit">
+        <button
+          [disabled]="emailForm.invalid || emailForm.pristine || isSaving()"
+          class="w-full bg-stone-100 text-stone-950 hover:bg-white disabled:opacity-30 px-6 py-2.5 rounded-md text-xs font-bold transition-all shadow-sm flex items-center justify-center gap-2"
+          type="submit"
+        >
+          @if (isSaving()) {
+            <span class="material-symbols-outlined !text-xs animate-spin">sync</span>
+          }
           {{ isSaving() ? 'Saving...' : 'Update Email' }}
         </button>
       </form>
+
+      <!-- VERIFICATION STATUS -->
+      <div class="mt-8 pt-8 border-t border-stone-800 flex items-center justify-between">
+        <div class="flex flex-col">
+          <span class="text-[9px] font-bold text-stone-500 uppercase tracking-widest"
+            >Protocol Status</span
+          >
+          <span
+            [class.text-emerald-500]="auth.currentUser()?.emailVerification"
+            [class.text-amber-500]="!auth.currentUser()?.emailVerification"
+            class="text-xs font-bold uppercase tracking-widest"
+          >
+            {{ auth.currentUser()?.emailVerification ? 'Verified' : 'Unverified' }}
+          </span>
+        </div>
+        @if (!auth.currentUser()?.emailVerification) {
+          <button
+            (click)="onSendVerification()"
+            [disabled]="isSaving()"
+            class="text-[9px] font-bold text-stone-500 hover:text-stone-100 uppercase tracking-widest transition-colors flex items-center gap-2"
+          >
+            @if (isSaving()) {
+              <span class="material-symbols-outlined !text-xs animate-spin">sync</span>
+            }
+            Verify Now
+          </button>
+        }
+      </div>
+      @if (verificationMessage()) {
+        <div
+          [class]="
+            verificationMessage()?.type === 'success'
+              ? 'bg-emerald-500/10 text-emerald-500 border-emerald-500/20'
+              : 'bg-red-500/10 text-red-500 border-red-500/20'
+          "
+          class="mt-4 p-4 rounded-lg border text-[10px] font-bold uppercase tracking-widest"
+        >
+          {{ verificationMessage()?.text }}
+        </div>
+      }
     </div>
   </div>
 
   <!-- PHONE LINK -->
-  <div class="bg-stone-900 border border-stone-800 rounded-xl p-8 shadow-sm">
+  <div class="bg-stone-900/50 border border-stone-800 rounded-lg p-6">
     <div class="flex items-center gap-3 mb-10 pb-6 border-b border-stone-800">
       <div class="p-2 bg-stone-800 text-stone-300 rounded-lg">
         <span class="material-symbols-outlined !text-xl">call</span>
       </div>
-      <h2 class="text-xl font-bold text-stone-100">Mobile Linkage</h2>
+      <h2 class="text-xl font-bold text-stone-100 font-sans">Mobile Linkage</h2>
     </div>
 
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-12">
       <div class="lg:col-span-7">
         <form (ngSubmit)="onUpdatePhone()" [formGroup]="phoneForm" class="space-y-6">
-          <app-form-field fieldId="phone" formControlName="phone" label="Phone Number"
-                          placeholder="+1234567890"></app-form-field>
-          <app-form-field fieldId="phonePass" formControlName="password" label="Confirm Password"
-                          type="password"></app-form-field>
+          <app-form-field
+            fieldId="phone"
+            formControlName="phone"
+            label="Phone Number"
+            placeholder="+1234567890"
+          ></app-form-field>
+          <app-form-field
+            fieldId="phonePass"
+            formControlName="password"
+            label="Confirm Password"
+            type="password"
+          ></app-form-field>
           @if (phoneUpdateMessage()) {
             <div
-              [class]="phoneUpdateMessage()?.type === 'success' ? 'bg-emerald-500/10 text-emerald-500 border-emerald-500/20' : 'bg-red-500/10 text-red-500 border-red-500/20'"
-              class="p-4 rounded-lg border text-xs font-bold uppercase tracking-widest">
+              [class]="
+                phoneUpdateMessage()?.type === 'success'
+                  ? 'bg-emerald-500/10 text-emerald-500 border-emerald-500/20'
+                  : 'bg-red-500/10 text-red-500 border-red-500/20'
+              "
+              class="p-4 rounded-lg border text-xs font-bold uppercase tracking-widest"
+            >
               {{ phoneUpdateMessage()?.text }}
             </div>
           }
-          <button [disabled]="phoneForm.invalid || phoneForm.pristine || isSaving()" class="bg-stone-100 text-stone-950 hover:bg-white disabled:opacity-30 px-8 py-2.5 rounded-md text-xs font-bold transition-all shadow-sm"
-                  type="submit">
+          <button
+            [disabled]="phoneForm.invalid || phoneForm.pristine || isSaving()"
+            class="bg-stone-100 text-stone-950 hover:bg-white disabled:opacity-30 px-8 py-2.5 rounded-md text-xs font-bold transition-all shadow-sm flex items-center justify-center gap-2"
+            type="submit"
+          >
+            @if (isSaving()) {
+              <span class="material-symbols-outlined !text-xs animate-spin">sync</span>
+            }
             {{ isSaving() ? 'Linking...' : 'Update Phone' }}
           </button>
         </form>
       </div>
       <div
-        class="lg:col-span-5 bg-stone-950 border border-stone-800 rounded-xl p-6 flex flex-col justify-center items-center text-center">
-        <p class="text-[10px] font-bold text-stone-500 uppercase tracking-widest mb-4">Linked Device</p>
-        <p class="text-2xl font-mono font-bold text-stone-100 mb-2">{{ auth.currentUser()?.phone || 'No Link' }}</p>
-        <p class="text-xs text-stone-500 max-w-50">Linked phones enable SMS verification and enhanced identity
-          recovery.</p>
+        class="lg:col-span-5 bg-stone-950 border border-stone-800 rounded-xl p-6 flex flex-col justify-center items-center text-center"
+      >
+        <p class="text-[10px] font-bold text-stone-500 uppercase tracking-widest mb-4">
+          Linked Device
+        </p>
+        <p class="text-2xl font-mono font-bold text-stone-100 mb-2">
+          {{ auth.currentUser()?.phone || 'No Link' }}
+        </p>
+        <p class="text-xs text-stone-500 max-w-50">
+          Linked phones enable SMS verification and enhanced identity recovery.
+        </p>
       </div>
     </div>
   </div>

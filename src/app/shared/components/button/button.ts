@@ -45,19 +45,19 @@ export class Button {
       'inline-flex items-center justify-center font-bold tracking-widest uppercase transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed';
 
     const sizes = {
-      sm: 'px-4 py-2 text-xs rounded-md',
-      md: 'px-6 py-2.5 text-sm rounded-lg',
-      lg: 'px-8 py-3.5 text-base rounded-xl',
+      sm: 'px-3 py-1.5 text-xs rounded-md',
+      md: 'px-4 py-2 text-sm rounded-md',
+      lg: 'px-6 py-3 text-base rounded-md',
     };
 
     const variants = {
-      primary: 'bg-amber-400 text-stone-950 hover:bg-amber-300 shadow-lg shadow-amber-400/10',
+      primary: 'bg-stone-100 text-stone-950 hover:bg-stone-200 shadow-sm',
       secondary:
-        'bg-stone-800 text-stone-200 border border-stone-700 hover:bg-stone-700 hover:border-stone-500',
-      danger: 'bg-red-500 text-white hover:bg-red-400 shadow-lg shadow-red-500/10',
-      ghost: 'bg-transparent text-stone-400 hover:text-stone-200 hover:bg-stone-800/50',
+        'bg-stone-800 text-stone-200 border border-stone-800 hover:bg-stone-700',
+      danger: 'bg-red-600 text-white hover:bg-red-500 shadow-sm',
+      ghost: 'bg-transparent text-stone-400 hover:text-stone-100 hover:bg-stone-900',
       outline:
-        'bg-transparent border border-stone-700 text-stone-300 hover:text-white hover:border-amber-400',
+        'bg-transparent border border-stone-800 text-stone-300 hover:bg-stone-900 hover:text-stone-100',
     };
 
     return `${base} ${sizes[this.size]} ${variants[this.variant]} ${this.customClass}`;

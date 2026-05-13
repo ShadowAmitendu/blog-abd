@@ -2,6 +2,7 @@ import { Component, inject, OnInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { AuthService } from '../../core/services/auth.service';
+import { AuthenticationFactor, Models } from 'appwrite';
 import { Meta } from '@angular/platform-browser';
 import { Router } from '@angular/router';
 import { Button } from '../../shared/components/button/button';
@@ -27,6 +28,7 @@ export class Login implements OnInit {
   errorMsg = signal('');
   mfaChallengeId = signal<string | null>(null);
   mfaProviderType = signal<'totp' | 'email' | 'phone' | null>(null);
+  availableFactors = signal<Models.MfaFactors | null>(null);
   showPassword = signal(false);
   private fb = inject(FormBuilder);
   loginForm = this.fb.group({
@@ -39,6 +41,17 @@ export class Login implements OnInit {
   private auth = inject(AuthService);
   private meta = inject(Meta);
   private router = inject(Router);
+  protected readonly AuthenticationFactor = AuthenticationFactor;
+
+  get hasMultipleFactors(): boolean {
+    const factors = this.availableFactors();
+    if (!factors) return false;
+    let count = 0;
+    if (factors.totp) count++;
+    if (factors.email) count++;
+    if (factors.phone) count++;
+    return count > 1;
+  }
 
   constructor() {
     this.meta.addTag({ name: 'robots', content: 'noindex, nofollow' });
@@ -71,15 +84,38 @@ export class Login implements OnInit {
     try {
       const result = await this.auth.login(email!, password!);
       if (result.requiresMfa) {
-        const res = await this.auth.sendMfaChallenge();
-        if (res) {
-          const { challengeId, providerType } = res;
-          this.mfaChallengeId.set(challengeId);
-          this.mfaProviderType.set(providerType);
+        // First list factors to see if user has multiple options
+        const factors = await this.auth.listMfaFactors();
+        this.availableFactors.set(factors);
+
+        // If they have TOTP, start with that by default
+        const preferredFactor = factors.totp ? AuthenticationFactor.Totp :
+                              factors.email ? AuthenticationFactor.Email :
+                              factors.phone ? AuthenticationFactor.Phone : undefined;
+
+        if (preferredFactor) {
+          await this.selectMfaFactor(preferredFactor);
         }
       }
     } catch (err: any) {
       this.errorMsg.set(err.message || 'Failed to login. Please check your credentials.');
+    } finally {
+      this.isSubmitting.set(false);
+    }
+  }
+
+  async selectMfaFactor(factor: AuthenticationFactor) {
+    this.isSubmitting.set(true);
+    this.errorMsg.set('');
+    try {
+      const res = await this.auth.sendMfaChallenge(factor);
+      if (res) {
+        this.mfaChallengeId.set(res.challengeId);
+        this.mfaProviderType.set(res.providerType);
+        this.mfaForm.reset();
+      }
+    } catch (err: any) {
+      this.errorMsg.set(err.message || 'Failed to initiate factor challenge.');
     } finally {
       this.isSubmitting.set(false);
     }

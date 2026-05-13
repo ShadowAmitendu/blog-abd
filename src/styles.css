@@ -220,12 +220,16 @@ quill-editor {
 @keyframes content-enter {
   from {
     opacity: 0;
-    transform: translateY(4px);
+    transform: scale(0.98) translateY(4px);
   }
   to {
     opacity: 1;
-    transform: translateY(0);
+    transform: scale(1) translateY(0);
   }
+}
+
+.snappy-content {
+  animation: content-enter 0.2s cubic-bezier(0.2, 0, 0, 1) forwards;
 }
 
 /* Sidebar Backdrop */

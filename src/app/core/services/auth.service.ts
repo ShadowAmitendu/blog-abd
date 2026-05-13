@@ -144,10 +144,22 @@ export class AuthService {
   }
 
   /**
-   * Initiates an MFA challenge based on the available factors for the user.
-   * Prefers TOTP (Authenticator App) if enabled, otherwise falls back to Email.
+   * Lists all available MFA factors for the user.
    */
-  async sendMfaChallenge(): Promise<{
+  async listMfaFactors(): Promise<Models.MfaFactors> {
+    try {
+      return await this.appwrite.account.listMFAFactors();
+    } catch (error: any) {
+      return { totp: false, email: false, phone: false, recoveryCode: false };
+    }
+  }
+
+  /**
+   * Initiates an MFA challenge based on the available factors for the user.
+   * If a specific factor is provided, it will be used.
+   * Otherwise, it prefers TOTP (Authenticator App) if enabled, falling back to Email.
+   */
+  async sendMfaChallenge(factor?: AuthenticationFactor): Promise<{
     challengeId: string;
     providerType: 'totp' | 'email' | 'phone';
   } | null> {
@@ -157,7 +169,11 @@ export class AuthService {
       let factorType: AuthenticationFactor;
       let providerType: 'totp' | 'email' | 'phone';
 
-      if (factors.totp) {
+      if (factor) {
+        factorType = factor;
+        providerType = factor === AuthenticationFactor.Totp ? 'totp' :
+                      factor === AuthenticationFactor.Email ? 'email' : 'phone';
+      } else if (factors.totp) {
         factorType = AuthenticationFactor.Totp;
         providerType = 'totp';
       } else if (factors.email) {
@@ -173,8 +189,38 @@ export class AuthService {
       const challenge = await this.appwrite.account.createMFAChallenge({ factor: factorType });
       return { challengeId: challenge.$id, providerType };
     } catch (error: any) {
-      this.toast.error(error.message || 'Failed to initiate MFA challenge');
-      return null as any; // Allow the caller to handle null
+      // If it's a 401, it might be expected during MFA flow
+      if (error.code !== 401) {
+        this.toast.error(error.message || 'Failed to initiate MFA challenge');
+      }
+      return null;
+    }
+  }
+
+  /**
+   * Retrieves the user's MFA recovery codes.
+   */
+  async getRecoveryCodes(): Promise<string[]> {
+    try {
+      const response = await this.appwrite.account.getMFARecoveryCodes();
+      return response.recoveryCodes;
+    } catch (error: any) {
+      this.toast.error(error.message || 'Failed to fetch recovery codes');
+      return [];
+    }
+  }
+
+  /**
+   * Regenerates MFA recovery codes.
+   */
+  async regenerateRecoveryCodes(): Promise<string[]> {
+    try {
+      const response = await this.appwrite.account.updateMFARecoveryCodes();
+      this.toast.success('Recovery codes regenerated');
+      return response.recoveryCodes;
+    } catch (error: any) {
+      this.toast.error(error.message || 'Failed to regenerate recovery codes');
+      return [];
     }
   }
 
