@@ -11,9 +11,9 @@
         type="button"
       >
         @if (!isSearchVisibleMobile()) {
-          <span class="material-symbols-outlined !text-2xl">search</span>
+          <span class="material-symbols-outlined text-2xl!">search</span>
         } @else {
-          <span class="material-symbols-outlined !text-2xl">close</span>
+          <span class="material-symbols-outlined text-2xl!">close</span>
         }
       </button>
     </div>
@@ -25,7 +25,7 @@
       class="relative max-w-sm w-full"
     >
       <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-        <span class="material-symbols-outlined !text-xl text-stone-500">search</span>
+        <span class="material-symbols-outlined text-xl! text-stone-500">search</span>
       </div>
       <input
         (input)="setSearchQuery($event)"
@@ -59,9 +59,14 @@
           <div class="flex gap-5">
             <!-- Cover Image Thumbnail -->
             @if (post.coverImage) {
-              <div class="hidden sm:block shrink-0 w-28 h-20 rounded-lg overflow-hidden bg-stone-800">
-                <img [alt]="post.title" [src]="post.coverImage"
-                     class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
+              <div
+                class="hidden sm:block shrink-0 w-28 h-20 rounded-lg overflow-hidden bg-stone-800"
+              >
+                <img
+                  [alt]="post.title"
+                  [src]="post.coverImage"
+                  class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                />
               </div>
             }
 
@@ -69,7 +74,8 @@
             <div class="flex-1 min-w-0">
               <!-- Title -->
               <h2
-                class="font-serif text-xl sm:text-2xl text-stone-100 group-hover:text-amber-400 transition-colors leading-snug line-clamp-1">
+                class="font-serif text-xl sm:text-2xl text-stone-100 group-hover:text-amber-400 transition-colors leading-snug line-clamp-1"
+              >
                 {{ post.title }}
               </h2>
 
@@ -88,13 +94,16 @@
                 >
                   {{ post.tag }}
                 </span>
-                <span class="text-[11px] uppercase tracking-[0.15em] text-stone-500 font-sans whitespace-nowrap">
+                <span
+                  class="text-[11px] uppercase tracking-[0.15em] text-stone-500 font-sans whitespace-nowrap"
+                >
                   {{ post.date }}
                 </span>
                 @if (post.readTime) {
                   <span class="text-stone-700 hidden sm:inline">·</span>
                   <span
-                    class="hidden sm:inline text-[11px] uppercase tracking-[0.15em] text-stone-500 font-sans whitespace-nowrap">
+                    class="hidden sm:inline text-[11px] uppercase tracking-[0.15em] text-stone-500 font-sans whitespace-nowrap"
+                  >
                     {{ post.readTime }}
                   </span>
                 }
@@ -103,8 +112,9 @@
 
             <!-- Arrow Indicator -->
             <div
-              class="hidden sm:flex items-center shrink-0 text-stone-700 group-hover:text-amber-400 transition-all group-hover:translate-x-1">
-              <span class="material-symbols-outlined !text-xl">arrow_forward</span>
+              class="hidden sm:flex items-center shrink-0 text-stone-700 group-hover:text-amber-400 transition-all group-hover:translate-x-1"
+            >
+              <span class="material-symbols-outlined text-xl!">arrow_forward</span>
             </div>
           </div>
         </a>
@@ -121,7 +131,7 @@
           type="button"
         >
           <span class="sm:hidden flex items-center">
-            <span class="material-symbols-outlined !text-lg">keyboard_double_arrow_left</span>
+            <span class="material-symbols-outlined text-lg!">keyboard_double_arrow_left</span>
           </span>
           <span class="hidden sm:inline">First</span>
         </button>
@@ -133,7 +143,7 @@
           type="button"
         >
           <span class="sm:hidden flex items-center">
-            <span class="material-symbols-outlined !text-lg">chevron_left</span>
+            <span class="material-symbols-outlined text-lg!">chevron_left</span>
           </span>
           <span class="hidden sm:inline">Prev</span>
         </button>
@@ -156,7 +166,7 @@
           type="button"
         >
           <span class="sm:hidden flex items-center">
-            <span class="material-symbols-outlined !text-lg">chevron_right</span>
+            <span class="material-symbols-outlined text-lg!">chevron_right</span>
           </span>
           <span class="hidden sm:inline">Next</span>
         </button>
@@ -168,7 +178,7 @@
           type="button"
         >
           <span class="sm:hidden flex items-center">
-            <span class="material-symbols-outlined !text-lg">keyboard_double_arrow_right</span>
+            <span class="material-symbols-outlined text-lg!">keyboard_double_arrow_right</span>
           </span>
           <span class="hidden sm:inline">Last</span>
         </button>

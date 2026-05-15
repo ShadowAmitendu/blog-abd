@@ -4,7 +4,7 @@
   @if (coverImage) {
     <div class="relative w-full min-h-[70vh] sm:min-h-[80vh] flex flex-col justify-end">
       <!-- Cover Image -->
-      <img alt="Cover" class="absolute inset-0 w-full h-full object-cover" fill ngSrc="coverImage" />
+      <img alt="Cover" class="absolute inset-0 w-full h-full object-cover" [src]="coverImage" />
 
       <!-- Gradient Overlay -->
       <div class="absolute inset-0 bg-linear-to-t from-stone-950 via-stone-950/60 to-transparent"></div>
@@ -110,8 +110,7 @@
       routerLink="/about">
       @if (authorAvatar) {
         <img alt="Author" class="w-11 h-11 rounded-full border-2 border-stone-700/50 object-cover shadow-lg group-hover:border-amber-400/50 transition-colors shrink-0"
-             fill
-             ngSrc="authorAvatar" />
+             [src]="authorAvatar" />
       }
       <div class="flex flex-col min-w-0 flex-1">
         <span class="text-stone-500 text-[10px] sm:text-xs font-sans uppercase tracking-[0.2em]">Written by</span>

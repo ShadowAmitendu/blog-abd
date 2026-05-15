@@ -1,4 +1,4 @@
-import { CommonModule, NgOptimizedImage } from '@angular/common';
+import { CommonModule } from '@angular/common';
 import {
   AfterViewInit,
   Component,
@@ -57,7 +57,7 @@ hljs.registerLanguage('go', go);
  */
 @Component({
   selector: 'app-page',
-  imports: [CommonModule, RouterLink, NgOptimizedImage],
+  imports: [CommonModule, RouterLink],
   templateUrl: './page.html',
   styleUrl: './page.css',
 })
