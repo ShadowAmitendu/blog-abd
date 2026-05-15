@@ -1,40 +1,31 @@
-<div class="max-w-5xl mx-auto space-y-12 snappy-content">
+<div class="space-y-6 snappy-content">
   <!-- HEADER SECTION -->
-  <div
-    class="relative overflow-hidden rounded-3xl bg-stone-900 border border-stone-800 p-8 md:p-12 shadow-2xl"
-  >
+  <div class="relative overflow-hidden rounded-lg bg-stone-900/50 border border-stone-800 p-6">
     <div
       class="relative z-10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-8"
     >
       <div>
-        <h1 class="text-4xl font-bold text-stone-100 tracking-tight mb-4 font-sans">
+        <h1 class="text-2xl font-bold text-stone-100 tracking-tight mb-1 font-sans">
           Site <span class="text-stone-500">Architecture</span>
         </h1>
-        <p class="text-stone-400 text-sm max-w-md leading-relaxed">
-          Configure the public-facing elements of your digital portfolio. Manage hero sections, bio
-          data, and communication endpoints.
+        <p class="text-stone-400 text-xs max-w-md leading-relaxed">
+          Configure public-facing portfolio details, biography copy, and communication endpoints.
         </p>
       </div>
-      <button
-        (click)="onUpdateConfig()"
+      <app-button
+        (btnClick)="onUpdateConfig()"
         [disabled]="configForm.invalid || configForm.pristine || isConfigSaving()"
-        class="inline-flex items-center justify-center px-8 py-3 bg-stone-100 text-stone-950 text-xs font-black uppercase tracking-widest rounded-xl hover:bg-white transition-all shadow-sm active:scale-95 disabled:opacity-30"
+        customClass="!text-xs"
+        variant="primary"
       >
         @if (isConfigSaving()) {
-          <span
-            class="material-symbols-outlined animate-spin -ml-1 mr-2 !text-base text-stone-900 inline"
-            >sync</span
-          >
+          <span class="material-symbols-outlined animate-spin mr-2 text-base!">sync</span>
           Syncing...
         } @else {
           Apply Configuration
         }
-      </button>
+      </app-button>
     </div>
-    <!-- Decorative Gradient -->
-    <div
-      class="absolute top-0 right-0 w-64 h-64 bg-stone-100/5 blur-[100px] rounded-full -mr-32 -mt-32"
-    ></div>
   </div>
 
   @if (configUpdateMessage()) {
@@ -44,33 +35,31 @@
           ? 'bg-emerald-500/10 border-emerald-500/20 text-emerald-400'
           : 'bg-red-500/10 border-red-500/20 text-red-400'
       "
-      class="p-5 rounded-2xl text-[10px] font-bold uppercase tracking-widest border animate-in fade-in slide-in-from-top-4"
+      class="p-4 rounded-lg text-[10px] font-bold uppercase tracking-widest border animate-in fade-in slide-in-from-top-4"
     >
       {{ configUpdateMessage()?.text }}
     </div>
   }
 
-  <form [formGroup]="configForm" class="space-y-8">
-    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+  <form [formGroup]="configForm" class="space-y-6">
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
       <!-- HERO / HOME CARD -->
       <div
-        class="bg-stone-900/40 backdrop-blur-md border border-stone-800 rounded-3xl p-8 shadow-xl group hover:border-stone-700 transition-all duration-500"
+        class="bg-stone-900/50 border border-stone-800 rounded-lg p-6 group hover:border-stone-700 transition-colors"
       >
-        <div class="flex items-center gap-4 mb-10">
-          <div
-            class="p-3 bg-stone-800 text-stone-300 rounded-2xl border border-stone-700 group-hover:scale-110 transition-transform"
-          >
-            <span class="material-symbols-outlined !text-2xl">home</span>
+        <div class="flex items-center gap-3 mb-8">
+          <div class="p-2 bg-stone-800 text-stone-300 rounded-lg">
+            <span class="material-symbols-outlined text-xl!">home</span>
           </div>
           <div>
-            <h2 class="text-2xl font-bold text-stone-100">Hero Section</h2>
+            <h2 class="text-lg font-bold text-stone-100 font-sans">Hero Section</h2>
             <p class="text-[10px] text-stone-500 font-bold uppercase tracking-widest">
               Homepage Presence
             </p>
           </div>
         </div>
 
-        <div class="space-y-8">
+        <div class="space-y-6">
           <app-form-field
             fieldId="heroTitle"
             formControlName="heroTitle"
@@ -87,7 +76,7 @@
           ></app-form-field>
 
           <div
-            class="flex items-center justify-between p-5 bg-stone-950/50 rounded-2xl border border-stone-800 group/toggle"
+            class="flex items-center justify-between p-4 bg-stone-950/50 rounded-lg border border-stone-800"
           >
             <label
               class="text-xs font-bold text-stone-400 uppercase tracking-widest cursor-pointer"
@@ -123,72 +112,62 @@
 
       <!-- ABOUT ME CARD -->
       <div
-        class="bg-stone-900/40 backdrop-blur-md border border-stone-800 rounded-3xl p-8 shadow-xl group hover:border-stone-700 transition-all duration-500"
+        class="bg-stone-900/50 border border-stone-800 rounded-lg p-6 group hover:border-stone-700 transition-colors"
       >
-        <div class="flex items-center gap-4 mb-10">
-          <div
-            class="p-3 bg-stone-800 text-stone-300 rounded-2xl border border-stone-700 group-hover:scale-110 transition-transform"
-          >
-            <span class="material-symbols-outlined !text-2xl">person</span>
+        <div class="flex items-center gap-3 mb-8">
+          <div class="p-2 bg-stone-800 text-stone-300 rounded-lg">
+            <span class="material-symbols-outlined text-xl!">person</span>
           </div>
           <div>
-            <h2 class="text-2xl font-bold text-stone-100">Biography</h2>
+            <h2 class="text-lg font-bold text-stone-100 font-sans">Biography</h2>
             <p class="text-[10px] text-stone-500 font-bold uppercase tracking-widest">
               Author Profile
             </p>
           </div>
         </div>
 
-        <div class="space-y-6">
-          <app-form-field
-            [rows]="9"
-            fieldId="aboutText"
-            formControlName="aboutText"
-            inputClass="text-sm leading-relaxed"
-            label="Root Biography Text"
-            placeholder="Share your story..."
-            type="textarea"
-          ></app-form-field>
-        </div>
+        <app-form-field
+          [rows]="9"
+          fieldId="aboutText"
+          formControlName="aboutText"
+          inputClass="text-sm leading-relaxed"
+          label="Root Biography Text"
+          placeholder="Share your story..."
+          type="textarea"
+        ></app-form-field>
       </div>
     </div>
 
     <!-- CONTACT INFRASTRUCTURE CARD -->
     <div
-      class="bg-stone-900/40 backdrop-blur-md border border-stone-800 rounded-[2.5rem] p-8 md:p-12 shadow-2xl group hover:border-stone-700 transition-all duration-500 relative overflow-hidden"
+      class="bg-stone-900/50 border border-stone-800 rounded-lg p-6 group hover:border-stone-700 transition-colors"
     >
-      <div class="relative z-10">
-        <div class="flex items-center gap-5 mb-10">
-          <div
-            class="p-4 bg-stone-800 text-stone-100 rounded-3xl border border-stone-700 shadow-inner group-hover:scale-105 transition-transform"
-          >
-            <span class="material-symbols-outlined !text-4xl">mail</span>
-          </div>
-          <div>
-            <h2 class="text-3xl font-bold text-stone-100 font-sans">
-              Contact <span class="text-stone-500">Endpoints</span>
-            </h2>
-            <p class="text-xs text-stone-500 font-bold uppercase tracking-[0.2em] mt-1">
-              Communication Channels
-            </p>
-          </div>
+      <div class="flex items-center gap-3 mb-8 pb-6 border-b border-stone-800">
+        <div class="p-2 bg-stone-800 text-stone-300 rounded-lg">
+          <span class="material-symbols-outlined text-xl!">mail</span>
         </div>
+        <div>
+          <h2 class="text-xl font-bold text-stone-100 font-sans">Contact Endpoints</h2>
+          <p class="text-[10px] text-stone-500 font-bold uppercase tracking-widest">
+            Communication Channels
+          </p>
+        </div>
+      </div>
 
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-10">
-          <app-form-field
-            fieldId="contactEmail"
-            formControlName="contactEmail"
-            label="Handshake Email"
-            placeholder="hello@example.com"
-            type="email"
-          ></app-form-field>
-          <app-form-field
-            fieldId="contactNote"
-            formControlName="contactNote"
-            label="Communication Policy"
-            placeholder="e.g. Inquiries typically processed within 24 telemetry cycles."
-          ></app-form-field>
-        </div>
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <app-form-field
+          fieldId="contactEmail"
+          formControlName="contactEmail"
+          label="Handshake Email"
+          placeholder="hello@example.com"
+          type="email"
+        ></app-form-field>
+        <app-form-field
+          fieldId="contactNote"
+          formControlName="contactNote"
+          label="Communication Policy"
+          placeholder="e.g. Inquiries typically processed within 24 telemetry cycles."
+        ></app-form-field>
       </div>
     </div>
   </form>

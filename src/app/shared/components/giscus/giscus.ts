@@ -27,7 +27,11 @@ import { CommonModule } from '@angular/common';
           [disabled]="cooldown() > 0"
           class="group relative overflow-hidden flex items-center gap-2.5 px-4 py-2 rounded-lg border border-stone-800 bg-stone-900/40 text-stone-400 transition-all hover:border-amber-400/40 hover:text-amber-400 disabled:opacity-50 disabled:cursor-not-allowed"
         >
-          <span class="material-symbols-outlined !text-sm transition-transform group-hover:rotate-180 duration-700" [class.animate-spin]="isRefreshing()">sync</span>
+          <span
+            class="material-symbols-outlined !text-sm transition-transform group-hover:rotate-180 duration-700"
+            [class.animate-spin]="isRefreshing()"
+            >sync</span
+          >
           <span class="text-[9px] font-bold tracking-[0.15em] uppercase whitespace-nowrap">
             {{ cooldown() > 0 ? 'Wait (' + cooldown() + 's)' : 'Refresh' }}
           </span>

@@ -7,7 +7,7 @@
       [routerLink]="isAdmin() ? '/dashboard' : '/guest-dashboard'"
       class="inline-flex items-center gap-2 text-stone-400 hover:text-stone-200 transition-colors font-bold text-xs tracking-widest uppercase"
     >
-      <span class="material-symbols-outlined !text-base">arrow_back</span>
+      <span class="material-symbols-outlined text-base!">arrow_back</span>
       Dashboard
     </a>
     <h2 class="text-lg font-bold text-amber-400 font-sans">
@@ -24,7 +24,7 @@
         [routerLink]="isAdmin() ? '/dashboard' : '/guest-dashboard'"
         class="inline-flex items-center gap-2 text-stone-400 hover:text-stone-200 transition-colors font-bold text-xs tracking-widest uppercase mb-12"
       >
-        <span class="material-symbols-outlined !text-base">arrow_back</span>
+        <span class="material-symbols-outlined text-base!">arrow_back</span>
         Back to Dashboard
       </a>
     </div>
@@ -40,7 +40,7 @@
         variant="primary"
       >
         @if (isSaving()) {
-          <span class="material-symbols-outlined animate-spin -ml-1 mr-2 !text-base text-stone-900 inline">sync</span>
+          <span class="material-symbols-outlined animate-spin -ml-1 mr-2 text-base! text-stone-900 inline">sync</span>
           {{ postForm.get('isPublished')?.value ? 'Publishing...' : 'Saving...' }}
         } @else {
           @if (postForm.get('isPublished')?.value) {
@@ -82,7 +82,7 @@
           <div
             class="mb-6 bg-amber-500/10 border border-amber-500/20 rounded-lg p-4 flex items-start gap-3"
           >
-            <span class="material-symbols-outlined !text-2xl text-amber-400 shrink-0">warning</span>
+            <span class="material-symbols-outlined text-2xl! text-amber-400 shrink-0">warning</span>
             <div>
               <h3 class="text-sm font-bold text-amber-400 tracking-widest uppercase mb-1">
                 Posting Access Disabled
@@ -98,7 +98,7 @@
             class="mb-6 bg-emerald-500/10 border border-emerald-500/20 rounded-lg p-3 flex items-center gap-3"
           >
             <div class="bg-emerald-500 text-stone-950 p-1 rounded-full shadow-lg">
-              <span class="material-symbols-outlined !text-xs">check</span>
+              <span class="material-symbols-outlined text-xs!">check</span>
             </div>
             <p class="text-xs font-bold text-emerald-400 tracking-widest uppercase">
               Verified Author Account
@@ -119,17 +119,17 @@
               @if (previewImageUrl() || currentCoverImageUrl()) {
                 <div class="relative w-full mb-4 group">
                   <img
-                    [src]="previewImageUrl() || currentCoverImageUrl()"
                     alt="Cover Preview"
-                    class="w-full h-auto max-h-[300px] sm:max-h-[400px] md:max-h-[500px] object-contain rounded-lg border border-stone-800/70 shadow-lg bg-stone-950/50"
-                  />
+                    class="w-full h-auto max-h-75 sm:max-h-100 md:max-h-125 object-contain rounded-lg border border-stone-800/70 shadow-lg bg-stone-950/50"
+                    fill
+                    ngSrc="previewImageUrl() || currentCoverImageUrl()" />
                   <button
                     (click)="clearSelectedFile()"
                     class="absolute top-3 right-3 p-2 bg-stone-950/80 hover:bg-red-500 text-stone-400 hover:text-white rounded-full transition-colors backdrop-blur-sm md:opacity-0 md:group-hover:opacity-100 shadow-xl"
                     title="Remove image"
                     type="button"
                   >
-                    <span class="material-symbols-outlined !text-xl">close</span>
+                    <span class="material-symbols-outlined text-xl!">close</span>
                   </button>
                 </div>
                 @if (selectedFile) {
@@ -149,7 +149,7 @@
                     for="dropzone-file"
                   >
                     <div class="flex flex-col items-center justify-center pt-5 pb-6">
-                      <span class="material-symbols-outlined !text-4xl mb-4 text-stone-400">cloud_upload</span>
+                      <span class="material-symbols-outlined text-4xl! mb-4 text-stone-400">cloud_upload</span>
                       <p class="mb-2 text-sm text-stone-400">
                         <span class="font-semibold text-amber-400">Click to upload</span> or drag
                         and drop
@@ -262,7 +262,7 @@
               <label class="relative inline-flex items-center cursor-pointer">
                 <input class="sr-only peer" formControlName="isPublished" type="checkbox" />
                 <div
-                  class="w-11 h-6 bg-stone-800 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-stone-300 after:border-stone-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-amber-500"
+                  class="w-11 h-6 bg-stone-800 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-stone-300 after:border-stone-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-amber-500"
                 ></div>
               </label>
             </div>
@@ -274,10 +274,10 @@
                 >
                 <div class="flex items-center gap-4">
                   <img
-                    [src]="getSelectedAuthorAvatar()"
                     alt="Author Avatar"
                     class="w-10 h-10 rounded-full border border-stone-800 object-cover"
-                  />
+                    fill
+                    ngSrc="getSelectedAuthorAvatar()" />
                   <select
                     class="w-full bg-stone-950 border border-stone-800 rounded-lg px-4 py-3 text-stone-200 focus:outline-none focus:border-amber-400/50 cursor-pointer"
                     formControlName="authorName"
@@ -340,7 +340,7 @@
     variant="primary"
   >
     @if (isSaving()) {
-      <span class="material-symbols-outlined animate-spin -ml-1 mr-2 !text-base text-stone-900 inline">sync</span>
+      <span class="material-symbols-outlined animate-spin -ml-1 mr-2 text-base! text-stone-900 inline">sync</span>
       {{ postForm.get('isPublished')?.value ? 'Publishing...' : 'Saving...' }}
     } @else {
       @if (postForm.get('isPublished')?.value) {
@@ -384,7 +384,7 @@
       <div
         class="w-16 h-16 mx-auto mb-6 bg-green-500/10 rounded-full flex items-center justify-center border border-green-500/30"
       >
-        <span class="material-symbols-outlined !text-4xl text-green-400">check_circle</span>
+        <span class="material-symbols-outlined text-4xl! text-green-400">check_circle</span>
       </div>
       <h2 class="text-2xl font-bold text-stone-100 mb-2 font-sans">
         @if (postForm.get('isPublished')?.value) {

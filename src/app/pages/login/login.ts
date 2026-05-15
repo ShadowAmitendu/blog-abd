@@ -4,12 +4,12 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { AuthService } from '../../core/services/auth.service';
 import { AuthenticationFactor, Models } from 'appwrite';
 import { Meta } from '@angular/platform-browser';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { Button } from '../../shared/components/button/button';
 
 @Component({
   selector: 'app-login',
-  imports: [CommonModule, ReactiveFormsModule, Button],
+  imports: [CommonModule, ReactiveFormsModule, Button, RouterLink],
   templateUrl: './login.html',
 })
 /**
@@ -30,6 +30,7 @@ export class Login implements OnInit {
   mfaProviderType = signal<'totp' | 'email' | 'phone' | null>(null);
   availableFactors = signal<Models.MfaFactors | null>(null);
   showPassword = signal(false);
+  protected readonly AuthenticationFactor = AuthenticationFactor;
   private fb = inject(FormBuilder);
   loginForm = this.fb.group({
     email: ['', [Validators.required, Validators.email]],
@@ -41,7 +42,10 @@ export class Login implements OnInit {
   private auth = inject(AuthService);
   private meta = inject(Meta);
   private router = inject(Router);
-  protected readonly AuthenticationFactor = AuthenticationFactor;
+
+  constructor() {
+    this.meta.addTag({ name: 'robots', content: 'noindex, nofollow' });
+  }
 
   get hasMultipleFactors(): boolean {
     const factors = this.availableFactors();
@@ -51,10 +55,6 @@ export class Login implements OnInit {
     if (factors.email) count++;
     if (factors.phone) count++;
     return count > 1;
-  }
-
-  constructor() {
-    this.meta.addTag({ name: 'robots', content: 'noindex, nofollow' });
   }
 
   async ngOnInit() {
@@ -89,9 +89,13 @@ export class Login implements OnInit {
         this.availableFactors.set(factors);
 
         // If they have TOTP, start with that by default
-        const preferredFactor = factors.totp ? AuthenticationFactor.Totp :
-                              factors.email ? AuthenticationFactor.Email :
-                              factors.phone ? AuthenticationFactor.Phone : undefined;
+        const preferredFactor = factors.totp
+          ? AuthenticationFactor.Totp
+          : factors.email
+            ? AuthenticationFactor.Email
+            : factors.phone
+              ? AuthenticationFactor.Phone
+              : undefined;
 
         if (preferredFactor) {
           await this.selectMfaFactor(preferredFactor);

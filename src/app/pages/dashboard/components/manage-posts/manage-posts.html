@@ -1,8 +1,6 @@
-<div class="max-w-5xl mx-auto space-y-6 snappy-content">
+<div class="space-y-6 snappy-content">
   <!-- HEADER SECTION -->
-  <div
-    class="relative overflow-hidden rounded-lg bg-stone-900/50 border border-stone-800 p-6"
-  >
+  <div class="relative overflow-hidden rounded-lg bg-stone-900/50 border border-stone-800 p-6">
     <div
       class="relative z-10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-8"
     >
@@ -24,7 +22,7 @@
           "
           class="inline-flex items-center justify-center px-6 py-3 bg-stone-100 text-stone-950 text-xs font-black uppercase tracking-widest rounded-lg hover:bg-white transition-all shadow-sm active:scale-95"
         >
-          <span class="material-symbols-outlined !text-base mr-2">add</span>
+          <span class="material-symbols-outlined text-base! mr-2">add</span>
           New Publication
         </a>
       } @else {
@@ -37,301 +35,303 @@
       }
     </div>
   </div>
-</div>
 
-<!-- STATS GRID -->
-<div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-  <div
-    class="bg-stone-900/40 backdrop-blur-md border border-stone-800 rounded-lg p-6 shadow-sm group hover:border-stone-700 transition-colors"
-  >
-    <p class="text-[10px] font-bold text-stone-500 uppercase tracking-[0.2em] mb-2">
-      Total Publications
-    </p>
-    <div class="flex items-baseline gap-2">
-      <p class="text-3xl font-bold text-stone-100 tracking-tight font-sans">
-        {{ visiblePosts().length }}
-      </p>
-      <span class="text-[10px] text-stone-600 font-bold uppercase">Articles</span>
-    </div>
-  </div>
-  <div
-    class="bg-stone-900/40 backdrop-blur-md border border-stone-800 rounded-lg p-6 shadow-sm group hover:border-stone-700 transition-colors"
-  >
-    <p class="text-[10px] font-bold text-stone-500 uppercase tracking-[0.2em] mb-2">
-      Audience Engagement
-    </p>
-    <div class="flex items-baseline gap-2">
-      <p class="text-3xl font-bold text-stone-100 tracking-tight font-sans">
-        {{ totalViews() | number }}
-      </p>
-      <span class="text-[10px] text-stone-600 font-bold uppercase">Total Reads</span>
-    </div>
-  </div>
-</div>
-
-<!-- CONTENT -->
-@if (isLoading()) {
-  <div
-    class="flex flex-col items-center justify-center py-24 gap-4 bg-stone-900/30 border border-stone-800 border-dashed rounded-lg"
-  >
+  <!-- STATS GRID -->
+  <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
     <div
-      class="w-10 h-10 border-2 border-stone-800 border-t-stone-400 rounded-full animate-spin"
-    ></div>
-    <p class="text-[10px] font-bold text-stone-500 uppercase tracking-widest">
-      Synchronizing Archive...
-    </p>
-  </div>
-} @else if (visiblePosts().length === 0) {
-  <div class="bg-stone-900/30 border border-stone-800 border-dashed rounded-lg p-20 text-center">
-    <h3 class="text-xl font-bold text-stone-100 mb-3 font-sans">Archive Empty</h3>
-    <p class="text-stone-500 text-sm mb-10 max-w-xs mx-auto leading-relaxed">
-      Your editorial library is waiting for its first entry. Start your story today.
-    </p>
-    @if (canCreate) {
-      <a
-        [routerLink]="
-          auth.currentUser()?.labels?.includes('admin')
-            ? '/dashboard/post/new'
-            : '/guest-dashboard/post/new'
-        "
-        class="inline-flex items-center justify-center px-8 py-3 bg-stone-800 text-stone-100 text-[10px] font-bold uppercase tracking-widest rounded-lg hover:bg-stone-700 transition-all border border-stone-700"
-      >
-        Begin Drafting
-      </a>
-    } @else {
-      <div
-        aria-disabled="true"
-        class="inline-flex items-center justify-center px-8 py-3 bg-stone-900/60 text-stone-500 text-[10px] font-bold uppercase tracking-widest rounded-lg border border-stone-800"
-      >
-        Awaiting Verification
+      class="bg-stone-900/40 backdrop-blur-md border border-stone-800 rounded-lg p-6 shadow-sm group hover:border-stone-700 transition-colors"
+    >
+      <p class="text-[10px] font-bold text-stone-500 uppercase tracking-[0.2em] mb-2">
+        Total Publications
+      </p>
+      <div class="flex items-baseline gap-2">
+        <p class="text-3xl font-bold text-stone-100 tracking-tight font-sans">
+          {{ visiblePosts().length }}
+        </p>
+        <span class="text-[10px] text-stone-600 font-bold uppercase">Articles</span>
       </div>
-    }
+    </div>
+    <div
+      class="bg-stone-900/40 backdrop-blur-md border border-stone-800 rounded-lg p-6 shadow-sm group hover:border-stone-700 transition-colors"
+    >
+      <p class="text-[10px] font-bold text-stone-500 uppercase tracking-[0.2em] mb-2">
+        Audience Engagement
+      </p>
+      <div class="flex items-baseline gap-2">
+        <p class="text-3xl font-bold text-stone-100 tracking-tight font-sans">
+          {{ totalViews() | number }}
+        </p>
+        <span class="text-[10px] text-stone-600 font-bold uppercase">Total Reads</span>
+      </div>
+    </div>
   </div>
-} @else {
-  <!-- MOBILE CARDS -->
-  <div class="md:hidden space-y-4">
-    @for (post of paginatedPosts(); track post.$id) {
+
+  <!-- CONTENT -->
+  @if (isLoading()) {
+    <div
+      class="flex flex-col items-center justify-center py-24 gap-4 bg-stone-900/30 border border-stone-800 border-dashed rounded-lg"
+    >
       <div
-        class="bg-stone-900 border border-stone-800 rounded-lg p-6 shadow-sm flex flex-col group"
-      >
-        <div class="flex items-start justify-between mb-4">
-          <div class="flex flex-col gap-1">
-            <a
-              [routerLink]="['/blog', post.slug]"
-              class="text-lg font-bold text-stone-100 hover:text-amber-400 transition-colors"
-              target="_blank"
-              >{{ post.title }}</a
-            >
-            <span class="text-[10px] text-stone-500 font-mono uppercase tracking-tighter">{{
-              post.date
-            }}</span>
-          </div>
-          @if (post.isPublished) {
-            <span
-              class="px-2 py-0.5 rounded-lg text-[8px] font-black uppercase tracking-widest bg-emerald-500/10 text-emerald-500 border border-emerald-500/20"
-              >Live</span
-            >
-          } @else {
-            <span
-              class="px-2 py-0.5 rounded-lg text-[8px] font-black uppercase tracking-widest bg-stone-800 text-stone-500 border border-stone-700"
-              >Draft</span
-            >
-          }
+        class="w-10 h-10 border-2 border-stone-800 border-t-stone-400 rounded-full animate-spin"
+      ></div>
+      <p class="text-[10px] font-bold text-stone-500 uppercase tracking-widest">
+        Synchronizing Archive...
+      </p>
+    </div>
+  } @else if (visiblePosts().length === 0) {
+    <div class="bg-stone-900/30 border border-stone-800 border-dashed rounded-lg p-20 text-center">
+      <h3 class="text-xl font-bold text-stone-100 mb-3 font-sans">Archive Empty</h3>
+      <p class="text-stone-500 text-sm mb-10 max-w-xs mx-auto leading-relaxed">
+        Your editorial library is waiting for its first entry. Start your story today.
+      </p>
+      @if (canCreate) {
+        <a
+          [routerLink]="
+            auth.currentUser()?.labels?.includes('admin')
+              ? '/dashboard/post/new'
+              : '/guest-dashboard/post/new'
+          "
+          class="inline-flex items-center justify-center px-8 py-3 bg-stone-800 text-stone-100 text-[10px] font-bold uppercase tracking-widest rounded-lg hover:bg-stone-700 transition-all border border-stone-700"
+        >
+          Begin Drafting
+        </a>
+      } @else {
+        <div
+          aria-disabled="true"
+          class="inline-flex items-center justify-center px-8 py-3 bg-stone-900/60 text-stone-500 text-[10px] font-bold uppercase tracking-widest rounded-lg border border-stone-800"
+        >
+          Awaiting Verification
         </div>
-
-        <div class="flex items-center gap-4 mb-6">
-          <div
-            class="px-3 py-1.5 bg-stone-950/50 rounded-lg border border-stone-800 flex items-center gap-2"
-          >
-            <span class="material-symbols-outlined !text-xs text-stone-600">visibility</span>
-            <span class="text-xs font-mono font-bold text-stone-400"
-              >{{ viewCounts().get(post.slug) || 0 | number }}
-              <span class="text-[9px] text-stone-600 uppercase ml-0.5">Reads</span></span
-            >
-          </div>
-        </div>
-
-        <div class="mt-auto pt-6 border-t border-stone-800 flex items-center justify-between gap-4">
-          <div class="flex items-center gap-2">
-            <a
-              [routerLink]="['/blog', post.slug]"
-              class="p-2.5 bg-stone-800/50 text-stone-500 hover:text-stone-100 rounded-lg transition-all border border-stone-800"
-              target="_blank"
-              title="View"
-            >
-              <span class="material-symbols-outlined !text-base">visibility</span>
-            </a>
-            @if (isAdmin() || isPostOwner(post)) {
+      }
+    </div>
+  } @else {
+    <!-- MOBILE CARDS -->
+    <div class="md:hidden space-y-4">
+      @for (post of paginatedPosts(); track post.$id) {
+        <div
+          class="bg-stone-900 border border-stone-800 rounded-lg p-6 shadow-sm flex flex-col group"
+        >
+          <div class="flex items-start justify-between mb-4">
+            <div class="flex flex-col gap-1">
               <a
-                [routerLink]="[
-                  auth.currentUser()?.labels?.includes('admin')
-                    ? '/dashboard/post'
-                    : '/guest-dashboard/post',
-                  post.$id,
-                ]"
-                class="p-2.5 bg-stone-800/50 text-stone-500 hover:text-stone-100 rounded-lg transition-all border border-stone-800"
-                title="Edit"
+                [routerLink]="['/blog', post.slug]"
+                class="text-lg font-bold text-stone-100 hover:text-amber-400 transition-colors"
+                target="_blank"
+                >{{ post.title }}</a
               >
-                <span class="material-symbols-outlined !text-base">edit</span>
-              </a>
+              <span class="text-[10px] text-stone-500 font-mono uppercase tracking-tighter">{{
+                post.date
+              }}</span>
+            </div>
+            @if (post.isPublished) {
+              <span
+                class="px-2 py-0.5 rounded-lg text-[8px] font-black uppercase tracking-widest bg-emerald-500/10 text-emerald-500 border border-emerald-500/20"
+                >Live</span
+              >
+            } @else {
+              <span
+                class="px-2 py-0.5 rounded-lg text-[8px] font-black uppercase tracking-widest bg-stone-800 text-stone-500 border border-stone-700"
+                >Draft</span
+              >
             }
           </div>
-          @if (isAdmin() || isPostOwner(post)) {
-            <button
-              (click)="openDeleteModal(post)"
-              class="p-2.5 bg-red-500/5 text-stone-500 hover:text-red-500 rounded-lg transition-all border border-red-500/10"
-              title="Delete"
+
+          <div class="flex items-center gap-4 mb-6">
+            <div
+              class="px-3 py-1.5 bg-stone-950/50 rounded-lg border border-stone-800 flex items-center gap-2"
             >
-              <span class="material-symbols-outlined !text-base">delete</span>
-            </button>
-          }
+              <span class="material-symbols-outlined text-xs! text-stone-600">visibility</span>
+              <span class="text-xs font-mono font-bold text-stone-400"
+                >{{ viewCounts().get(post.slug) || 0 | number }}
+                <span class="text-[9px] text-stone-600 uppercase ml-0.5">Reads</span></span
+              >
+            </div>
+          </div>
+
+          <div
+            class="mt-auto pt-6 border-t border-stone-800 flex items-center justify-between gap-4"
+          >
+            <div class="flex items-center gap-2">
+              <a
+                [routerLink]="['/blog', post.slug]"
+                class="p-2.5 bg-stone-800/50 text-stone-500 hover:text-stone-100 rounded-lg transition-all border border-stone-800"
+                target="_blank"
+                title="View"
+              >
+                <span class="material-symbols-outlined text-base!">visibility</span>
+              </a>
+              @if (isAdmin() || isPostOwner(post)) {
+                <a
+                  [routerLink]="[
+                    auth.currentUser()?.labels?.includes('admin')
+                      ? '/dashboard/post'
+                      : '/guest-dashboard/post',
+                    post.$id,
+                  ]"
+                  class="p-2.5 bg-stone-800/50 text-stone-500 hover:text-stone-100 rounded-lg transition-all border border-stone-800"
+                  title="Edit"
+                >
+                  <span class="material-symbols-outlined text-base!">edit</span>
+                </a>
+              }
+            </div>
+            @if (isAdmin() || isPostOwner(post)) {
+              <button
+                (click)="openDeleteModal(post)"
+                class="p-2.5 bg-red-500/5 text-stone-500 hover:text-red-500 rounded-lg transition-all border border-red-500/10"
+                title="Delete"
+              >
+                <span class="material-symbols-outlined text-base!">delete</span>
+              </button>
+            }
+          </div>
+        </div>
+      }
+    </div>
+
+    <div
+      class="hidden md:block bg-stone-950 border border-stone-800 rounded-lg overflow-hidden shadow-2xl"
+    >
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-sm text-stone-300">
+          <thead>
+            <tr class="bg-stone-900/50 border-b border-stone-800">
+              <th class="px-6 py-4 text-[10px] font-bold text-stone-500 uppercase tracking-widest">
+                Publication
+              </th>
+              <th
+                class="px-8 py-5 text-[10px] font-bold text-stone-500 uppercase tracking-widest text-center"
+              >
+                Status
+              </th>
+              <th
+                class="px-6 py-4 text-[9px] font-bold text-stone-500 uppercase tracking-widest text-center"
+              >
+                Engagement
+              </th>
+              <th
+                class="px-6 py-4 text-[9px] font-bold text-stone-500 uppercase tracking-widest text-right"
+              >
+                Telemetry
+              </th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-stone-800">
+            @for (post of paginatedPosts(); track post.$id) {
+              <tr class="hover:bg-stone-900/50 transition-colors group">
+                <td class="px-6 py-4">
+                  <a
+                    [routerLink]="['/blog', post.slug]"
+                    class="flex flex-col group/title"
+                    target="_blank"
+                  >
+                    <span
+                      class="text-base font-bold text-stone-100 group-hover/title:text-amber-400 transition-colors flex items-center gap-2"
+                    >
+                      {{ post.title }}
+                      <span
+                        class="material-symbols-outlined text-xs! opacity-0 group-hover/title:opacity-100 transition-opacity"
+                        >open_in_new</span
+                      >
+                    </span>
+                    <span
+                      class="text-[10px] text-stone-500 font-mono mt-1 uppercase tracking-tighter"
+                      >{{ post.date }}</span
+                    >
+                  </a>
+                </td>
+                <td class="px-6 py-4 text-center">
+                  @if (post.isPublished) {
+                    <span
+                      class="inline-flex items-center px-2.5 py-1 rounded-lg text-[9px] font-black uppercase tracking-widest bg-emerald-500/10 text-emerald-500 border border-emerald-500/20 shadow-lg shadow-emerald-500/5"
+                      >Published</span
+                    >
+                  } @else {
+                    <span
+                      class="inline-flex items-center px-2.5 py-1 rounded-lg text-[9px] font-black uppercase tracking-widest bg-stone-800 text-stone-500 border border-stone-700"
+                      >Draft</span
+                    >
+                  }
+                </td>
+                <td class="px-6 py-4 text-center">
+                  <span
+                    class="text-xs font-mono font-bold text-stone-400 bg-stone-900/50 px-3 py-1 rounded-lg border border-stone-800"
+                    >{{ viewCounts().get(post.slug) || 0 | number }}
+                    <span class="text-[9px] text-stone-600 ml-1">VIEWS</span></span
+                  >
+                </td>
+                <td class="px-6 py-4 text-right">
+                  <div class="flex items-center justify-end gap-2">
+                    <a
+                      [routerLink]="['/blog', post.slug]"
+                      class="p-2.5 bg-stone-800/50 text-stone-500 hover:text-stone-100 hover:bg-stone-800 rounded-lg transition-all"
+                      target="_blank"
+                      title="View Publication"
+                    >
+                      <span class="material-symbols-outlined text-base!">visibility</span>
+                    </a>
+                    @if (isAdmin() || isPostOwner(post)) {
+                      <a
+                        [routerLink]="[
+                          auth.currentUser()?.labels?.includes('admin')
+                            ? '/dashboard/post'
+                            : '/guest-dashboard/post',
+                          post.$id,
+                        ]"
+                        class="p-2.5 bg-stone-800/50 text-stone-500 hover:text-stone-100 hover:bg-stone-800 rounded-lg transition-all"
+                        title="Edit Publication"
+                      >
+                        <span class="material-symbols-outlined text-base!">edit</span>
+                      </a>
+                      <button
+                        (click)="openDeleteModal(post)"
+                        class="p-2.5 bg-red-500/5 text-stone-500 hover:text-red-500 hover:bg-red-500/10 rounded-lg transition-all"
+                        title="Decommission Publication"
+                      >
+                        <span class="material-symbols-outlined text-base!">delete</span>
+                      </button>
+                    }
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- PAGINATION -->
+    @if (totalPages() > 1) {
+      <div
+        class="px-8 py-5 bg-stone-900/50 border-t border-stone-800 flex items-center justify-between gap-4"
+      >
+        <p class="text-[10px] text-stone-600 font-black uppercase tracking-widest">
+          Entry {{ (currentPage() - 1) * 10 + 1 }} -
+          {{
+            currentPage() * 10 > visiblePosts().length ? visiblePosts().length : currentPage() * 10
+          }}
+          of {{ visiblePosts().length }}
+        </p>
+        <div class="flex items-center gap-2">
+          <button
+            (click)="setPage(currentPage() - 1)"
+            [disabled]="currentPage() === 1"
+            class="px-5 py-2 bg-stone-800 text-stone-400 text-[10px] font-bold uppercase tracking-widest rounded-lg hover:bg-stone-700 disabled:opacity-20 transition-all border border-stone-700"
+          >
+            Back
+          </button>
+          <button
+            (click)="setPage(currentPage() + 1)"
+            [disabled]="currentPage() === totalPages()"
+            class="px-5 py-2 bg-stone-800 text-stone-400 text-[10px] font-bold uppercase tracking-widest rounded-lg hover:bg-stone-700 disabled:opacity-20 transition-all border border-stone-700"
+          >
+            Next
+          </button>
         </div>
       </div>
     }
-  </div>
-
-  <div
-    class="hidden md:block bg-stone-950 border border-stone-800 rounded-lg overflow-hidden shadow-2xl"
-  >
-    <div class="overflow-x-auto">
-      <table class="w-full text-left text-sm text-stone-300">
-        <thead>
-          <tr class="bg-stone-900/50 border-b border-stone-800">
-            <th class="px-6 py-4 text-[10px] font-bold text-stone-500 uppercase tracking-widest">
-              Publication
-            </th>
-            <th
-              class="px-8 py-5 text-[10px] font-bold text-stone-500 uppercase tracking-widest text-center"
-            >
-              Status
-            </th>
-            <th
-              class="px-6 py-4 text-[9px] font-bold text-stone-500 uppercase tracking-widest text-center"
-            >
-              Engagement
-            </th>
-            <th class="px-6 py-4 text-[9px] font-bold text-stone-500 uppercase tracking-widest text-right">
-              Telemetry
-            </th>
-          </tr>
-        </thead>
-        <tbody class="divide-y divide-stone-800">
-          @for (post of paginatedPosts(); track post.$id) {
-            <tr class="hover:bg-stone-900/50 transition-colors group">
-              <td class="px-6 py-4">
-                <a
-                  [routerLink]="['/blog', post.slug]"
-                  class="flex flex-col group/title"
-                  target="_blank"
-                >
-                  <span
-                    class="text-base font-bold text-stone-100 group-hover/title:text-amber-400 transition-colors flex items-center gap-2"
-                  >
-                    {{ post.title }}
-                    <span
-                      class="material-symbols-outlined !text-xs opacity-0 group-hover/title:opacity-100 transition-opacity"
-                      >open_in_new</span
-                    >
-                  </span>
-                  <span
-                    class="text-[10px] text-stone-500 font-mono mt-1 uppercase tracking-tighter"
-                    >{{ post.date }}</span
-                  >
-                </a>
-              </td>
-              <td class="px-6 py-4 text-center">
-                @if (post.isPublished) {
-                  <span
-                    class="inline-flex items-center px-2.5 py-1 rounded-lg text-[9px] font-black uppercase tracking-widest bg-emerald-500/10 text-emerald-500 border border-emerald-500/20 shadow-lg shadow-emerald-500/5"
-                    >Published</span
-                  >
-                } @else {
-                  <span
-                    class="inline-flex items-center px-2.5 py-1 rounded-lg text-[9px] font-black uppercase tracking-widest bg-stone-800 text-stone-500 border border-stone-700"
-                    >Draft</span
-                  >
-                }
-              </td>
-              <td class="px-6 py-4 text-center">
-                <span
-                  class="text-xs font-mono font-bold text-stone-400 bg-stone-900/50 px-3 py-1 rounded-lg border border-stone-800"
-                  >{{ viewCounts().get(post.slug) || 0 | number }}
-                  <span class="text-[9px] text-stone-600 ml-1">VIEWS</span></span
-                >
-              </td>
-              <td class="px-6 py-4 text-right">
-                <div
-                  class="flex items-center justify-end gap-2 opacity-0 group-hover:opacity-100 transition-opacity"
-                >
-                  <a
-                    [routerLink]="['/blog', post.slug]"
-                    class="p-2.5 bg-stone-800/50 text-stone-500 hover:text-stone-100 hover:bg-stone-800 rounded-lg transition-all"
-                    target="_blank"
-                    title="View Publication"
-                  >
-                    <span class="material-symbols-outlined !text-base">visibility</span>
-                  </a>
-                  @if (isAdmin() || isPostOwner(post)) {
-                    <a
-                      [routerLink]="[
-                        auth.currentUser()?.labels?.includes('admin')
-                          ? '/dashboard/post'
-                          : '/guest-dashboard/post',
-                        post.$id,
-                      ]"
-                      class="p-2.5 bg-stone-800/50 text-stone-500 hover:text-stone-100 hover:bg-stone-800 rounded-lg transition-all"
-                      title="Edit Publication"
-                    >
-                      <span class="material-symbols-outlined !text-base">edit</span>
-                    </a>
-                    <button
-                      (click)="openDeleteModal(post)"
-                      class="p-2.5 bg-red-500/5 text-stone-500 hover:text-red-500 hover:bg-red-500/10 rounded-lg transition-all"
-                      title="Decommission Publication"
-                    >
-                      <span class="material-symbols-outlined !text-base">delete</span>
-                    </button>
-                  }
-                </div>
-              </td>
-            </tr>
-          }
-        </tbody>
-      </table>
-    </div>
-  </div>
-
-  <!-- PAGINATION -->
-  @if (totalPages() > 1) {
-    <div
-      class="px-8 py-5 bg-stone-900/50 border-t border-stone-800 flex items-center justify-between gap-4"
-    >
-      <p class="text-[10px] text-stone-600 font-black uppercase tracking-widest">
-        Entry {{ (currentPage() - 1) * 10 + 1 }} -
-        {{
-          currentPage() * 10 > visiblePosts().length ? visiblePosts().length : currentPage() * 10
-        }}
-        of {{ visiblePosts().length }}
-      </p>
-      <div class="flex items-center gap-2">
-        <button
-          (click)="setPage(currentPage() - 1)"
-          [disabled]="currentPage() === 1"
-          class="px-5 py-2 bg-stone-800 text-stone-400 text-[10px] font-bold uppercase tracking-widest rounded-lg hover:bg-stone-700 disabled:opacity-20 transition-all border border-stone-700"
-        >
-          Back
-        </button>
-        <button
-          (click)="setPage(currentPage() + 1)"
-          [disabled]="currentPage() === totalPages()"
-          class="px-5 py-2 bg-stone-800 text-stone-400 text-[10px] font-bold uppercase tracking-widest rounded-lg hover:bg-stone-700 disabled:opacity-20 transition-all border border-stone-700"
-        >
-          Next
-        </button>
-      </div>
-    </div>
   }
-}
+</div>
 
 <!-- DELETE MODAL -->
 @if (isDeleteModalOpen()) {
@@ -344,7 +344,7 @@
       <div
         class="w-16 h-16 bg-red-500/10 border border-red-500/20 rounded-2xl flex items-center justify-center mb-8 text-red-500"
       >
-        <span class="material-symbols-outlined !text-4xl">warning</span>
+        <span class="material-symbols-outlined text-4xl!">warning</span>
       </div>
       <h2 class="text-3xl font-bold text-red-500 mb-3 font-sans">Decommission Article?</h2>
       <p class="text-stone-400 text-base mb-10 leading-relaxed">
@@ -366,7 +366,7 @@
           class="px-8 py-3 bg-red-600 hover:bg-red-500 text-white text-xs font-bold uppercase tracking-widest rounded-lg transition-all shadow-xl shadow-red-600/20 active:scale-95 flex items-center gap-2"
         >
           @if (isSaving()) {
-            <span class="material-symbols-outlined !text-xs animate-spin">sync</span>
+            <span class="material-symbols-outlined text-xs! animate-spin">sync</span>
           }
           {{ isSaving() ? 'Processing...' : 'Confirm Deletion' }}
         </button>

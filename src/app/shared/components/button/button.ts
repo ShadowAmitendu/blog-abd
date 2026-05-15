@@ -52,8 +52,7 @@ export class Button {
 
     const variants = {
       primary: 'bg-stone-100 text-stone-950 hover:bg-stone-200 shadow-sm',
-      secondary:
-        'bg-stone-800 text-stone-200 border border-stone-800 hover:bg-stone-700',
+      secondary: 'bg-stone-800 text-stone-200 border border-stone-800 hover:bg-stone-700',
       danger: 'bg-red-600 text-white hover:bg-red-500 shadow-sm',
       ghost: 'bg-transparent text-stone-400 hover:text-stone-100 hover:bg-stone-900',
       outline:

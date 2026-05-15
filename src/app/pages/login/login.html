@@ -1,30 +1,41 @@
 @if (isInitialLoading()) {
   <div
-    class="fixed inset-0 z-[100] flex items-center justify-center bg-stone-950 backdrop-blur-sm animate-[fadeIn_0.3s_ease-out]">
+    class="fixed inset-0 z-100 flex items-center justify-center bg-stone-950 backdrop-blur-sm animate-[fadeIn_0.3s_ease-out]"
+  >
     <div class="relative flex flex-col items-center">
-      <div class="w-16 h-16 rounded-full border-4 border-amber-500/10 border-t-amber-500 animate-spin"></div>
       <div
-        class="absolute inset-0 w-16 h-16 rounded-full border-4 border-transparent border-b-amber-500/30 animate-[spin_2s_linear_infinite]"></div>
-      <p class="mt-4 text-xs font-mono uppercase tracking-[0.3em] text-amber-500/70 animate-pulse">Verifying Session</p>
+        class="w-16 h-16 rounded-full border-4 border-amber-500/10 border-t-amber-500 animate-spin"
+      ></div>
+      <div
+        class="absolute inset-0 w-16 h-16 rounded-full border-4 border-transparent border-b-amber-500/30 animate-[spin_2s_linear_infinite]"
+      ></div>
+      <p class="mt-4 text-xs font-mono uppercase tracking-[0.3em] text-amber-500/70 animate-pulse">
+        Verifying Session
+      </p>
     </div>
   </div>
 }
 
-<div class="relative min-h-screen flex flex-col justify-center py-12 sm:px-6 lg:px-8 bg-stone-950 overflow-hidden">
-
+<div
+  class="relative min-h-screen flex flex-col justify-center py-12 sm:px-6 lg:px-8 bg-stone-950 overflow-hidden"
+>
   <!-- Decorative Pattern -->
   <div
-    class="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAiIGhlaWdodD0iMjAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PGNpcmNsZSBjeD0iMiIgY3k9IjIiIHI9IjEiIGZpbGw9InJnYmEoMjUwLCAyMTIsIDE0MiwgMC4wMTUpIi8+PC9zdmc+')] opacity-50 pointer-events-none"></div>
+    class="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAiIGhlaWdodD0iMjAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PGNpcmNsZSBjeD0iMiIgY3k9IjIiIHI9IjEiIGZpbGw9InJnYmEoMjUwLCAyMTIsIDE0MiwgMC4wMTUpIi8+PC9zdmc+')] opacity-50 pointer-events-none"
+  ></div>
 
   <div class="relative sm:mx-auto sm:w-full sm:max-w-md z-10">
     <!-- Lock Icon -->
     <div class="flex justify-center mb-6">
       <div
-        class="w-16 h-16 rounded-lg bg-stone-900 border border-stone-800 flex items-center justify-center shadow-sm backdrop-blur-sm transition-colors duration-300">
+        class="w-16 h-16 rounded-lg bg-stone-900 border border-stone-800 flex items-center justify-center shadow-sm backdrop-blur-sm transition-colors duration-300"
+      >
         @if (!mfaChallengeId()) {
-          <span class="material-symbols-outlined !text-4xl text-amber-400">lock</span>
+          <span class="material-symbols-outlined text-4xl! text-amber-400">lock</span>
         } @else {
-          <span class="material-symbols-outlined !text-4xl text-amber-400">admin_panel_settings</span>
+          <span class="material-symbols-outlined text-4xl! text-amber-400"
+            >admin_panel_settings</span
+          >
         }
       </div>
     </div>
@@ -48,13 +59,16 @@
 
   <div class="relative mt-8 sm:mx-auto sm:w-full sm:max-w-md z-10 px-4 sm:px-0">
     <div
-      class="bg-stone-900/60 py-8 px-6 sm:px-10 shadow-2xl rounded-lg border border-stone-800/60 backdrop-blur-xl">
-
+      class="bg-stone-900/60 py-8 px-6 sm:px-10 shadow-2xl rounded-lg border border-stone-800/60 backdrop-blur-xl"
+    >
       <!-- Error Message -->
       @if (errorMsg()) {
         <div
-          class="mb-6 rounded-lg bg-red-500/10 border border-red-500/20 p-4 flex items-start gap-3 animate-[fadeIn_0.2s_ease-out]">
-          <span class="material-symbols-outlined !text-xl text-red-400 mt-0.5 shrink-0">cancel</span>
+          class="mb-6 rounded-lg bg-red-500/10 border border-red-500/20 p-4 flex items-start gap-3 animate-[fadeIn_0.2s_ease-out]"
+        >
+          <span class="material-symbols-outlined text-xl! text-red-400 mt-0.5 shrink-0"
+            >cancel</span
+          >
           <p class="text-sm text-red-300 font-sans leading-relaxed">{{ errorMsg() }}</p>
         </div>
       }
@@ -64,11 +78,17 @@
         <form (ngSubmit)="onSubmit()" [formGroup]="loginForm" class="space-y-5">
           <!-- Email -->
           <div>
-            <label class="block text-xs font-mono uppercase tracking-widest text-stone-400 mb-2" for="loginEmail">Email
-              Address</label>
+            <label
+              class="block text-xs font-mono uppercase tracking-widest text-stone-400 mb-2"
+              for="loginEmail"
+              >Email Address</label
+            >
             <div class="relative group">
               <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none">
-                <span class="material-symbols-outlined !text-lg text-stone-500 group-focus-within:text-amber-400/70 transition-colors">mail</span>
+                <span
+                  class="material-symbols-outlined text-lg! text-stone-500 group-focus-within:text-amber-400/70 transition-colors"
+                  >mail</span
+                >
               </div>
               <input
                 autocomplete="email"
@@ -77,17 +97,23 @@
                 id="loginEmail"
                 placeholder="admin@example.com"
                 type="email"
-              >
+              />
             </div>
           </div>
 
           <!-- Password -->
           <div>
-            <label class="block text-xs font-mono uppercase tracking-widest text-stone-400 mb-2" for="loginPassword">Security
-              Key</label>
+            <label
+              class="block text-xs font-mono uppercase tracking-widest text-stone-400 mb-2"
+              for="loginPassword"
+              >Security Key</label
+            >
             <div class="relative group">
               <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none">
-                <span class="material-symbols-outlined !text-lg text-stone-500 group-focus-within:text-amber-400/70 transition-colors">key</span>
+                <span
+                  class="material-symbols-outlined text-lg! text-stone-500 group-focus-within:text-amber-400/70 transition-colors"
+                  >key</span
+                >
               </div>
               <input
                 [type]="showPassword() ? 'text' : 'password'"
@@ -96,7 +122,7 @@
                 formControlName="password"
                 id="loginPassword"
                 placeholder="••••••••••••"
-              >
+              />
               <!-- Toggle Password Visibility -->
               <button
                 (click)="togglePasswordVisibility()"
@@ -105,9 +131,9 @@
                 type="button"
               >
                 @if (!showPassword()) {
-                  <span class="material-symbols-outlined !text-lg">visibility</span>
+                  <span class="material-symbols-outlined text-lg!">visibility</span>
                 } @else {
-                  <span class="material-symbols-outlined !text-lg">visibility_off</span>
+                  <span class="material-symbols-outlined text-lg!">visibility_off</span>
                 }
               </button>
             </div>
@@ -123,7 +149,10 @@
               variant="primary"
             >
               @if (isSubmitting()) {
-                <span class="material-symbols-outlined animate-spin -ml-1 mr-3 !text-base text-stone-900 inline">sync</span>
+                <span
+                  class="material-symbols-outlined animate-spin -ml-1 mr-3 text-base! text-stone-900 inline"
+                  >sync</span
+                >
                 Authenticating...
               } @else {
                 Authorize Access
@@ -132,8 +161,13 @@
           </div>
 
           <!-- Security Note -->
-          <p class="text-center text-[10px] text-stone-600 font-mono uppercase tracking-widest pt-1">
-            <span class="material-symbols-outlined !text-[10px] inline-block mr-1 -mt-0.5 text-green-600">lock</span>
+          <p
+            class="text-center text-[10px] text-stone-600 font-mono uppercase tracking-widest pt-1"
+          >
+            <span
+              class="material-symbols-outlined text-[10px]! inline-block mr-1 -mt-0.5 text-green-600"
+              >lock</span
+            >
             Secured with TLS encryption
           </p>
         </form>
@@ -145,18 +179,21 @@
           <div class="flex justify-center mb-2">
             @if (mfaProviderType() === 'totp') {
               <span
-                class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-amber-400/10 border border-amber-400/20 text-[10px] font-bold uppercase tracking-widest text-amber-400">
-                <span class="material-symbols-outlined !text-sm">smartphone</span>
+                class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-amber-400/10 border border-amber-400/20 text-[10px] font-bold uppercase tracking-widest text-amber-400"
+              >
+                <span class="material-symbols-outlined text-sm!">smartphone</span>
                 Authenticator App
               </span>
             } @else if (mfaProviderType() === 'phone') {
               <span
-                class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-blue-400/10 border border-blue-400/20 text-[10px] font-bold uppercase tracking-widest text-blue-400">
+                class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-blue-400/10 border border-blue-400/20 text-[10px] font-bold uppercase tracking-widest text-blue-400"
+              >
                 SMS Verification
               </span>
             } @else {
               <span
-                class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-400/10 border border-emerald-400/20 text-[10px] font-bold uppercase tracking-widest text-emerald-400">
+                class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-400/10 border border-emerald-400/20 text-[10px] font-bold uppercase tracking-widest text-emerald-400"
+              >
                 Email Verification
               </span>
             }
@@ -164,12 +201,18 @@
 
           <!-- OTP Input -->
           <div>
-            <label class="block text-xs font-mono uppercase tracking-widest text-stone-400 mb-2" for="mfaOtp">
+            <label
+              class="block text-xs font-mono uppercase tracking-widest text-stone-400 mb-2"
+              for="mfaOtp"
+            >
               Verification Code
             </label>
             <div class="relative group">
               <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none">
-                <span class="material-symbols-outlined !text-lg text-stone-500 group-focus-within:text-amber-400/70 transition-colors">pin</span>
+                <span
+                  class="material-symbols-outlined text-lg! text-stone-500 group-focus-within:text-amber-400/70 transition-colors"
+                  >pin</span
+                >
               </div>
               <input
                 autocomplete="one-time-code"
@@ -181,7 +224,7 @@
                 pattern="[0-9]*"
                 placeholder="000000"
                 type="text"
-              >
+              />
             </div>
             <p class="mt-3 text-xs text-stone-500 text-center font-sans leading-relaxed">
               @if (mfaProviderType() === 'totp') {
@@ -204,7 +247,10 @@
               variant="primary"
             >
               @if (isSubmitting()) {
-                <span class="material-symbols-outlined animate-spin -ml-1 mr-3 !text-base text-stone-900 inline">sync</span>
+                <span
+                  class="material-symbols-outlined animate-spin -ml-1 mr-3 text-base! text-stone-900 inline"
+                  >sync</span
+                >
                 Verifying...
               } @else {
                 Verify Code
@@ -215,7 +261,9 @@
           <!-- Alternative Methods -->
           @if (hasMultipleFactors) {
             <div class="space-y-4 pt-4 border-t border-stone-800/50">
-              <p class="text-[10px] text-stone-600 font-mono uppercase tracking-widest text-center">Try another method</p>
+              <p class="text-[10px] text-stone-600 font-mono uppercase tracking-widest text-center">
+                Try another method
+              </p>
               <div class="flex flex-wrap justify-center gap-3">
                 @if (availableFactors()?.totp && mfaProviderType() !== 'totp') {
                   <button
@@ -224,7 +272,7 @@
                     class="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-stone-950/50 border border-stone-800 text-stone-400 hover:text-amber-400 hover:border-amber-500/30 transition-all text-[10px] font-bold uppercase tracking-widest"
                     type="button"
                   >
-                    <span class="material-symbols-outlined !text-sm">smartphone</span>
+                    <span class="material-symbols-outlined text-sm!">smartphone</span>
                     App
                   </button>
                 }
@@ -235,7 +283,7 @@
                     class="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-stone-950/50 border border-stone-800 text-stone-400 hover:text-emerald-400 hover:border-emerald-500/30 transition-all text-[10px] font-bold uppercase tracking-widest"
                     type="button"
                   >
-                    <span class="material-symbols-outlined !text-sm">mail</span>
+                    <span class="material-symbols-outlined text-sm!">mail</span>
                     Email
                   </button>
                 }
@@ -246,7 +294,7 @@
                     class="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-stone-950/50 border border-stone-800 text-stone-400 hover:text-blue-400 hover:border-blue-500/30 transition-all text-[10px] font-bold uppercase tracking-widest"
                     type="button"
                   >
-                    <span class="material-symbols-outlined !text-sm">chat</span>
+                    <span class="material-symbols-outlined text-sm!">chat</span>
                     SMS
                   </button>
                 }
@@ -261,7 +309,7 @@
               class="text-xs text-stone-500 hover:text-amber-400 font-mono uppercase tracking-widest transition-colors inline-flex items-center gap-1.5"
               type="button"
             >
-              <span class="material-symbols-outlined !text-sm">undo</span>
+              <span class="material-symbols-outlined text-sm!">undo</span>
               Back to login
             </button>
           </div>
@@ -273,8 +321,12 @@
     <div class="mt-8 text-center">
       <a
         class="text-xs font-mono uppercase tracking-widest text-stone-600 hover:text-amber-400 transition-colors duration-300 inline-flex items-center gap-2 group"
-        routerLink="/">
-        <span class="material-symbols-outlined !text-base transition-transform group-hover:-translate-x-0.5">arrow_back</span>
+        routerLink="/"
+      >
+        <span
+          class="material-symbols-outlined text-base! transition-transform group-hover:-translate-x-0.5"
+          >arrow_back</span
+        >
         Return to public site
       </a>
     </div>

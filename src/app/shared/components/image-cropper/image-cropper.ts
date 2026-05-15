@@ -84,7 +84,9 @@ import { CommonModule } from '@angular/common';
 
         <!-- Zoom Slider -->
         <div class="px-6 py-4 flex items-center gap-4 border-t border-stone-800/70">
-          <span class="material-symbols-outlined !text-base text-stone-500 flex-shrink-0">zoom_out</span>
+          <span class="material-symbols-outlined !text-base text-stone-500 flex-shrink-0"
+            >zoom_out</span
+          >
           <input
             type="range"
             [min]="0.5"
@@ -94,7 +96,9 @@ import { CommonModule } from '@angular/common';
             (input)="onZoomChange($event)"
             class="flex-1 h-1.5 bg-stone-800 rounded-lg appearance-none cursor-pointer accent-amber-400"
           />
-          <span class="material-symbols-outlined !text-base text-stone-500 flex-shrink-0">zoom_in</span>
+          <span class="material-symbols-outlined !text-base text-stone-500 flex-shrink-0"
+            >zoom_in</span
+          >
         </div>
 
         <!-- Actions -->

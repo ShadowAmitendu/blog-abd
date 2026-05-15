@@ -19,11 +19,11 @@ import { ToastService } from '../../../core/services/toast.service';
         >
           <div class="flex items-center gap-3">
             @if (toast.type === 'success') {
-              <span class="material-symbols-outlined !text-xl text-emerald-400">check</span>
+              <span class="material-symbols-outlined text-xl! text-emerald-400">check</span>
             } @else if (toast.type === 'error') {
-              <span class="material-symbols-outlined !text-xl text-red-400">error</span>
+              <span class="material-symbols-outlined text-xl! text-red-400">error</span>
             } @else {
-              <span class="material-symbols-outlined !text-xl text-stone-400">info</span>
+              <span class="material-symbols-outlined text-xl! text-stone-400">info</span>
             }
             <span class="text-sm font-medium">{{ toast.message }}</span>
           </div>
@@ -31,7 +31,7 @@ import { ToastService } from '../../../core/services/toast.service';
             (click)="toastService.remove(toast.id)"
             class="text-stone-500 hover:text-stone-300 transition-colors"
           >
-            <span class="material-symbols-outlined !text-base">close</span>
+            <span class="material-symbols-outlined text-base!">close</span>
           </button>
         </div>
       }

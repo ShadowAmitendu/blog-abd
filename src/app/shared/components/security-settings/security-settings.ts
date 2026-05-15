@@ -1,5 +1,5 @@
 import { Component, inject, Input, OnInit, signal } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { CommonModule, NgOptimizedImage } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Models } from 'appwrite';
 import { AuthService } from '../../../core/services/auth.service';
@@ -7,7 +7,7 @@ import { FormField } from '../form-field/form-field';
 
 @Component({
   selector: 'app-security-settings',
-  imports: [CommonModule, ReactiveFormsModule, FormField],
+  imports: [CommonModule, ReactiveFormsModule, FormField, NgOptimizedImage],
   templateUrl: './security-settings.html',
 })
 export class SecuritySettings implements OnInit {

@@ -18,28 +18,9 @@ export class ManagePosts implements OnInit {
   isLoading = signal(true);
   isSaving = signal(false);
   viewCounts = signal<Map<string, number>>(new Map());
-  totalViews = computed(() => {
-    let total = 0;
-    const visible = this.visiblePosts();
-    const counts = this.viewCounts();
-    for (const post of visible) {
-      total += counts.get(post.slug) || 0;
-    }
-    return total;
-  });
   // Pagination
   currentPage = signal(1);
   pageSize = signal(15);
-  totalPages = computed(() => {
-    if (this.pageSize() === -1) return 1;
-    return Math.ceil(this.visiblePosts().length / this.pageSize()) || 1;
-  });
-  paginatedPosts = computed(() => {
-    const visible = this.visiblePosts();
-    if (this.pageSize() === -1) return visible;
-    const start = (this.currentPage() - 1) * this.pageSize();
-    return visible.slice(start, start + this.pageSize());
-  });
   // --- Delete Post ---
   isDeleteModalOpen = signal(false);
   postToDelete = signal<IBlogPost | null>(null);
@@ -51,6 +32,25 @@ export class ManagePosts implements OnInit {
     const userName = this.normalizeName(this.auth.currentUser()?.name);
     if (!userName) return [];
     return posts.filter((post) => this.isPostOwner(post, userName));
+  });
+  totalViews = computed(() => {
+    let total = 0;
+    const visible = this.visiblePosts();
+    const counts = this.viewCounts();
+    for (const post of visible) {
+      total += counts.get(post.slug) || 0;
+    }
+    return total;
+  });
+  totalPages = computed(() => {
+    if (this.pageSize() === -1) return 1;
+    return Math.ceil(this.visiblePosts().length / this.pageSize()) || 1;
+  });
+  paginatedPosts = computed(() => {
+    const visible = this.visiblePosts();
+    if (this.pageSize() === -1) return visible;
+    const start = (this.currentPage() - 1) * this.pageSize();
+    return visible.slice(start, start + this.pageSize());
   });
   private blogService = inject(BlogFacade);
   private viewCounter = inject(ViewCounterService);

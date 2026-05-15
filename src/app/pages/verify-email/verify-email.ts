@@ -28,7 +28,7 @@ import { Button } from '../../shared/components/button/button';
               <div
                 class="w-16 h-16 bg-green-500/10 border border-green-500/30 rounded-full flex items-center justify-center mx-auto mb-6 text-green-400"
               >
-                <span class="material-symbols-outlined !text-4xl">check</span>
+                <span class="material-symbols-outlined text-4xl!">check</span>
               </div>
               <h2 class="text-2xl font-serif text-stone-100 font-bold mb-2">
                 Verification Successful!
@@ -40,7 +40,7 @@ import { Button } from '../../shared/components/button/button';
               <div
                 class="w-16 h-16 bg-red-500/10 border border-red-500/30 rounded-full flex items-center justify-center mx-auto mb-6 text-red-400"
               >
-                <span class="material-symbols-outlined !text-4xl">close</span>
+                <span class="material-symbols-outlined text-4xl!">close</span>
               </div>
               <h2 class="text-2xl font-serif text-stone-100 font-bold mb-2">Verification Failed</h2>
               <p class="text-stone-400 text-sm mb-8">

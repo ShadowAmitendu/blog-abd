@@ -1,18 +1,21 @@
-<div class="space-y-10 snappy-content">
-  <!-- HEADER -->
+<div class="space-y-6 snappy-content">
+  <!-- HEADER SECTION -->
   <div
-    class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6 pb-8 border-b border-stone-800">
+    class="relative overflow-hidden rounded-lg bg-stone-900/50 border border-stone-800 p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-8"
+  >
     <div>
-      <h1 class="text-3xl font-bold text-stone-100 tracking-tight mb-2">Authors</h1>
-      <p class="text-stone-400 text-sm max-w-md">
+      <h1 class="text-2xl font-bold text-stone-100 tracking-tight mb-1 font-sans">
+        Author <span class="text-stone-500">Registry</span>
+      </h1>
+      <p class="text-stone-400 text-xs max-w-md leading-relaxed">
         Manage contributors, verify identities, and control publishing permissions.
       </p>
     </div>
     <button
       (click)="openAuthorModal()"
-      class="inline-flex items-center justify-center px-4 py-2 bg-stone-100 text-stone-950 text-sm font-bold rounded-md hover:bg-white transition-colors shadow-sm active:scale-95"
+      class="inline-flex items-center justify-center px-6 py-3 bg-stone-100 text-stone-950 text-xs font-black uppercase tracking-widest rounded-lg hover:bg-white transition-all shadow-sm active:scale-95"
     >
-      <span class="material-symbols-outlined !text-base mr-2">add</span>
+      <span class="material-symbols-outlined text-base! mr-2">add</span>
       Add Author
     </button>
   </div>
@@ -52,7 +55,7 @@
                 <div
                   class="absolute -bottom-1 -right-1 bg-stone-100 text-stone-950 p-1 rounded-full border-2 border-stone-900 shadow-sm"
                   title="Verified">
-                  <span class="material-symbols-outlined !text-[8px]">check</span>
+                  <span class="material-symbols-outlined text-[8px]!">check</span>
                 </div>
               }
             </div>
@@ -182,14 +185,14 @@
                 </div>
               </td>
               <td class="px-6 py-4 text-right">
-                <div class="flex items-center justify-end gap-3 opacity-0 group-hover:opacity-100 transition-opacity">
+                <div class="flex items-center justify-end gap-3">
                   <button (click)="openAuthorModal(author)"
                           class="p-2 text-stone-500 hover:text-stone-100 transition-colors" title="Edit">
-                    <span class="material-symbols-outlined !text-base">edit</span>
+                    <span class="material-symbols-outlined text-base!">edit</span>
                   </button>
                   <button (click)="openDeleteAuthorModal(author)"
                           class="p-2 text-stone-500 hover:text-red-500 transition-colors" title="Delete">
-                    <span class="material-symbols-outlined !text-base">delete</span>
+                    <span class="material-symbols-outlined text-base!">delete</span>
                   </button>
                 </div>
               </td>
@@ -218,7 +221,7 @@
           </div>
           <button (click)="closeAuthorModal()"
                   class="text-stone-500 hover:text-stone-300 transition-colors p-2 bg-stone-950 rounded-full">
-            <span class="material-symbols-outlined !text-xl">close</span>
+            <span class="material-symbols-outlined text-xl!">close</span>
           </button>
         </div>
 
@@ -247,7 +250,7 @@
                   }
                 </select>
                 <div class="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-stone-600">
-                  <span class="material-symbols-outlined !text-base">expand_more</span>
+                  <span class="material-symbols-outlined text-base!">expand_more</span>
                 </div>
               </div>
             </div>
@@ -298,7 +301,7 @@
               variant="primary"
             >
               @if (isAuthorSaving()) {
-                <span class="material-symbols-outlined !text-xs animate-spin text-stone-950">sync</span>
+                <span class="material-symbols-outlined text-xs! animate-spin text-stone-950">sync</span>
               }
               {{ isAuthorSaving() ? 'Processing...' : (authorForm.get('id')?.value ? 'Update Profile' : 'Register Author') }}
             </app-button>
@@ -318,7 +321,7 @@
       <div class="p-8">
         <div
           class="w-16 h-16 bg-red-500/10 border border-red-500/20 rounded-2xl flex items-center justify-center mb-6 text-red-500">
-          <span class="material-symbols-outlined !text-4xl">warning</span>
+          <span class="material-symbols-outlined text-4xl!">warning</span>
         </div>
         <h2 class="text-2xl font-bold text-stone-100 mb-2 font-sans">Remove Author?</h2>
         <p class="text-stone-400 text-sm leading-relaxed mb-8">
@@ -336,7 +339,7 @@
             variant="danger"
           >
             @if (isAuthorSaving()) {
-              <span class="material-symbols-outlined !text-xs animate-spin text-white">sync</span>
+              <span class="material-symbols-outlined text-xs! animate-spin text-white">sync</span>
             }
             {{ isAuthorSaving() ? 'Removing...' : 'Confirm Removal' }}
           </app-button>

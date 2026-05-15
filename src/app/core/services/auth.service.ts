@@ -171,8 +171,12 @@ export class AuthService {
 
       if (factor) {
         factorType = factor;
-        providerType = factor === AuthenticationFactor.Totp ? 'totp' :
-                      factor === AuthenticationFactor.Email ? 'email' : 'phone';
+        providerType =
+          factor === AuthenticationFactor.Totp
+            ? 'totp'
+            : factor === AuthenticationFactor.Email
+              ? 'email'
+              : 'phone';
       } else if (factors.totp) {
         factorType = AuthenticationFactor.Totp;
         providerType = 'totp';
