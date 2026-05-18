@@ -1,5 +1,5 @@
 import { Component, inject, OnInit, signal } from '@angular/core';
-import { CommonModule, NgOptimizedImage } from '@angular/common';
+import { CommonModule } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../core/services/auth.service';
@@ -27,7 +27,6 @@ import Quill from 'quill';
     Button,
     QuillModule,
     FormField,
-    NgOptimizedImage,
   ],
   templateUrl: './post-editor.html',
 })
