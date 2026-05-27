@@ -267,7 +267,7 @@ export class PostEditor implements OnInit {
         const nameHint = this.postForm.get('title')?.value || undefined;
         finalCoverImage = await this.blogService.uploadImage(this.selectedFile, {
           filenameHint: nameHint,
-          maxSizeKB: 100, // Banner image: max 100KB
+          maxSizeKB: 500, // Banner image: max 500KB
         });
       }
 
