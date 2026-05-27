@@ -42,11 +42,30 @@ export class AudioReader implements OnInit, AfterViewInit, OnDestroy {
   // Element position tracking for hybrid sticky behavior
   private inlineTopOffset = 0;
 
+  // Background playback keep-alive
+  private silentAudio?: HTMLAudioElement;
+
   ngOnInit() {
     this.isBrowserSpeechSupported.set(
       typeof window !== 'undefined' && !!window.speechSynthesis
     );
     this.initVoices();
+    this.initBackgroundAudio();
+  }
+
+  private initBackgroundAudio() {
+    if (typeof window === 'undefined') return;
+    
+    // Base64 silent WAV to keep media session active in background
+    this.silentAudio = new Audio('data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA');
+    this.silentAudio.loop = true;
+
+    if ('mediaSession' in navigator) {
+      navigator.mediaSession.setActionHandler('play', () => this.playSpeech());
+      navigator.mediaSession.setActionHandler('pause', () => this.pauseSpeech());
+      navigator.mediaSession.setActionHandler('previoustrack', () => this.prevSentence());
+      navigator.mediaSession.setActionHandler('nexttrack', () => this.nextSentence());
+    }
   }
 
   private initVoices() {
@@ -56,7 +75,13 @@ export class AudioReader implements OnInit, AfterViewInit, OnDestroy {
       this.voices = window.speechSynthesis.getVoices();
       
       // Filter for English voices so we don't clutter the selector list
-      const englishVoices = this.voices.filter(v => v.lang.startsWith('en'));
+      let englishVoices = this.voices.filter(v => v.lang.toLowerCase().startsWith('en'));
+      
+      // Fallback for some Android browsers that might not specify 'en' properly
+      if (englishVoices.length === 0) {
+        englishVoices = this.voices;
+      }
+      
       this.availableVoices.set(englishVoices);
 
       // Pre-select the best natural English voice automatically as a default
@@ -207,6 +232,21 @@ export class AudioReader implements OnInit, AfterViewInit, OnDestroy {
     if (!this.isBrowserSpeechSupported() || this.sentences().length === 0) return;
 
     this.isPlaying.set(true);
+    
+    // Play silent audio to keep background execution alive on mobile
+    if (this.silentAudio) {
+      this.silentAudio.play().catch(() => {});
+    }
+    
+    if ('mediaSession' in navigator) {
+      navigator.mediaSession.playbackState = 'playing';
+      if ('MediaMetadata' in window) {
+        navigator.mediaSession.metadata = new MediaMetadata({
+          title: this.articleTitle || 'Article Narration',
+          artist: 'Blog Audio',
+        });
+      }
+    }
 
     const startSpeak = () => {
       if (!this.isPlaying()) return;
@@ -304,6 +344,13 @@ export class AudioReader implements OnInit, AfterViewInit, OnDestroy {
     this.activeUtterance = null;
     this.consecutiveErrors = 0;
     window.speechSynthesis.cancel();
+    
+    if (this.silentAudio) {
+      this.silentAudio.pause();
+    }
+    if ('mediaSession' in navigator) {
+      navigator.mediaSession.playbackState = 'paused';
+    }
   }
 
   resetSpeech(): void {
@@ -312,6 +359,13 @@ export class AudioReader implements OnInit, AfterViewInit, OnDestroy {
     this.consecutiveErrors = 0;
     window.speechSynthesis.cancel();
     this.currentIndex.set(0);
+    
+    if (this.silentAudio) {
+      this.silentAudio.pause();
+    }
+    if ('mediaSession' in navigator) {
+      navigator.mediaSession.playbackState = 'none';
+    }
   }
 
   nextSentence(): void {
