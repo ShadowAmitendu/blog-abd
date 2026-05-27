@@ -1,4 +1,5 @@
-import { Component, computed, inject, OnInit, signal } from '@angular/core';
+import { Component, computed, inject, OnInit, signal, PLATFORM_ID } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
 import { AuthService } from '../../core/services/auth.service';
@@ -34,6 +35,7 @@ export class Dashboard implements OnInit {
   });
   private router = inject(Router);
   private route = inject(ActivatedRoute);
+  private platformId = inject(PLATFORM_ID);
 
   ngOnInit() {
     this.setInitialTab();
@@ -51,7 +53,9 @@ export class Dashboard implements OnInit {
     // Near-instant transition for "snappy" feel, but still triggers progress bar signal
     setTimeout(() => {
       this.activeTab.set(tab);
+    if (isPlatformBrowser(this.platformId)) {
       sessionStorage.setItem('admin_active_tab', tab);
+    }
       this.router.navigate([], {
         relativeTo: this.route,
         queryParams: { tab },
@@ -72,10 +76,13 @@ export class Dashboard implements OnInit {
     const tabParam = this.route.snapshot.queryParamMap.get('tab');
     if (this.isValidTab(tabParam)) {
       this.activeTab.set(tabParam);
-      sessionStorage.setItem('admin_active_tab', tabParam);
+      if (isPlatformBrowser(this.platformId)) {
+        sessionStorage.setItem('admin_active_tab', tabParam);
+      }
       return;
     }
 
+    if (!isPlatformBrowser(this.platformId)) return;
     const stored = sessionStorage.getItem('admin_active_tab');
     if (this.isValidTab(stored)) {
       this.activeTab.set(stored);

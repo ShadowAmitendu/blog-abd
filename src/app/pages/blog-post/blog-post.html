@@ -19,10 +19,15 @@
     [tag]="post.tag"
     [titleFont]="post.titleFont || ''"
     [title]="post.title"
+    [slug]="post.slug"
     [viewCount]="viewCount()"
+    [showToc]="true"
   >
     <!-- RENDER PARSED MARKDOWN -->
     <div class="blog-body" [innerHTML]="parsedBody"></div>
+
+    <!-- RELATED POSTS -->
+    <app-related-posts [currentSlug]="post.slug" [tag]="post.tag"></app-related-posts>
 
     <!-- COMMENTS SECTION -->
     <div class="mt-24 pt-16 border-t border-hairline">

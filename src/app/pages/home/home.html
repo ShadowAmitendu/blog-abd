@@ -36,7 +36,9 @@
     <div class="max-w-5xl mx-auto">
       <div class="flex items-end justify-between mb-10">
         <div>
-          <p class="text-[10px] text-muted-faint font-bold uppercase tracking-[0.3em] mb-2">Latest</p>
+          <p class="text-[10px] text-muted-faint font-bold uppercase tracking-[0.3em] mb-2">
+            Latest
+          </p>
           <h2 class="text-3xl sm:text-4xl font-serif font-bold text-ink">Recent Writing</h2>
         </div>
         <a
@@ -59,9 +61,13 @@
                 <img
                   [alt]="post.title"
                   [src]="post.coverImage"
-                  class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                  loading="lazy"
+                  [style.view-transition-name]="'cover-' + post.slug"
+                  class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105 rounded-t-2xl"
                 />
-                <div class="absolute inset-0 bg-linear-to-t from-canvas-deep/80 to-transparent"></div>
+                <div
+                  class="absolute inset-0 bg-linear-to-t from-canvas-deep/80 to-transparent"
+                ></div>
                 <span
                   class="absolute bottom-3 left-3 px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-widest border {{
                     post.tagClass
@@ -74,6 +80,7 @@
             <!-- Content -->
             <div class="p-5 space-y-3">
               <h3
+                [style.view-transition-name]="'title-' + post.slug"
                 class="text-lg font-serif font-bold text-ink group-hover:text-primary transition-colors leading-snug line-clamp-2"
               >
                 {{ post.title }}

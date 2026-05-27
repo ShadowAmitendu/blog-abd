@@ -1,4 +1,5 @@
-import { Injectable, signal } from '@angular/core';
+import { Injectable, signal, inject, PLATFORM_ID } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
 import { AppwriteService } from './appwrite.service';
 import { AuthenticationFactor, AuthenticatorType, Models } from 'appwrite';
 import { Router } from '@angular/router';
@@ -17,6 +18,8 @@ import { ToastService } from './toast.service';
   providedIn: 'root',
 })
 export class AuthService {
+  private platformId = inject(PLATFORM_ID);
+  
   /** The currently authenticated user, or null if logged out. */
   readonly currentUser = signal<Models.User<Models.Preferences> | null>(null);
 
@@ -58,7 +61,9 @@ export class AuthService {
         this.isLoading.set(true);
         const user = await this.appwrite.account.get();
         this.currentUser.set(user);
-        sessionStorage.setItem('isLoggedIn', 'true');
+        if (isPlatformBrowser(this.platformId)) {
+          sessionStorage.setItem('isLoggedIn', 'true');
+        }
 
         // Load user's active MFA factors (TOTP status, etc.)
         try {
@@ -71,7 +76,9 @@ export class AuthService {
       } catch {
         this.currentUser.set(null);
         this.mfaFactors.set(null);
-        sessionStorage.clear();
+        if (isPlatformBrowser(this.platformId)) {
+          sessionStorage.clear();
+        }
         return null;
       } finally {
         this.isLoading.set(false);
@@ -116,7 +123,9 @@ export class AuthService {
   ): Promise<{ success: boolean; requiresMfa?: boolean }> {
     try {
       await this.appwrite.account.createEmailPasswordSession({ email, password });
-      sessionStorage.setItem('isLoggedIn', 'true');
+      if (isPlatformBrowser(this.platformId)) {
+        sessionStorage.setItem('isLoggedIn', 'true');
+      }
       await this.checkSession();
 
       const user = this.currentUser();
@@ -124,7 +133,9 @@ export class AuthService {
       return { success: true };
     } catch (error: any) {
       if (error.message?.includes('Creation of a session is prohibited when a session is active')) {
-        sessionStorage.setItem('isLoggedIn', 'true');
+        if (isPlatformBrowser(this.platformId)) {
+          sessionStorage.setItem('isLoggedIn', 'true');
+        }
         await this.checkSession();
         this.router.navigate([this.getDashboardUrl(this.currentUser())]);
         return { success: true };
@@ -234,7 +245,9 @@ export class AuthService {
   async verifyMfa(challengeId: string, otp: string): Promise<boolean> {
     try {
       await this.appwrite.account.updateMFAChallenge({ challengeId, otp });
-      sessionStorage.setItem('isLoggedIn', 'true');
+      if (isPlatformBrowser(this.platformId)) {
+        sessionStorage.setItem('isLoggedIn', 'true');
+      }
       await this.checkSession();
       this.router.navigate([this.getDashboardUrl(this.currentUser())]);
       return true;
@@ -255,7 +268,9 @@ export class AuthService {
     } finally {
       this.currentUser.set(null);
       this.mfaFactors.set(null);
-      sessionStorage.clear(); // Clear all auth-related items
+      if (isPlatformBrowser(this.platformId)) {
+        sessionStorage.clear(); // Clear all auth-related items
+      }
       this.router.navigate(['/']);
     }
   }
@@ -440,6 +455,7 @@ export class AuthService {
   }
 
   private hasSessionHint(): boolean {
+    if (!isPlatformBrowser(this.platformId)) return false;
     return sessionStorage.getItem('isLoggedIn') === 'true';
   }
 }

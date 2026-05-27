@@ -1,4 +1,5 @@
-import { effect, Injectable, signal } from '@angular/core';
+import { effect, Injectable, signal, inject, PLATFORM_ID } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
 
 /** The two supported visual themes. */
 export type Theme = 'dark' | 'cream';
@@ -18,6 +19,7 @@ const STORAGE_KEY = 'user_theme';
  */
 @Injectable({ providedIn: 'root' })
 export class ThemeService {
+  private platformId = inject(PLATFORM_ID);
   /** Reactive theme state — drives all UI theming. */
   readonly currentTheme = signal<Theme>(this.getInitialTheme());
 
@@ -25,8 +27,10 @@ export class ThemeService {
     // Automatically apply the theme to the DOM whenever the signal changes.
     effect(() => {
       const theme = this.currentTheme();
-      document.documentElement.setAttribute('data-theme', theme);
-      localStorage.setItem(STORAGE_KEY, theme);
+      if (isPlatformBrowser(this.platformId)) {
+        document.documentElement.setAttribute('data-theme', theme);
+        localStorage.setItem(STORAGE_KEY, theme);
+      }
     });
   }
 
@@ -44,6 +48,7 @@ export class ThemeService {
 
   /** Reads the persisted preference, falling back to 'dark'. */
   private getInitialTheme(): Theme {
+    if (!isPlatformBrowser(this.platformId)) return 'dark';
     try {
       const stored = localStorage.getItem(STORAGE_KEY);
       if (stored === 'cream' || stored === 'dark') {

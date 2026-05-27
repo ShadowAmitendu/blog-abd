@@ -1,6 +1,7 @@
-import { Component, inject, OnInit, signal } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, inject, OnInit, signal, PLATFORM_ID, OnDestroy } from '@angular/core';
+import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { debounceTime, filter } from 'rxjs/operators';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../core/services/auth.service';
 import { BlogFacade } from '../../core/services/blog-facade.service';
@@ -15,9 +16,13 @@ import { marked } from 'marked';
 import katex from 'katex';
 import Quill from 'quill';
 import { Page } from '../../shared/components/page/page';
+import DOMPurify from 'dompurify';
+import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 
-// Make katex globally available for Quill formula module
-(window as any).katex = katex;
+// Make katex globally available for Quill formula module (browser only)
+if (typeof window !== 'undefined') {
+  (window as any).katex = katex;
+}
 
 @Component({
   selector: 'app-post-editor',
@@ -48,7 +53,7 @@ import { Page } from '../../shared/components/page/page';
  * Determines create vs. update mode based on the presence of a
  * route parameter.
  */
-export class PostEditor implements OnInit {
+export class PostEditor implements OnInit, OnDestroy {
   isEditing = false;
   postId: string | null = null;
   isLoading = signal(false);
@@ -62,6 +67,14 @@ export class PostEditor implements OnInit {
   guestCanPost = signal(true);
   isVerified = signal(true);
   showPreview = signal(false);
+
+  private sanitizer = inject(DomSanitizer);
+  
+  // Auto-save signals
+  lastAutoSaveTime = signal<Date | null>(null);
+  hasUnsavedDraft = signal(false);
+  private autoSaveSubscription: any;
+  private readonly AUTOSAVE_KEY = 'blog_editor_draft';
   tagColorOptions = [
     { label: 'Amber (Default)', value: 'border-amber-400/40 text-amber-200 bg-amber-500/10' },
     { label: 'Emerald (Green)', value: 'border-emerald-400/40 text-emerald-200 bg-emerald-500/10' },
@@ -112,6 +125,8 @@ export class PostEditor implements OnInit {
   private blogService = inject(BlogFacade);
   private imageCompression = inject(ImageCompressionService);
   private auth = inject(AuthService);
+  private platformId = inject(PLATFORM_ID);
+  
   formatDateForInput(d: Date): string {
     const year = d.getFullYear();
     const month = String(d.getMonth() + 1).padStart(2, '0');
@@ -119,6 +134,20 @@ export class PostEditor implements OnInit {
     const hours = String(d.getHours()).padStart(2, '0');
     const minutes = String(d.getMinutes()).padStart(2, '0');
     return `${year}-${month}-${day}T${hours}:${minutes}`;
+  }
+
+  /** Returns the editor body HTML sanitized via DOMPurify for safe preview. */
+  get sanitizedPreviewBody(): SafeHtml {
+    const rawHtml = this.postForm.get('body')?.value || '';
+    if (typeof window === 'undefined') {
+      return this.sanitizer.bypassSecurityTrustHtml(rawHtml);
+    }
+    const clean = DOMPurify.sanitize(rawHtml, {
+      ADD_TAGS: ['iframe'],
+      ADD_ATTR: ['allow', 'allowfullscreen', 'frameborder', 'scrolling', 'class', 'style', 'data-value', 'target'],
+      ALLOWED_URI_REGEXP: /^(?:(?:https?|mailto|tel):|[^a-z]|[a-z+.\-]+(?:[^a-z+.\-:]|$))/i,
+    });
+    return this.sanitizer.bypassSecurityTrustHtml(clean);
   }
 
   postForm = this.fb.group({
@@ -186,6 +215,88 @@ export class PostEditor implements OnInit {
         this.loadPreviewFont();
       }
       this.isLoading.set(false);
+    } else {
+      // New Post Mode - Check for LocalStorage Draft
+      this.checkLocalDraft();
+    }
+    
+    // Setup Auto-save subscription
+    this.setupAutoSave();
+  }
+
+  /**
+   * Subscribes to form changes and auto-saves to localStorage after 3 seconds of inactivity.
+   */
+  private setupAutoSave() {
+    if (!isPlatformBrowser(this.platformId) || this.isEditing) return; // Only auto-save new posts
+    
+    this.autoSaveSubscription = this.postForm.valueChanges
+      .pipe(
+        filter(() => this.postForm.dirty),
+        debounceTime(3000)
+      )
+      .subscribe((val) => {
+        const draft = { ...val, timestamp: new Date().toISOString() };
+        localStorage.setItem(this.AUTOSAVE_KEY, JSON.stringify(draft));
+        this.lastAutoSaveTime.set(new Date());
+      });
+  }
+
+  /**
+   * Checks if an unsaved draft exists in localStorage and prompts the user to restore.
+   */
+  private checkLocalDraft() {
+    if (!isPlatformBrowser(this.platformId)) return;
+    const draftJson = localStorage.getItem(this.AUTOSAVE_KEY);
+    if (!draftJson) return;
+
+    try {
+      const draft = JSON.parse(draftJson);
+      if (draft && draft.title) {
+        this.hasUnsavedDraft.set(true);
+      }
+    } catch {
+      localStorage.removeItem(this.AUTOSAVE_KEY);
+    }
+  }
+
+  /** Restores the draft from localStorage into the form. */
+  restoreLocalDraft() {
+    if (!isPlatformBrowser(this.platformId)) return;
+    const draftJson = localStorage.getItem(this.AUTOSAVE_KEY);
+    if (draftJson) {
+      try {
+        const draft = JSON.parse(draftJson);
+        this.postForm.patchValue({
+          title: draft.title,
+          slug: draft.slug,
+          tag: draft.tag,
+          tagClass: draft.tagClass,
+          titleFont: draft.titleFont,
+          authorName: draft.authorName,
+          excerpt: draft.excerpt,
+          body: draft.body,
+          isPublished: draft.isPublished ?? true,
+          date: draft.date || this.formatDateForInput(new Date()),
+        });
+        this.postForm.markAsDirty();
+        this.hasUnsavedDraft.set(false);
+      } catch (e) {
+        console.error('Failed to parse draft', e);
+      }
+    }
+  }
+
+  /** Discards the local draft. */
+  discardLocalDraft() {
+    if (!isPlatformBrowser(this.platformId)) return;
+    localStorage.removeItem(this.AUTOSAVE_KEY);
+    this.hasUnsavedDraft.set(false);
+  }
+
+  ngOnDestroy() {
+    if (this.autoSaveSubscription) {
+      this.autoSaveSubscription.unsubscribe();
     }
   }
 
@@ -245,10 +356,17 @@ export class PostEditor implements OnInit {
 
     const toolbar = editor.getModule('toolbar') as any;
     toolbar.addHandler('image', () => this.quillImageHandler());
+
+    // Hook into native drop and paste events
+    if (isPlatformBrowser(this.platformId)) {
+      editor.root.addEventListener('drop', (e) => this.handleImageDropAndPaste(e, false), false);
+      editor.root.addEventListener('paste', (e) => this.handleImageDropAndPaste(e, true), false);
+    }
   }
 
   async onFileSelected(event: any) {
-    const file = event.target.files[0];
+    const target = event.target as HTMLInputElement;
+    const file = target?.files?.[0];
     if (file) {
       this.selectedFile = file;
       this.previewImageUrl.set(URL.createObjectURL(file));
@@ -304,6 +422,11 @@ export class PostEditor implements OnInit {
         await this.blogService.updatePost(this.postId, postData);
       } else {
         await this.blogService.createPost(postData);
+        // Clear draft on successful creation
+        if (isPlatformBrowser(this.platformId)) {
+          localStorage.removeItem(this.AUTOSAVE_KEY);
+          this.lastAutoSaveTime.set(null);
+        }
       }
 
       this.isSaving.set(false);
@@ -330,11 +453,6 @@ export class PostEditor implements OnInit {
     }
   }
 
-  /**
-   * Custom Quill image handler:
-   * Opens a file picker, compresses the selected image to 40-60KB,
-   * and inserts the compressed base64 data URI into the editor.
-   */
   private quillImageHandler() {
     const input = document.createElement('input');
     input.setAttribute('type', 'file');
@@ -343,110 +461,72 @@ export class PostEditor implements OnInit {
 
     input.onchange = async () => {
       const file = input.files?.[0];
-      if (!file || !this.quillInstance) return;
-
-      try {
-        const compressedDataUrl = await this.compressToTargetRange(
-          file,
-          40, // minKB
-          60, // maxKB
-        );
-
-        const range = this.quillInstance.getSelection(true);
-        this.quillInstance.insertEmbed(range.index, 'image', compressedDataUrl);
-        this.quillInstance.setSelection(range.index + 1, 0);
-      } catch (err) {
-        console.error('Body image compression failed:', err);
-        this.errorMessage.set('Image compression failed. Please try a smaller image.');
+      if (file) {
+        await this.uploadAndInsertImage(file);
       }
     };
   }
 
   /**
-   * Compresses an image file to fit within a target KB range.
-   *
-   * Uses an iterative approach:
-   * 1. Start at quality 0.8 and reduce quality by 0.05 per pass
-   * 2. If quality drops below 0.2, start reducing dimensions by 15%
-   * 3. Returns a base64 data URL of the compressed JPEG
-   *
-   * @param file   Raw image file
-   * @param minKB  Minimum acceptable size (40KB)
-   * @param maxKB  Maximum acceptable size (60KB)
+   * Handles native drag-and-drop or paste events inside the Quill editor to intercept images.
    */
-  private compressToTargetRange(file: File, minKB: number, maxKB: number): Promise<string> {
-    return new Promise((resolve, reject) => {
-      const img = new Image();
-      const url = URL.createObjectURL(file);
-
-      img.onload = () => {
-        URL.revokeObjectURL(url);
-
-        const canvas = document.createElement('canvas');
-        const ctx = canvas.getContext('2d');
-        if (!ctx) {
-          reject('Canvas context unavailable');
-          return;
-        }
-
-        // Start with reasonable max dimensions for body images
-        const MAX_DIM = 1200;
-        let width = img.width;
-        let height = img.height;
-
-        if (width > MAX_DIM || height > MAX_DIM) {
-          const ratio = Math.min(MAX_DIM / width, MAX_DIM / height);
-          width = Math.round(width * ratio);
-          height = Math.round(height * ratio);
-        }
-
-        canvas.width = width;
-        canvas.height = height;
-        ctx.drawImage(img, 0, 0, width, height);
-
-        const targetMax = maxKB * 1024;
-        const targetMin = minKB * 1024;
-        let quality = 0.8;
-        let dataUrl = canvas.toDataURL('image/jpeg', quality);
-        let size = this.dataUrlToBytes(dataUrl);
-        let attempts = 0;
-
-        // Iteratively reduce until within range or max attempts
-        while (size > targetMax && attempts < 15) {
-          attempts++;
-
-          if (quality > 0.2) {
-            quality -= 0.05;
-          } else {
-            // Reduce canvas dimensions by 15%
-            width = Math.round(width * 0.85);
-            height = Math.round(height * 0.85);
-            canvas.width = width;
-            canvas.height = height;
-            ctx.drawImage(img, 0, 0, width, height);
+  private async handleImageDropAndPaste(e: DragEvent | ClipboardEvent, isPaste: boolean) {
+    let file: File | null = null;
+    
+    if (isPaste) {
+      const clipboardEvent = e as ClipboardEvent;
+      if (clipboardEvent.clipboardData?.items) {
+        for (let i = 0; i < clipboardEvent.clipboardData.items.length; i++) {
+          if (clipboardEvent.clipboardData.items[i].type.indexOf('image') !== -1) {
+            file = clipboardEvent.clipboardData.items[i].getAsFile();
+            break;
           }
-
-          dataUrl = canvas.toDataURL('image/jpeg', quality);
-          size = this.dataUrlToBytes(dataUrl);
         }
+      }
+    } else {
+      const dragEvent = e as DragEvent;
+      if (dragEvent.dataTransfer?.files?.length) {
+        for (let i = 0; i < dragEvent.dataTransfer.files.length; i++) {
+          if (dragEvent.dataTransfer.files[i].type.indexOf('image') !== -1) {
+            file = dragEvent.dataTransfer.files[i];
+            break;
+          }
+        }
+      }
+    }
 
-        // If the file is naturally smaller than minKB, that's fine —
-        // we only enforce the max. Don't upscale quality.
-        const finalKB = (size / 1024).toFixed(1);
-        console.log(
-          `Body image compressed: ${(file.size / 1024).toFixed(1)}KB → ${finalKB}KB ` +
-            `(quality: ${quality.toFixed(2)}, ${width}×${height})`,
-        );
+    if (file) {
+      e.preventDefault();
+      e.stopPropagation();
+      await this.uploadAndInsertImage(file);
+    }
+  }
 
-        resolve(dataUrl);
-      };
+  /**
+   * Uploads the intercepted image to Appwrite Storage and inserts the URL into Quill.
+   */
+  private async uploadAndInsertImage(file: File) {
+    if (!this.quillInstance) return;
 
-      img.onerror = () => {
-        URL.revokeObjectURL(url);
-        reject('Failed to load image');
-      };
-      img.src = url;
-    });
+    // Save current cursor position
+    const range = this.quillInstance.getSelection(true);
+    
+    try {
+      this.isSaving.set(true); // Shows full-screen spinner to prevent editing while uploading
+      
+      const imageUrl = await this.blogService.uploadImage(file, {
+        filenameHint: this.postForm.get('title')?.value || 'post-body-image',
+        maxSizeKB: 300, // In-body images should be optimized
+      });
+      
+      this.quillInstance.insertEmbed(range.index, 'image', imageUrl);
+      this.quillInstance.setSelection(range.index + 1, 0);
+    } catch (err: any) {
+      console.error('Body image upload failed:', err);
+      this.errorMessage.set(err.message || 'Image upload failed. Please try again.');
+    } finally {
+      this.isSaving.set(false);
+    }
   }
 
   /** Estimates the decoded byte size of a base64 data URL. */

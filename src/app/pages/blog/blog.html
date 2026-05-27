@@ -86,7 +86,9 @@
                 <img
                   [alt]="post.title"
                   [src]="post.coverImage"
-                  class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                  loading="lazy"
+                  [style.view-transition-name]="'cover-' + post.slug"
+                  class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300 rounded-lg"
                 />
               </div>
             }
@@ -95,6 +97,7 @@
             <div class="flex-1 min-w-0">
               <!-- Title -->
               <h2
+                [style.view-transition-name]="'title-' + post.slug"
                 class="font-serif text-xl sm:text-2xl text-ink group-hover:text-primary transition-colors leading-snug line-clamp-1"
               >
                 {{ post.title }}

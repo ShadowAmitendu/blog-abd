@@ -441,3 +441,24 @@ quill-editor {
   background: linear-gradient(to right, transparent, white);
   box-shadow: 0 0 10px white, 0 0 5px white;
 }
+
+/* ─── View Transitions Custom Easing ────────────────────────────── */
+::view-transition-old(*),
+::view-transition-new(*) {
+  animation-duration: 500ms;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 300ms;
+  animation-timing-function: ease-in-out;
+}
+
+@keyframes fade-in-delayed {
+  0% { opacity: 0; transform: translateY(8px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+.animate-fade-in-delayed {
+  animation: fade-in-delayed 0.4s cubic-bezier(0.2, 0, 0, 1) 0.5s both;
+}

@@ -1,4 +1,4 @@
-import { CommonModule } from '@angular/common';
+import { CommonModule, isPlatformBrowser } from '@angular/common';
 import {
   AfterViewInit,
   Component,
@@ -8,7 +8,9 @@ import {
   Input,
   OnDestroy,
   OnInit,
+  ViewChild,
   signal,
+  PLATFORM_ID,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import hljs from 'highlight.js/lib/core';
@@ -59,13 +61,16 @@ hljs.registerLanguage('go', go);
  * Content is projected via `<ng-content>` — the component wraps the
  * body HTML produced by the Quill WYSIWYG editor.
  */
+import { TocComponent } from '../toc/toc.component';
+
 @Component({
   selector: 'app-page',
-  imports: [CommonModule, RouterLink, AudioReader],
+  imports: [CommonModule, RouterLink, AudioReader, TocComponent],
   templateUrl: './page.html',
   styleUrl: './page.css',
 })
 export class Page implements OnInit, AfterViewInit, OnDestroy {
+  @Input() slug = '';
   @Input() title = '';
   @Input() subtitle = '';
   @Input() tag = '';
@@ -79,6 +84,7 @@ export class Page implements OnInit, AfterViewInit, OnDestroy {
   @Input() coverImage?: string =
     'https://images.unsplash.com/photo-1550439062-609e1531270e?q=80&w=2000&auto=format&fit=crop';
   @Input() viewCount = 0;
+  @Input() showToc = false;
   titleFontFamily = '';
   linkCopied = signal(false);
 
@@ -88,11 +94,20 @@ export class Page implements OnInit, AfterViewInit, OnDestroy {
   /** Whether to show the floating scroll-to-top button. */
   showScrollTop = signal(false);
 
+  /** Whether to show the floating TOC on the right. */
+  floatingTocVisible = signal(false);
+  floatingTocMinimized = signal(false);
+  @ViewChild('inlineToc') inlineToc?: ElementRef;
+
+  /** Image lightbox state. */
+  lightboxImageSrc = signal<string | null>(null);
+
   private el = inject(ElementRef);
+  private platformId = inject(PLATFORM_ID);
   private observer?: MutationObserver;
 
   ngOnInit() {
-    if (this.titleFont) {
+    if (this.titleFont && isPlatformBrowser(this.platformId)) {
       this.titleFontFamily = `'${this.titleFont}', serif`;
       const existingLink = document.querySelector(`link[data-font="${this.titleFont}"]`);
       if (!existingLink) {
@@ -106,6 +121,8 @@ export class Page implements OnInit, AfterViewInit, OnDestroy {
   }
 
   ngAfterViewInit() {
+    if (!isPlatformBrowser(this.platformId)) return;
+
     this.processContent();
     
     this.observer = new MutationObserver((mutations) => {
@@ -150,6 +167,26 @@ export class Page implements OnInit, AfterViewInit, OnDestroy {
       totalHeight > 0 ? Math.min((scrollPos / totalHeight) * 100, 100) : 0,
     );
     this.showScrollTop.set(scrollPos > 400);
+
+    // Show floating TOC when inline TOC scrolls completely out of view upwards
+    if (this.inlineToc?.nativeElement) {
+      const rect = this.inlineToc.nativeElement.getBoundingClientRect();
+      this.floatingTocVisible.set(rect.bottom < 100); // Trigger slightly before it fully leaves or exactly when it does
+    }
+  }
+
+  toggleFloatingToc(): void {
+    this.floatingTocMinimized.update(v => !v);
+  }
+
+  openLightbox(src: string): void {
+    this.lightboxImageSrc.set(src);
+    document.body.style.overflow = 'hidden';
+  }
+
+  closeLightbox(): void {
+    this.lightboxImageSrc.set(null);
+    document.body.style.overflow = '';
   }
 
   /** Smooth-scroll to the top of the page. */
@@ -158,7 +195,10 @@ export class Page implements OnInit, AfterViewInit, OnDestroy {
   }
 
   currentUrl(): string {
-    return encodeURIComponent(window.location.href);
+    if (isPlatformBrowser(this.platformId)) {
+      return encodeURIComponent(window.location.href);
+    }
+    return '';
   }
 
   encodeText(text: string): string {
@@ -166,22 +206,26 @@ export class Page implements OnInit, AfterViewInit, OnDestroy {
   }
 
   copyLink() {
-    navigator.clipboard.writeText(window.location.href);
-    this.linkCopied.set(true);
-    setTimeout(() => this.linkCopied.set(false), 2000);
+    if (isPlatformBrowser(this.platformId)) {
+      navigator.clipboard.writeText(window.location.href);
+      this.linkCopied.set(true);
+      setTimeout(() => this.linkCopied.set(false), 2000);
+    }
   }
 
   canNativeShare(): boolean {
-    return !!navigator.share;
+    return isPlatformBrowser(this.platformId) && !!navigator.share;
   }
 
   nativeShare() {
-    navigator
-      .share({
-        title: this.title,
-        url: window.location.href,
-      })
-      .catch(() => {});
+    if (isPlatformBrowser(this.platformId) && navigator.share) {
+      navigator
+        .share({
+          title: this.title,
+          url: window.location.href,
+        })
+        .catch(() => {});
+    }
   }
 
   /**
@@ -220,6 +264,28 @@ export class Page implements OnInit, AfterViewInit, OnDestroy {
       });
 
       pre.appendChild(btn);
+    });
+
+    // ── Image Protection & Lightbox ──
+    const images = container.querySelectorAll('.blog-content img, .blog-body img');
+    images.forEach((img: Element) => {
+      const imgEl = img as HTMLImageElement;
+      if (imgEl.dataset['lightboxReady']) return;
+      imgEl.dataset['lightboxReady'] = 'true';
+
+      // Prevent right-click download
+      imgEl.addEventListener('contextmenu', (e) => e.preventDefault());
+      // Prevent drag-to-save
+      imgEl.setAttribute('draggable', 'false');
+      imgEl.style.userSelect = 'none';
+      imgEl.style.webkitUserSelect = 'none';
+      // Clickable cursor
+      imgEl.style.cursor = 'zoom-in';
+
+      // Open lightbox on click
+      imgEl.addEventListener('click', () => {
+        this.openLightbox(imgEl.src);
+      });
     });
 
     // ── Formula Rendering ──

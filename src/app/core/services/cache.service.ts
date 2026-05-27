@@ -1,4 +1,5 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject, PLATFORM_ID } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
 
 /**
  * Wrapper around a cached value with metadata for staleness checks.
@@ -33,6 +34,7 @@ const CACHE_VERSION = 1;
 export class CacheService {
   /** Namespace prefix for all cache keys. */
   private readonly PREFIX = 'blog_cache_';
+  private platformId = inject(PLATFORM_ID);
 
   /**
    * Stores a value in `localStorage` under the given key.
@@ -47,7 +49,9 @@ export class CacheService {
         timestamp: Date.now(),
         version: CACHE_VERSION,
       };
-      localStorage.setItem(this.PREFIX + key, JSON.stringify(entry));
+      if (isPlatformBrowser(this.platformId)) {
+        localStorage.setItem(this.PREFIX + key, JSON.stringify(entry));
+      }
     } catch (e) {
       // localStorage full or unavailable — fail silently
       console.warn('Cache write failed for key:', key, e);
@@ -63,6 +67,8 @@ export class CacheService {
    * @returns      The cached data, or `null` if missing / expired / corrupt.
    */
   get<T>(key: string, ttlMs: number = 30 * 60 * 1000): T | null {
+    if (!isPlatformBrowser(this.platformId)) return null;
+
     try {
       const raw = localStorage.getItem(this.PREFIX + key);
       if (!raw) return null;
@@ -100,7 +106,9 @@ export class CacheService {
    * Removes a single cache entry.
    */
   remove(key: string): void {
-    localStorage.removeItem(this.PREFIX + key);
+    if (isPlatformBrowser(this.platformId)) {
+      localStorage.removeItem(this.PREFIX + key);
+    }
   }
 
   /**
@@ -108,6 +116,8 @@ export class CacheService {
    * Does not touch other `localStorage` items (auth, etc.).
    */
   clearAll(): void {
+    if (!isPlatformBrowser(this.platformId)) return;
+    
     const keysToRemove: string[] = [];
     for (let i = 0; i < localStorage.length; i++) {
       const k = localStorage.key(i);

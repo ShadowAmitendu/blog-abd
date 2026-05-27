@@ -69,6 +69,12 @@
           Fill required fields to publish
         </p>
       }
+      @if (lastAutoSaveTime()) {
+        <p class="text-[10px] text-stone-500 mt-3 text-center uppercase tracking-widest font-bold flex items-center justify-center gap-1">
+          <span class="material-symbols-outlined text-xs!">cloud_done</span>
+          Draft auto-saved locally
+        </p>
+      }
     </div>
   </aside>
 
@@ -83,6 +89,26 @@
           Publish your thoughts to the world.
         </p>
       </div>
+
+      @if (hasUnsavedDraft()) {
+        <div class="mb-6 bg-amber-500/10 border border-amber-500/20 rounded-lg p-4 flex flex-col sm:flex-row sm:items-center gap-4">
+          <div class="flex items-center gap-3 flex-1">
+            <span class="material-symbols-outlined text-2xl! text-amber-400 shrink-0">restore_page</span>
+            <div>
+              <h3 class="text-sm font-bold text-amber-400 tracking-widest uppercase mb-1">
+                Unsaved Draft Found
+              </h3>
+              <p class="text-xs sm:text-sm text-stone-300">
+                You have an unsaved draft from your last session. Would you like to restore it?
+              </p>
+            </div>
+          </div>
+          <div class="flex items-center gap-2 sm:shrink-0">
+            <button (click)="restoreLocalDraft()" class="px-4 py-2 bg-amber-500 hover:bg-amber-400 text-stone-950 text-xs font-bold uppercase tracking-wider rounded transition-colors" type="button">Restore</button>
+            <button (click)="discardLocalDraft()" class="px-4 py-2 border border-stone-600 hover:border-stone-400 text-stone-300 text-xs font-bold uppercase tracking-wider rounded transition-colors" type="button">Discard</button>
+          </div>
+        </div>
+      }
 
       @if (isLoading()) {
         <div class="animate-pulse flex items-center space-x-2 text-stone-400 py-6">
@@ -397,6 +423,12 @@
       Fill required fields
     </p>
   }
+  @if (lastAutoSaveTime() && postForm.valid) {
+    <p class="text-[10px] text-stone-500 mt-1.5 text-center uppercase tracking-widest font-bold flex items-center justify-center gap-1">
+      <span class="material-symbols-outlined text-[10px]!">cloud_done</span>
+      Draft auto-saved
+    </p>
+  }
 </div>
 
 <!-- FULL SCREEN LIVE PREVIEW MODAL -->
@@ -429,7 +461,7 @@
         [title]="postForm.get('title')?.value || 'Untitled Post'"
         [viewCount]="0"
       >
-        <div class="article-content ql-editor font-inter blog-body" [innerHTML]="postForm.get('body')?.value"></div>
+        <div class="article-content ql-editor font-inter blog-body" [innerHTML]="sanitizedPreviewBody"></div>
       </app-page>
     </div>
   </div>

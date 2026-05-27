@@ -9,7 +9,7 @@
   @if (coverImage) {
     <div class="relative w-full min-h-[70vh] sm:min-h-[80vh] flex flex-col justify-end">
       <!-- Cover Image -->
-      <img alt="Cover" class="absolute inset-0 w-full h-full object-cover" [src]="coverImage" />
+      <img alt="Cover" class="absolute inset-0 w-full h-full object-cover select-none" [src]="coverImage" loading="lazy" [style.view-transition-name]="slug ? 'cover-' + slug : null" draggable="false" (contextmenu)="$event.preventDefault()" (dragstart)="$event.preventDefault()" style="-webkit-user-select: none; user-select: none; -webkit-touch-callout: none;" />
 
       <!-- Gradient Overlay -->
       <div
@@ -21,7 +21,7 @@
         @if (tag) {
           <span
             [ngClass]="tagClass || 'border-primary/40 text-primary bg-primary-soft'"
-            class="inline-block rounded-full border px-4 py-1.5 text-xs font-bold uppercase tracking-[0.2em] font-sans backdrop-blur-md shadow-sm"
+            class="inline-block rounded-full border px-4 py-1.5 text-xs font-bold uppercase tracking-[0.2em] font-sans backdrop-blur-md shadow-sm animate-fade-in-delayed"
           >
             {{ tag }}
           </span>
@@ -29,18 +29,19 @@
 
         <h1
           [style.font-family]="titleFontFamily || null"
-          class="font-serif text-[36px] sm:text-[52px] lg:text-[68px] font-bold text-white leading-[1.08] tracking-tight drop-shadow-lg"
+          [style.view-transition-name]="slug ? 'title-' + slug : null"
+          class="font-serif text-[36px] sm:text-[52px] lg:text-[68px] font-bold text-primary-active leading-[1.08] tracking-tight drop-shadow-xl animate-fade-in-delayed"
         >
           {{ title }}
         </h1>
 
         @if (subtitle) {
-          <p class="text-base sm:text-lg text-body/90 leading-relaxed font-sans max-w-2xl">
+          <p class="text-base sm:text-lg text-body/90 leading-relaxed font-sans max-w-2xl animate-fade-in-delayed">
             {{ subtitle }}
           </p>
         }
 
-        <div class="flex items-center flex-wrap gap-x-4 gap-y-2 pt-2">
+        <div class="flex items-center flex-wrap gap-x-4 gap-y-2 pt-2 animate-fade-in-delayed">
           @if (date) {
             <span
               class="text-sm uppercase tracking-[0.15em] text-body font-sans font-bold whitespace-nowrap"
@@ -76,7 +77,7 @@
         @if (tag) {
           <span
             [ngClass]="tagClass || 'border-primary/40 text-primary bg-primary-soft'"
-            class="inline-block rounded-full border px-4 py-1.5 text-xs font-bold uppercase tracking-[0.2em] font-sans"
+            class="inline-block rounded-full border px-4 py-1.5 text-xs font-bold uppercase tracking-[0.2em] font-sans animate-fade-in-delayed"
           >
             {{ tag }}
           </span>
@@ -84,18 +85,19 @@
 
         <h1
           [style.font-family]="titleFontFamily || null"
-          class="font-serif text-[36px] sm:text-[52px] lg:text-[68px] font-bold text-transparent bg-clip-text bg-linear-to-br from-ink via-primary to-primary-active leading-[1.08] tracking-tight"
+          [style.view-transition-name]="slug ? 'title-' + slug : null"
+          class="font-serif text-[36px] sm:text-[52px] lg:text-[68px] font-bold text-transparent bg-clip-text bg-linear-to-br from-ink via-primary to-primary-active leading-[1.08] tracking-tight animate-fade-in-delayed"
         >
           {{ title }}
         </h1>
 
         @if (subtitle) {
-          <p class="text-base sm:text-lg text-muted leading-relaxed font-sans max-w-2xl">
+          <p class="text-base sm:text-lg text-muted leading-relaxed font-sans max-w-2xl animate-fade-in-delayed">
             {{ subtitle }}
           </p>
         }
 
-        <div class="flex items-center flex-wrap gap-x-4 gap-y-2 pt-2">
+        <div class="flex items-center flex-wrap gap-x-4 gap-y-2 pt-2 animate-fade-in-delayed">
           @if (date) {
             <span
               class="text-sm uppercase tracking-[0.15em] text-muted font-sans font-bold whitespace-nowrap"
@@ -166,6 +168,37 @@
       [readTime]="readTime"
     ></app-audio-reader>
   </div>
+
+  <!-- ========== FLOATING TOC SIDEBAR (Desktop, Collapsible) ========== -->
+  @if (showToc && floatingTocVisible()) {
+    <!-- Minimized pill -->
+    @if (floatingTocMinimized()) {
+      <button
+        (click)="toggleFloatingToc()"
+        class="hidden lg:flex fixed right-6 top-1/2 -translate-y-1/2 z-40 items-center gap-2 px-3 py-2.5 rounded-full bg-surface-card border border-hairline shadow-lg backdrop-blur-md text-muted hover:text-primary hover:border-primary/40 transition-all duration-300 animate-fade-in"
+        title="Expand Table of Contents"
+      >
+        <span class="material-symbols-outlined text-lg!">toc</span>
+      </button>
+    } @else {
+      <!-- Expanded ToC -->
+      <div 
+        class="hidden lg:block fixed right-6 top-1/2 -translate-y-1/2 w-64 z-40 transition-all duration-500 animate-fade-in"
+      >
+        <div class="relative p-5 rounded-2xl bg-surface-card border border-hairline shadow-lg backdrop-blur-md max-h-[80vh] overflow-y-auto custom-scrollbar">
+          <!-- Minimize button -->
+          <button
+            (click)="toggleFloatingToc()"
+            class="absolute top-3 right-3 w-7 h-7 flex items-center justify-center rounded-lg text-muted hover:text-primary hover:bg-primary/10 transition-all z-10"
+            title="Minimize"
+          >
+            <span class="material-symbols-outlined text-base!">close</span>
+          </button>
+          <app-toc contentSelector=".blog-content"></app-toc>
+        </div>
+      </div>
+    }
+  }
 
   <!-- ========== FLOATING SHARE SIDEBAR (Desktop) ========== -->
   <div class="hidden lg:flex fixed left-6 top-1/2 -translate-y-1/2 flex-col gap-3 z-40">
@@ -247,11 +280,20 @@
     </button>
   </div>
 
-  <!-- ========== BODY CONTENT ========== -->
-  <div
-    class="max-w-3xl mx-auto px-6 lg:px-8 pb-12 pt-2 sm:pb-16 sm:pt-4 text-body leading-[1.9] text-[1.1rem] sm:text-[1.15rem] font-sans blog-content first-letter-drop"
-  >
-    <ng-content></ng-content>
+  <!-- ========== BODY CONTENT AND TOC ========== -->
+  <div class="max-w-3xl mx-auto px-6 lg:px-8 pb-12 pt-2 sm:pb-16 sm:pt-4">
+    
+    <!-- INLINE TOC -->
+    @if (showToc) {
+      <div #inlineToc class="mb-10 p-6 rounded-2xl bg-surface-card border border-hairline shadow-sm">
+        <app-toc contentSelector=".blog-content"></app-toc>
+      </div>
+    }
+
+    <!-- MAIN ARTICLE COLUMN -->
+    <div class="w-full text-body leading-[1.9] text-[1.1rem] sm:text-[1.15rem] font-sans blog-content first-letter-drop">
+      <ng-content></ng-content>
+    </div>
   </div>
 
   <!-- ========== BOTTOM SHARE BAR ========== -->
@@ -337,4 +379,34 @@
   >
     <span class="material-symbols-outlined text-2xl!">arrow_upward</span>
   </button>
+}
+
+<!-- ========== IMAGE LIGHTBOX OVERLAY ========== -->
+@if (lightboxImageSrc()) {
+  <div
+    class="fixed inset-0 z-[200] flex items-center justify-center bg-black/90 backdrop-blur-sm animate-fade-in cursor-zoom-out"
+    (click)="closeLightbox()"
+    (contextmenu)="$event.preventDefault()"
+  >
+    <!-- Close button -->
+    <button
+      class="absolute top-5 right-5 w-11 h-11 rounded-full bg-white/10 border border-white/20 flex items-center justify-center text-white hover:bg-white/20 transition-all z-10"
+      (click)="closeLightbox()"
+      aria-label="Close"
+    >
+      <span class="material-symbols-outlined text-2xl!">close</span>
+    </button>
+
+    <!-- Protected image -->
+    <img
+      [src]="lightboxImageSrc()"
+      alt="Enlarged view"
+      class="max-w-[90vw] max-h-[90vh] object-contain rounded-lg shadow-2xl select-none pointer-events-auto cursor-default"
+      draggable="false"
+      (click)="$event.stopPropagation()"
+      (contextmenu)="$event.preventDefault()"
+      (dragstart)="$event.preventDefault()"
+      style="-webkit-user-select: none; user-select: none; -webkit-touch-callout: none;"
+    />
+  </div>
 }
