@@ -24,6 +24,16 @@ export class PostMapper {
   mapToPost(doc: Record<string, any>, authors: IAuthor[] = []): IBlogPost {
     const author = authors.find((a) => a.name === doc['authorName']);
 
+    const isPublished = doc['isPublished'] ?? true;
+    const rawDate = doc['date'];
+    const dateObj = rawDate ? new Date(rawDate) : new Date();
+    const isFuture = dateObj > new Date();
+
+    let status: 'draft' | 'published' | 'scheduled' = 'draft';
+    if (isPublished) {
+      status = isFuture ? 'scheduled' : 'published';
+    }
+
     return {
       $id: doc['$id'],
       slug: doc['slug'],
@@ -39,7 +49,9 @@ export class PostMapper {
       authorAvatar: author ? author.avatar : '/images/amitendu.jpg',
       coverImage: doc['coverImage'] || DEFAULT_COVER_IMAGE,
       titleFont: doc['titleFont'] || '',
-      isPublished: doc['isPublished'] ?? true,
+      isPublished,
+      status,
+      rawDate: doc['date'],
     };
   }
 

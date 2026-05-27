@@ -1,5 +1,6 @@
-import { Component, ElementRef, inject, OnDestroy, OnInit, Renderer2, signal } from '@angular/core';
+import { Component, ElementRef, inject, OnDestroy, OnInit, Renderer2, signal, effect } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { ThemeService } from '../../../core/services/theme.service';
 
 @Component({
   selector: 'app-giscus',
@@ -10,13 +11,13 @@ import { CommonModule } from '@angular/common';
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
         <div class="flex items-center gap-4">
           <div
-            class="flex items-center justify-center w-10 h-10 rounded-xl bg-amber-400/5 border border-amber-400/20 text-amber-400"
+            class="flex items-center justify-center w-10 h-10 rounded-xl bg-primary/5 border border-primary/20 text-primary"
           >
             <span class="material-symbols-outlined !text-2xl">chat</span>
           </div>
           <div>
-            <h3 class="text-lg font-serif font-bold text-stone-100">Discussion</h3>
-            <p class="text-[9px] text-stone-500 uppercase tracking-[0.2em] font-bold">
+            <h3 class="text-lg font-serif font-bold text-ink">Discussion</h3>
+            <p class="text-[9px] text-muted-soft uppercase tracking-[0.2em] font-bold">
               Community Thoughts
             </p>
           </div>
@@ -25,7 +26,7 @@ import { CommonModule } from '@angular/common';
         <button
           (click)="refreshComments()"
           [disabled]="cooldown() > 0"
-          class="group relative overflow-hidden flex items-center gap-2.5 px-4 py-2 rounded-lg border border-stone-800 bg-stone-900/40 text-stone-400 transition-all hover:border-amber-400/40 hover:text-amber-400 disabled:opacity-50 disabled:cursor-not-allowed"
+          class="group relative overflow-hidden flex items-center gap-2.5 px-4 py-2 rounded-lg border border-hairline bg-surface-card text-muted transition-all hover:border-primary/40 hover:text-primary disabled:opacity-50 disabled:cursor-not-allowed"
         >
           <span
             class="material-symbols-outlined !text-sm transition-transform group-hover:rotate-180 duration-700"
@@ -37,7 +38,7 @@ import { CommonModule } from '@angular/common';
           </span>
           @if (cooldown() > 0) {
             <div
-              class="absolute bottom-0 left-0 h-[1.5px] bg-amber-400/40 transition-all duration-1000 ease-linear"
+              class="absolute bottom-0 left-0 h-[1.5px] bg-primary/40 transition-all duration-1000 ease-linear"
               [style.width.%]="(cooldown() / 15) * 100"
             ></div>
           }
@@ -64,7 +65,17 @@ export class GiscusComponent implements OnInit, OnDestroy {
   isRefreshing = signal(false);
   private el = inject(ElementRef);
   private renderer = inject(Renderer2);
+  private themeService = inject(ThemeService);
   private cooldownInterval: any;
+
+  constructor() {
+    // Reactively update Giscus iframe theme when ThemeService.currentTheme changes
+    effect(() => {
+      const theme = this.themeService.currentTheme();
+      const giscusTheme = theme === 'dark' ? 'gruvbox_dark' : 'gruvbox_light';
+      this.updateGiscusTheme(giscusTheme);
+    });
+  }
 
   ngOnInit(): void {
     this.loadGiscus();
@@ -119,12 +130,33 @@ export class GiscusComponent implements OnInit, OnDestroy {
     script.setAttribute('data-reactions-enabled', '1');
     script.setAttribute('data-emit-metadata', '0');
     script.setAttribute('data-input-position', 'top');
-    script.setAttribute('data-theme', 'gruvbox_dark');
+
+    // Dynamic Giscus theme based on active site theme
+    const theme = this.themeService.currentTheme();
+    const giscusTheme = theme === 'dark' ? 'gruvbox_dark' : 'gruvbox_light';
+    script.setAttribute('data-theme', giscusTheme);
+
     script.setAttribute('data-lang', 'en');
     script.setAttribute('data-loading', 'lazy');
     script.setAttribute('crossorigin', 'anonymous');
     script.async = true;
 
     this.renderer.appendChild(container, script);
+  }
+
+  private updateGiscusTheme(theme: string): void {
+    const iframe = this.el.nativeElement.querySelector('iframe.giscus-frame') as HTMLIFrameElement;
+    if (iframe && iframe.contentWindow) {
+      iframe.contentWindow.postMessage(
+        {
+          giscus: {
+            setConfig: {
+              theme: theme,
+            },
+          },
+        },
+        'https://giscus.app'
+      );
+    }
   }
 }

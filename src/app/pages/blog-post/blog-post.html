@@ -1,9 +1,9 @@
 @if (isLoading()) {
   <section class="max-w-6xl mx-auto px-6 lg:px-8 py-20 lg:py-32 flex justify-center">
-    <div class="animate-pulse flex items-center space-x-2 text-stone-400">
-      <div class="w-2 h-2 bg-amber-400 rounded-full"></div>
-      <div class="w-2 h-2 bg-amber-400 rounded-full"></div>
-      <div class="w-2 h-2 bg-amber-400 rounded-full"></div>
+    <div class="animate-pulse flex items-center space-x-2 text-muted">
+      <div class="w-2 h-2 bg-primary rounded-full"></div>
+      <div class="w-2 h-2 bg-primary rounded-full"></div>
+      <div class="w-2 h-2 bg-primary rounded-full"></div>
     </div>
   </section>
 } @else if (post) {
@@ -22,19 +22,19 @@
     [viewCount]="viewCount()"
   >
     <!-- RENDER PARSED MARKDOWN -->
-    <div [innerHTML]="parsedBody"></div>
+    <div class="blog-body" [innerHTML]="parsedBody"></div>
 
     <!-- COMMENTS SECTION -->
-    <div class="mt-24 pt-16 border-t border-stone-800/70">
+    <div class="mt-24 pt-16 border-t border-hairline">
       <app-giscus></app-giscus>
     </div>
   </app-page>
 } @else {
   <section class="max-w-6xl mx-auto px-6 lg:px-8 py-12 lg:py-16 text-center">
-    <p class="font-serif text-[36px] font-semibold text-amber-400">Post Not Found</p>
-    <p class="mt-4 text-base text-stone-300">This post does not exist or has been removed.</p>
+    <p class="font-serif text-[36px] font-semibold text-primary">Post Not Found</p>
+    <p class="mt-4 text-base text-body">This post does not exist or has been removed.</p>
     <a
-      class="mt-8 inline-flex items-center rounded-full border border-stone-800/70 px-6 py-2.5 text-sm font-bold tracking-widest uppercase text-stone-300 transition hover:border-amber-400 hover:text-amber-400"
+      class="mt-8 inline-flex items-center rounded-full border border-hairline px-6 py-2.5 text-sm font-bold tracking-widest uppercase text-body transition hover:border-primary hover:text-primary"
       routerLink="/blog"
     >
       Back to Blog

@@ -73,6 +73,16 @@
             Articles
           </button>
           <button
+            (click)="selectTab('media')"
+            [class.bg-stone-800]="activeTab() === 'media'"
+            [class.text-stone-100]="activeTab() === 'media'"
+            [class.text-stone-400]="activeTab() !== 'media'"
+            class="w-full flex items-center px-3 py-2 rounded-md transition-colors hover:bg-stone-800 hover:text-stone-100 text-sm font-medium group"
+          >
+            <span class="material-symbols-outlined text-base! mr-3">folder_open</span>
+            Media Library
+          </button>
+          <button
             (click)="selectTab('authors')"
             [class.bg-stone-800]="activeTab() === 'authors'"
             [class.text-stone-100]="activeTab() === 'authors'"
@@ -169,6 +179,9 @@
         <div class="snappy-content">
           @if (activeTab() === 'posts') {
             <app-manage-posts></app-manage-posts>
+          }
+          @if (activeTab() === 'media') {
+            <app-media-library></app-media-library>
           }
           @if (activeTab() === 'site_config') {
             <app-site-content></app-site-content>

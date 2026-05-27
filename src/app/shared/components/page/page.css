@@ -1,5 +1,6 @@
 /* ═══════════════════════════════════════════════════════════════
    EDITORIAL BLOG CONTENT — Premium Reading Experience
+   Theme-aware: uses CSS variables from styles.css
    ═══════════════════════════════════════════════════════════════ */
 
 :host {
@@ -24,7 +25,7 @@
   line-height: 0.72;
   margin-right: 0.1em;
   margin-top: 0.06em;
-  color: #fbbf24;
+  color: var(--theme-primary);
   font-weight: 700;
 }
 
@@ -32,7 +33,7 @@
 
 .blog-content ::ng-deep p {
   margin-bottom: 1.6em;
-  color: #d6d3d1;
+  color: var(--theme-body);
   line-height: 1.85;
 }
 
@@ -46,13 +47,13 @@
   font-family: 'CMU Serif', 'Georgia', serif;
   font-size: 2.4rem;
   font-weight: 800;
-  color: #fef3c7; /* amber-100 */
+  color: var(--theme-ink-strong);
   margin-top: 3rem;
   margin-bottom: 1rem;
   line-height: 1.2;
   letter-spacing: -0.025em;
   padding-bottom: 0.6rem;
-  border-bottom: 2px solid rgba(251, 191, 36, 0.15);
+  border-bottom: 2px solid color-mix(in srgb, var(--theme-primary) 20%, transparent);
   text-align: left;
 }
 
@@ -60,7 +61,7 @@
   font-family: 'CMU Serif', 'Georgia', serif;
   font-size: 1.85rem;
   font-weight: 700;
-  color: #fde68a; /* amber-200 */
+  color: var(--theme-ink);
   margin-top: 3rem;
   margin-bottom: 0.75rem;
   line-height: 1.25;
@@ -77,7 +78,7 @@
   top: 0.15em;
   bottom: 0.15em;
   width: 3px;
-  background: linear-gradient(to bottom, #fbbf24, rgba(251, 191, 36, 0.2));
+  background: linear-gradient(to bottom, var(--theme-primary), color-mix(in srgb, var(--theme-primary) 25%, transparent));
   border-radius: 3px;
 }
 
@@ -85,7 +86,7 @@
   font-family: 'CMU Serif', 'Georgia', serif;
   font-size: 1.4rem;
   font-weight: 600;
-  color: #fcd34d; /* amber-300 */
+  color: var(--theme-ink);
   margin-top: 2.5rem;
   margin-bottom: 0.6rem;
   line-height: 1.35;
@@ -96,7 +97,7 @@
   font-family: 'Inter', sans-serif;
   font-size: 1rem;
   font-weight: 700;
-  color: #fbbf24; /* amber-400 */
+  color: var(--theme-primary);
   margin-top: 2rem;
   margin-bottom: 0.5rem;
   text-transform: uppercase;
@@ -107,32 +108,32 @@
 /* ── Links ───────────────────────────────────────────────────── */
 
 .blog-content ::ng-deep a {
-  color: #fcd34d;
+  color: var(--theme-primary);
   text-decoration: underline;
   text-underline-offset: 4px;
-  text-decoration-color: rgba(252, 211, 77, 0.35);
+  text-decoration-color: color-mix(in srgb, var(--theme-primary) 40%, transparent);
   text-decoration-thickness: 1.5px;
   transition: all 0.2s ease;
 }
 
 .blog-content ::ng-deep a:hover {
-  text-decoration-color: #fcd34d;
-  background-color: rgba(252, 211, 77, 0.08);
+  text-decoration-color: var(--theme-primary);
+  background-color: color-mix(in srgb, var(--theme-primary) 8%, transparent);
   border-radius: 2px;
 }
 
 /* ── Blockquotes ─────────────────────────────────────────────── */
 
 .blog-content ::ng-deep blockquote {
-  border-left: 4px solid #fbbf24;
+  border-left: 4px solid var(--theme-primary);
   padding: 1.25rem 1.5rem;
   margin: 2.5rem 0;
   font-family: 'CMU Serif', 'Georgia', serif;
   font-style: italic;
   font-size: 1.25rem;
   line-height: 1.75;
-  color: #d6d3d1;
-  background: rgba(251, 191, 36, 0.05);
+  color: var(--theme-body);
+  background: color-mix(in srgb, var(--theme-primary) 5%, transparent);
   border-radius: 0 0.5rem 0.5rem 0;
 }
 
@@ -158,7 +159,7 @@
   padding-left: 1.75rem;
   margin-bottom: 0.65rem;
   line-height: 1.75;
-  color: #d6d3d1;
+  color: var(--theme-body);
 }
 
 .blog-content ::ng-deep ul li::before {
@@ -169,7 +170,7 @@
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background-color: #fbbf24;
+  background-color: var(--theme-primary);
 }
 
 /* ── Ordered Lists ───────────────────────────────────────────── */
@@ -186,7 +187,7 @@
   padding-left: 2.25rem;
   margin-bottom: 0.65rem;
   line-height: 1.75;
-  color: #d6d3d1;
+  color: var(--theme-body);
   counter-increment: ol-counter;
 }
 
@@ -203,8 +204,8 @@
   font-size: 0.75rem;
   font-weight: 700;
   font-family: 'Inter', sans-serif;
-  color: #1c1917;
-  background-color: #fbbf24;
+  color: var(--theme-canvas);
+  background-color: var(--theme-primary);
   border-radius: 50%;
   line-height: 1;
 }
@@ -221,12 +222,12 @@
 
 .blog-content ::ng-deep code {
   font-family: 'JetBrains Mono', 'Fira Code', monospace;
-  background-color: rgba(28, 25, 23, 0.8);
+  background-color: var(--theme-code-bg);
   padding: 0.15rem 0.45rem;
   border-radius: 0.375rem;
   font-size: 0.85em;
-  color: #fde68a;
-  border: 1px solid rgba(251, 191, 36, 0.15);
+  color: var(--theme-primary);
+  border: 1px solid var(--theme-code-border);
   word-break: break-word;
 }
 
@@ -277,15 +278,15 @@
   height: auto;
   margin: 2.5rem auto;
   display: block;
-  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5),
-  0 0 0 1px rgba(87, 83, 78, 0.2);
+  box-shadow: 0 25px 50px -12px var(--theme-shadow-color),
+  0 0 0 1px var(--theme-hairline);
   transition: transform 0.3s ease, box-shadow 0.3s ease;
 }
 
 .blog-content ::ng-deep img:hover {
   transform: scale(1.01);
-  box-shadow: 0 30px 60px -15px rgba(0, 0, 0, 0.6),
-  0 0 0 1px rgba(251, 191, 36, 0.15);
+  box-shadow: 0 30px 60px -15px var(--theme-shadow-color),
+  0 0 0 1px color-mix(in srgb, var(--theme-primary) 15%, transparent);
 }
 
 /* ── Horizontal Rules ────────────────────────────────────────── */
@@ -295,7 +296,7 @@
   margin: 3.5rem auto;
   height: 1px;
   max-width: 120px;
-  background: linear-gradient(to right, transparent, #fbbf24, transparent);
+  background: linear-gradient(to right, transparent, var(--theme-primary), transparent);
   opacity: 0.4;
 }
 
@@ -308,11 +309,11 @@
   font-size: 0.95rem;
   border-radius: 0.75rem;
   overflow: hidden;
-  border: 1px solid rgba(87, 83, 78, 0.3);
+  border: 1px solid var(--theme-hairline);
 }
 
 .blog-content ::ng-deep thead {
-  background-color: rgba(28, 25, 23, 0.9);
+  background-color: var(--theme-surface-card-solid);
 }
 
 .blog-content ::ng-deep th {
@@ -322,18 +323,18 @@
   font-size: 0.7rem;
   text-transform: uppercase;
   letter-spacing: 0.12em;
-  color: #fbbf24;
-  border-bottom: 2px solid rgba(251, 191, 36, 0.2);
+  color: var(--theme-primary);
+  border-bottom: 2px solid color-mix(in srgb, var(--theme-primary) 25%, transparent);
 }
 
 .blog-content ::ng-deep td {
   padding: 0.75rem 1.25rem;
-  border-bottom: 1px solid rgba(87, 83, 78, 0.2);
-  color: #d6d3d1;
+  border-bottom: 1px solid var(--theme-hairline);
+  color: var(--theme-body);
 }
 
 .blog-content ::ng-deep tbody tr:hover {
-  background-color: rgba(251, 191, 36, 0.03);
+  background-color: color-mix(in srgb, var(--theme-primary) 4%, transparent);
 }
 
 /* ── Strong / Bold ───────────────────────────────────────────── */
@@ -341,7 +342,7 @@
 .blog-content ::ng-deep strong,
 .blog-content ::ng-deep b {
   font-weight: 700;
-  color: #f5f5f4; /* stone-100 — make bold text pop */
+  color: var(--theme-ink);
 }
 
 /* ── Emphasis / Italic ───────────────────────────────────────── */
@@ -349,7 +350,7 @@
 .blog-content ::ng-deep em,
 .blog-content ::ng-deep i {
   font-style: italic;
-  color: #e7e5e4;
+  color: var(--theme-body-strong);
 }
 
 /* ── Strikethrough ───────────────────────────────────────────── */
@@ -357,15 +358,15 @@
 .blog-content ::ng-deep s,
 .blog-content ::ng-deep del {
   text-decoration: line-through;
-  text-decoration-color: rgba(168, 162, 158, 0.6);
-  color: #78716c;
+  text-decoration-color: var(--theme-muted-soft);
+  color: var(--theme-muted-soft);
 }
 
 /* ── Underline ───────────────────────────────────────────────── */
 
 .blog-content ::ng-deep u {
   text-underline-offset: 3px;
-  text-decoration-color: rgba(251, 191, 36, 0.4);
+  text-decoration-color: color-mix(in srgb, var(--theme-primary) 40%, transparent);
   text-decoration-thickness: 2px;
 }
 
@@ -381,37 +382,37 @@
 .blog-content ::ng-deep .ql-size-small {
   font-size: 0.8em;
   line-height: 1.7;
-  color: #a8a29e; /* stone-400 — subtler for captions/metadata */
+  color: var(--theme-muted);
 }
 
 .blog-content ::ng-deep .ql-size-large {
   font-size: 1.35em;
   line-height: 1.6;
-  color: #e7e5e4; /* stone-200 — more presence */
+  color: var(--theme-body-strong);
 }
 
 .blog-content ::ng-deep .ql-size-huge {
   font-size: 1.75em;
   line-height: 1.4;
   font-weight: 600;
-  color: #f5f5f4; /* stone-100 — promotional weight */
+  color: var(--theme-ink);
 }
 
 /* Inline font-size fallback from Quill */
 .blog-content ::ng-deep span[style*="font-size: small"] {
   font-size: 0.8em !important;
-  color: #a8a29e;
+  color: var(--theme-muted);
 }
 
 .blog-content ::ng-deep span[style*="font-size: large"] {
   font-size: 1.35em !important;
-  color: #e7e5e4;
+  color: var(--theme-body-strong);
 }
 
 .blog-content ::ng-deep span[style*="font-size: huge"] {
   font-size: 1.75em !important;
   font-weight: 600;
-  color: #f5f5f4;
+  color: var(--theme-ink);
 }
 
 /* ── Quill Font Families ─────────────────────────────────────── */
@@ -520,6 +521,7 @@
 
 /* ═══════════════════════════════════════════════════════════════
    HIGHLIGHT.JS — Dark theme token colors (Atom One Dark inspired)
+   Code blocks always stay dark regardless of theme
    ═══════════════════════════════════════════════════════════════ */
 
 .blog-content ::ng-deep .hljs {
@@ -627,8 +629,20 @@
 /* ── Selection ───────────────────────────────────────────────── */
 
 .blog-content ::ng-deep ::selection {
-  background-color: rgba(251, 191, 36, 0.25);
-  color: #fef3c7;
+  background-color: color-mix(in srgb, var(--theme-primary) 25%, transparent);
+  color: var(--theme-ink-strong);
+}
+
+
+/* ═══════════════════════════════════════════════════════════════
+   CREAM THEME — Tag badge overrides
+   Tags are stored with hardcoded dark-mode Tailwind classes in the
+   database, so we override their appearance in cream mode here.
+   ═══════════════════════════════════════════════════════════════ */
+
+:host-context([data-theme="cream"]) .blog-content ::ng-deep pre {
+  box-shadow: 0 0 0 1px rgba(87, 83, 78, 0.15),
+  0 20px 40px -10px rgba(0, 0, 0, 0.15);
 }
 
 

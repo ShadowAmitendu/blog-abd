@@ -1,14 +1,16 @@
 import { CommonModule } from '@angular/common';
-import { Component, HostListener } from '@angular/core';
+import { Component, HostListener, inject } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterModule } from '@angular/router';
 import { environment } from '../../../../environments/environment';
+import { ThemeService } from '../../../core/services/theme.service';
 
 /**
- * Global site header with responsive navigation.
+ * Global site header with responsive navigation and theme toggle.
  *
  * Features:
  * - Sticky positioning with a scroll-triggered visual state change.
  * - Desktop inline nav links + mobile hamburger menu overlay.
+ * - Theme toggle button (dark ↔ cream) with persistence.
  * - Site name branding pulled from the environment config.
  */
 @Component({
@@ -34,6 +36,9 @@ export class Header {
     { label: 'About', path: '/about' },
   ];
 
+  /** Theme service for toggling dark ↔ cream. */
+  themeService = inject(ThemeService);
+
   ngOnInit(): void {}
 
   @HostListener('window:scroll', [])
@@ -47,5 +52,9 @@ export class Header {
 
   closeMobileMenu(): void {
     this.isMobileMenuOpen = false;
+  }
+
+  toggleTheme(): void {
+    this.themeService.toggleTheme();
   }
 }

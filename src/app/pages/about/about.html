@@ -1,29 +1,29 @@
 <main class="flex-1">
   <section class="max-w-6xl mx-auto px-6 lg:px-8 py-16 lg:py-20 space-y-6">
-    <p class="font-serif text-[36px] font-semibold text-amber-400">{{ siteName }}</p>
+    <p class="font-serif text-[36px] font-semibold text-primary">{{ siteName }}</p>
     @if (config()?.aboutText) {
-      <p class="text-base sm:text-lg text-stone-300 leading-relaxed whitespace-pre-wrap">{{ config()?.aboutText }}</p>
+      <p class="text-base sm:text-lg text-body leading-relaxed whitespace-pre-wrap">{{ config()?.aboutText }}</p>
     } @else {
-      <p class="text-base sm:text-lg text-stone-300 leading-relaxed">
+      <p class="text-base sm:text-lg text-body leading-relaxed">
         {{ siteName }} is a calm corner for longform notes on design, engineering, and the quiet craft
         of building digital products.
       </p>
-      <p class="text-sm text-stone-400 leading-relaxed">
+      <p class="text-sm text-muted leading-relaxed">
         I write about design systems, calm UX, and the small rituals that keep building work
         intentional and sustainable.
       </p>
     }
-    <p class="text-sm text-stone-400">
+    <p class="text-sm text-muted">
       Email: <a [href]="'mailto:' + (config()?.contactEmail || 'hello@example.com')"
-                class="text-amber-400 hover:text-amber-300 transition underline underline-offset-4">{{ config()?.contactEmail || 'hello@example.com' }}</a>
+                class="text-primary hover:text-primary-active transition underline underline-offset-4">{{ config()?.contactEmail || 'hello@example.com' }}</a>
     </p>
-    <p class="text-xs text-stone-500">{{ config()?.contactNote || 'Open to feedback and collaborations.' }}</p>
+    <p class="text-xs text-muted-soft">{{ config()?.contactNote || 'Open to feedback and collaborations.' }}</p>
 
     <!-- Social Links -->
     <div class="flex items-center gap-5 pt-4 flex-wrap">
       @for (social of socialLinks; track social.platform) {
         <a [attr.aria-label]="social.ariaLabel" [href]="social.url"
-           class="text-stone-400 hover:text-amber-400 transition transform hover:scale-110"
+           class="text-muted hover:text-primary transition transform hover:scale-110"
            rel="noopener noreferrer"
            target="_blank">
           <ng-icon [name]="social.icon" size="22"></ng-icon>

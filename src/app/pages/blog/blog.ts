@@ -26,12 +26,14 @@ import {
   styleUrl: './blog.css',
 })
 /**
- * Blog index page with paginated post listing.
+ * Blog index page with paginated post listing and tag carousel.
  *
  * Fetches all posts from {@link BlogFacade} and displays them in a
  * responsive card grid with client-side pagination (6 posts per page).
  * Each card shows the cover image, tag, title, excerpt, date, and
  * estimated read time.
+ *
+ * A horizontal tag carousel allows instant filtering by category.
  */
 export class Blog implements OnInit {
   /** Number of posts displayed per page. */
@@ -42,21 +44,35 @@ export class Blog implements OnInit {
   posts: IBlogPost[] = [];
   /** Current search query for live filtering. */
   searchQuery = signal('');
+  /** Currently selected tag for carousel filtering. */
+  selectedTag = signal<string>('All');
   /** Toggle state for mobile search bar visibility */
   isSearchVisibleMobile = signal(false);
   /** Whether the initial data load is in progress. */
   isLoading = signal(true);
   private blogService = inject(BlogFacade);
 
+  /** Compute unique tags from all posts for the carousel. */
+  get availableTags(): string[] {
+    const tags = new Set<string>();
+    this.posts.forEach((p) => {
+      if (p.tag) tags.add(p.tag);
+    });
+    return ['All', ...Array.from(tags)];
+  }
+
   get filteredPosts(): IBlogPost[] {
     const q = this.searchQuery().toLowerCase().trim();
-    if (!q) return this.posts;
-    return this.posts.filter(
-      (p) =>
+    const tag = this.selectedTag();
+    return this.posts.filter((p) => {
+      const matchesSearch =
+        !q ||
         (p.title || '').toLowerCase().includes(q) ||
         (p.excerpt || '').toLowerCase().includes(q) ||
-        (p.tag || '').toLowerCase().includes(q),
-    );
+        (p.tag || '').toLowerCase().includes(q);
+      const matchesTag = tag === 'All' || (p.tag || '').toLowerCase() === tag.toLowerCase();
+      return matchesSearch && matchesTag;
+    });
   }
 
   get totalPages(): number {
@@ -83,6 +99,11 @@ export class Blog implements OnInit {
     const target = event.target as HTMLInputElement;
     this.searchQuery.set(target.value);
     this.currentPage = 1; // Reset to page 1 on search
+  }
+
+  selectTag(tag: string): void {
+    this.selectedTag.set(tag);
+    this.currentPage = 1;
   }
 
   toggleMobileSearch(): void {

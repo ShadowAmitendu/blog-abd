@@ -29,7 +29,17 @@
       </a>
     </div>
 
-    <div>
+    <div class="space-y-3">
+      <button
+        (click)="openPreview()"
+        [disabled]="postForm.invalid"
+        class="w-full inline-flex items-center justify-center px-6 py-3.5 bg-stone-850 hover:bg-stone-800 text-stone-200 text-xs font-black uppercase tracking-widest rounded-lg border border-stone-800 hover:border-stone-700 transition-all active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+        type="button"
+      >
+        <span class="material-symbols-outlined text-base! mr-2">visibility</span>
+        Live Preview
+      </button>
+
       <app-button
         (btnClick)="onSave()"
         [disabled]="
@@ -250,6 +260,19 @@
                   }
                 </select>
               </div>
+              <div class="md:col-span-2 lg:col-span-1">
+                <label class="block text-sm text-stone-400 mb-1 font-bold tracking-widest uppercase"
+                  >Publication Date (Scheduling)</label
+                >
+                <input
+                  class="w-full bg-stone-950 border border-stone-800 rounded-lg px-4 py-3 text-stone-200 focus:outline-none focus:border-amber-400/50 cursor-pointer"
+                  formControlName="date"
+                  type="datetime-local"
+                />
+                <p class="text-[10px] text-stone-500 mt-2 uppercase tracking-widest font-bold">
+                  Set future date/time to schedule publishing
+                </p>
+              </div>
             </div>
 
             <!-- Published Toggle -->
@@ -335,35 +358,82 @@
 <div
   class="md:hidden fixed bottom-0 left-0 right-0 z-30 bg-stone-900/95 backdrop-blur-md border-t border-stone-800/70 p-3 px-4 shadow-[0_-4px_20px_rgba(0,0,0,0.5)]"
 >
-  <app-button
-    (btnClick)="onSave()"
-    [disabled]="
-      postForm.invalid || postForm.pristine || isSaving() || (!isAdmin() && !guestCanPost())
-    "
-    customClass="w-full"
-    size="lg"
-    variant="primary"
-  >
-    @if (isSaving()) {
-      <span
-        class="material-symbols-outlined animate-spin -ml-1 mr-2 text-base! text-stone-900 inline"
-        >sync</span
-      >
-      {{ postForm.get('isPublished')?.value ? 'Publishing...' : 'Saving...' }}
-    } @else {
-      @if (postForm.get('isPublished')?.value) {
-        {{ isEditing ? 'Update Post' : 'Publish Post' }}
+  <div class="flex items-center gap-3">
+    <button
+      (click)="openPreview()"
+      [disabled]="postForm.invalid"
+      class="flex-1 inline-flex items-center justify-center px-4 py-3 bg-stone-850 hover:bg-stone-800 text-stone-200 text-xs font-black uppercase tracking-widest rounded-lg border border-stone-800 active:scale-95 disabled:opacity-40"
+      type="button"
+    >
+      Preview
+    </button>
+
+    <app-button
+      (btnClick)="onSave()"
+      [disabled]="
+        postForm.invalid || postForm.pristine || isSaving() || (!isAdmin() && !guestCanPost())
+      "
+      customClass="flex-1"
+      size="lg"
+      variant="primary"
+    >
+      @if (isSaving()) {
+        <span
+          class="material-symbols-outlined animate-spin -ml-1 mr-2 text-base! text-stone-900 inline"
+          >sync</span
+        >
+        {{ postForm.get('isPublished')?.value ? 'Publishing...' : 'Saving...' }}
       } @else {
-        {{ isEditing ? 'Update Draft' : 'Save as Draft' }}
+        @if (postForm.get('isPublished')?.value) {
+          {{ isEditing ? 'Update' : 'Publish' }}
+        } @else {
+          {{ isEditing ? 'Update Draft' : 'Save Draft' }}
+        }
       }
-    }
-  </app-button>
+    </app-button>
+  </div>
   @if (postForm.invalid) {
     <p class="text-[10px] text-stone-500 mt-1.5 text-center uppercase tracking-widest font-bold">
       Fill required fields
     </p>
   }
 </div>
+
+<!-- FULL SCREEN LIVE PREVIEW MODAL -->
+@if (showPreview()) {
+  <div class="fixed inset-0 z-[150] overflow-y-auto bg-stone-950 text-stone-100 flex flex-col">
+    <!-- Preview Navbar -->
+    <div class="sticky top-0 bg-stone-900 border-b border-stone-800 p-4 flex items-center justify-between z-50">
+      <span class="text-xs font-black uppercase tracking-[0.2em] text-amber-400 font-mono">Live Editorial Preview</span>
+      <button
+        (click)="closePreview()"
+        class="px-5 py-2 bg-stone-850 hover:bg-stone-800 border border-stone-800 text-stone-300 hover:text-stone-100 text-[10px] font-black uppercase tracking-widest rounded-lg transition-all active:scale-95 cursor-pointer"
+      >
+        Close Preview
+      </button>
+    </div>
+
+    <!-- Exact Container Rendering -->
+    <div class="flex-1 bg-stone-950 overflow-y-auto pb-24">
+      <app-page
+        [authorAvatar]="getSelectedAuthorAvatar()"
+        [authorName]="postForm.get('authorName')?.value || 'Guest Writer'"
+        [authorTagline]="'Guest Author'"
+        [coverImage]="previewImageUrl() || currentCoverImageUrl() || ''"
+        [date]="'Just Now'"
+        [readTime]="'3 min read'"
+        [subtitle]="postForm.get('excerpt')?.value || ''"
+        [tagClass]="postForm.get('tagClass')?.value || ''"
+        [tag]="postForm.get('tag')?.value || 'General'"
+        [titleFont]="postForm.get('titleFont')?.value || ''"
+        [title]="postForm.get('title')?.value || 'Untitled Post'"
+        [viewCount]="0"
+      >
+        <div class="article-content ql-editor font-inter blog-body" [innerHTML]="postForm.get('body')?.value"></div>
+      </app-page>
+    </div>
+  </div>
+}
 
 <!-- FULL SCREEN SAVING SPINNER -->
 @if (isSaving()) {

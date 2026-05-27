@@ -70,25 +70,32 @@ export class BlogFacade {
    * After serving from any cache tier, a background refresh
    * updates both caches for the next caller.
    */
-  async getPosts(forceRefresh = false): Promise<IBlogPost[]> {
+  async getPosts(forceRefresh = false, includeDraftsAndScheduled = false): Promise<IBlogPost[]> {
+    let posts: IBlogPost[] = [];
+
     // ── Tier 1: In-memory ──
     if (this.cachedPosts && !forceRefresh) {
       this.backgroundRefreshPosts();
-      return this.cachedPosts;
-    }
-
-    // ── Tier 2: localStorage ──
-    if (!forceRefresh) {
-      const stored = this.cache.get<IBlogPost[]>(CACHE_KEYS.ALL_POSTS, TTL.POSTS_LIST);
+      posts = this.cachedPosts;
+    } else {
+      // ── Tier 2: localStorage ──
+      const stored = !forceRefresh ? this.cache.get<IBlogPost[]>(CACHE_KEYS.ALL_POSTS, TTL.POSTS_LIST) : null;
       if (stored) {
         this.cachedPosts = stored;
         this.backgroundRefreshPosts();
-        return stored;
+        posts = stored;
+      } else {
+        // ── Tier 3: Network ──
+        posts = await this.fetchAndCachePosts();
       }
     }
 
-    // ── Tier 3: Network ──
-    return this.fetchAndCachePosts();
+    if (!includeDraftsAndScheduled) {
+      // Public users should only see published posts that are not scheduled in the future
+      posts = posts.filter((post) => post.status === 'published');
+    }
+
+    return posts;
   }
 
   /**
@@ -216,6 +223,15 @@ export class BlogFacade {
     // 2. Upload
     const result = await this.storage.upload(compressed.file);
     return result.publicUrl;
+  }
+
+  // ─── Media Central List ────────────────────────────────────────
+
+  /**
+   * Lists files in the Appwrite storage bucket.
+   */
+  async listFiles(queries?: string[]): Promise<any> {
+    return await this.storage.listFiles(queries);
   }
 
   // ─── Private Helpers ──────────────────────────────────────────

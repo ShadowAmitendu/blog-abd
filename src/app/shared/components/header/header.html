@@ -2,7 +2,7 @@
   [class]="
     'fixed top-0 left-0 right-0 z-50 transition-all duration-500 ' +
     (isScrolled
-      ? 'bg-stone-950/95 backdrop-blur-md shadow-[0_1px_0_rgba(255,255,255,0.06)]'
+      ? 'bg-canvas/95 backdrop-blur-md shadow-[0_1px_0] shadow-hairline'
       : 'bg-transparent')
   "
 >
@@ -15,33 +15,46 @@
         routerLink="/"
       >
         <span
-          class="font-serif text-xl tracking-tight text-stone-100 group-hover:text-amber-400 transition-colors duration-300"
+          class="font-serif text-xl tracking-tight text-ink group-hover:text-primary transition-colors duration-300"
         >
-          <!-- Replace with your blog name -->
           {{ siteName }}
         </span>
       </a>
 
       <!-- Desktop Nav -->
-      <nav class="hidden md:flex items-center gap-1 ml-auto mr-4">
+      <nav class="hidden md:flex items-center gap-1 ml-auto">
         @for (link of navLinks; track link.path) {
           <a
             [routerLinkActiveOptions]="{ exact: link.path === '/' }"
             [routerLink]="link.path"
-            class="relative px-4 py-2 text-sm text-stone-400 hover:text-stone-100 transition-colors duration-200 tracking-wide group"
-            routerLinkActive="!text-amber-400 font-medium"
+            class="relative px-4 py-2 text-sm text-muted hover:text-ink transition-colors duration-200 tracking-wide group"
+            routerLinkActive="!text-primary font-medium"
           >
             {{ link.label }}
             <!-- Underline hover effect -->
             <span
-              class="absolute bottom-0 left-4 right-4 h-px bg-amber-400 scale-x-0 group-hover:scale-x-100 transition-transform duration-300 origin-left"
+              class="absolute bottom-0 left-4 right-4 h-px bg-primary scale-x-0 group-hover:scale-x-100 transition-transform duration-300 origin-left"
             ></span>
           </a>
         }
       </nav>
 
-      <!-- Right side: Mobile Toggle -->
-      <div class="flex items-center gap-2">
+      <!-- Right side: Theme Toggle + Mobile Toggle -->
+      <div class="flex items-center gap-1">
+        <!-- Theme Toggle Button -->
+        <button
+          (click)="toggleTheme()"
+          [title]="themeService.currentTheme() === 'dark' ? 'Switch to Tinted Cream' : 'Switch to Midnight Obsidian'"
+          aria-label="Toggle theme"
+          class="flex items-center justify-center w-9 h-9 rounded-full text-muted hover:text-primary hover:bg-primary-soft transition-all duration-200"
+        >
+          @if (themeService.currentTheme() === 'dark') {
+            <span class="material-symbols-outlined text-xl!">light_mode</span>
+          } @else {
+            <span class="material-symbols-outlined text-xl!">dark_mode</span>
+          }
+        </button>
+
         <!-- Mobile hamburger -->
         <button
           (click)="toggleMobileMenu()"
@@ -51,19 +64,19 @@
         >
           <span
             [class]="
-              'block w-5 h-px bg-stone-400 transition-all duration-300 ' +
+              'block w-5 h-px bg-muted transition-all duration-300 ' +
               (isMobileMenuOpen ? 'rotate-45 translate-y-1.25' : '')
             "
           ></span>
           <span
             [class]="
-              'block w-5 h-px bg-stone-400 transition-all duration-300 ' +
+              'block w-5 h-px bg-muted transition-all duration-300 ' +
               (isMobileMenuOpen ? 'opacity-0 scale-x-0' : '')
             "
           ></span>
           <span
             [class]="
-              'block w-5 h-px bg-stone-400 transition-all duration-300 ' +
+              'block w-5 h-px bg-muted transition-all duration-300 ' +
               (isMobileMenuOpen ? '-rotate-45 -translate-y-2.25' : '')
             "
           ></span>
@@ -75,7 +88,7 @@
   <!-- Mobile Menu Dropdown -->
   <div
     [class]="
-      'md:hidden overflow-hidden transition-all duration-400 ease-in-out bg-stone-950/98 backdrop-blur-md border-t border-stone-800 ' +
+      'md:hidden overflow-hidden transition-all duration-400 ease-in-out bg-canvas/98 backdrop-blur-md border-t border-hairline ' +
       (isMobileMenuOpen ? 'max-h-96 opacity-100' : 'max-h-0 opacity-0')
     "
   >
@@ -85,8 +98,8 @@
           (click)="closeMobileMenu()"
           [routerLinkActiveOptions]="{ exact: link.path === '/' }"
           [routerLink]="link.path"
-          class="px-4 py-3 rounded-lg text-sm text-stone-400 hover:text-stone-100 hover:bg-stone-900 transition-all duration-200 tracking-wide"
-          routerLinkActive="!text-amber-400 bg-stone-900"
+          class="px-4 py-3 rounded-lg text-sm text-muted hover:text-ink hover:bg-surface-card transition-all duration-200 tracking-wide"
+          routerLinkActive="!text-primary bg-surface-card"
         >
           {{ link.label }}
         </a>

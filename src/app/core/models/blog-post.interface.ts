@@ -18,6 +18,8 @@ export interface IBlogPost {
   readonly coverImage?: string;
   readonly titleFont?: string;
   readonly isPublished?: boolean;
+  readonly status?: 'draft' | 'published' | 'scheduled';
+  readonly rawDate?: string;
 }
 
 /**
@@ -36,6 +38,7 @@ export interface ICreatePostPayload {
   readonly coverImage?: string;
   readonly titleFont?: string;
   readonly isPublished: boolean;
+  readonly date?: string;
 }
 
 /**

@@ -3,6 +3,7 @@ import {
   AfterViewInit,
   Component,
   ElementRef,
+  HostListener,
   inject,
   Input,
   OnDestroy,
@@ -26,6 +27,7 @@ import sql from 'highlight.js/lib/languages/sql';
 import markdown from 'highlight.js/lib/languages/markdown';
 import csharp from 'highlight.js/lib/languages/csharp';
 import go from 'highlight.js/lib/languages/go';
+import { AudioReader } from '../audio-reader/audio-reader';
 
 hljs.registerLanguage('javascript', javascript);
 hljs.registerLanguage('typescript', typescript);
@@ -51,13 +53,15 @@ hljs.registerLanguage('go', go);
  * - Floating social share sidebar (desktop) and bottom share bar.
  * - Automatic syntax highlighting via highlight.js and KaTeX formula rendering.
  * - "Copy code" buttons injected into every `<pre><code>` block.
+ * - Reading progress bar anchored at the top of the viewport.
+ * - Floating "scroll to top" button that appears after scrolling past 400px.
  *
  * Content is projected via `<ng-content>` — the component wraps the
  * body HTML produced by the Quill WYSIWYG editor.
  */
 @Component({
   selector: 'app-page',
-  imports: [CommonModule, RouterLink],
+  imports: [CommonModule, RouterLink, AudioReader],
   templateUrl: './page.html',
   styleUrl: './page.css',
 })
@@ -77,6 +81,13 @@ export class Page implements OnInit, AfterViewInit, OnDestroy {
   @Input() viewCount = 0;
   titleFontFamily = '';
   linkCopied = signal(false);
+
+  /** Reading progress percentage (0–100). */
+  readingProgress = signal(0);
+
+  /** Whether to show the floating scroll-to-top button. */
+  showScrollTop = signal(false);
+
   private el = inject(ElementRef);
   private observer?: MutationObserver;
 
@@ -96,14 +107,27 @@ export class Page implements OnInit, AfterViewInit, OnDestroy {
 
   ngAfterViewInit() {
     this.processContent();
-
+    
     this.observer = new MutationObserver((mutations) => {
-      // Re-run processing if DOM nodes are added
+      let hasRealAdditions = false;
       for (const m of mutations) {
         if (m.addedNodes.length > 0) {
-          this.processContent();
-          break;
+          // Check if the added nodes are not our copy buttons
+          const realNodes = Array.from(m.addedNodes).filter((node) => {
+            if (node instanceof HTMLElement) {
+              return !node.classList.contains('code-copy-btn');
+            }
+            return true;
+          });
+          if (realNodes.length > 0) {
+            hasRealAdditions = true;
+            break;
+          }
         }
+      }
+
+      if (hasRealAdditions) {
+        this.processContent();
       }
     });
 
@@ -114,6 +138,23 @@ export class Page implements OnInit, AfterViewInit, OnDestroy {
     if (this.observer) {
       this.observer.disconnect();
     }
+  }
+
+  /** Track scroll position for the reading progress bar and scroll-to-top. */
+  @HostListener('window:scroll', [])
+  onWindowScroll(): void {
+    const scrollPos = window.scrollY;
+    const totalHeight =
+      document.documentElement.scrollHeight - document.documentElement.clientHeight;
+    this.readingProgress.set(
+      totalHeight > 0 ? Math.min((scrollPos / totalHeight) * 100, 100) : 0,
+    );
+    this.showScrollTop.set(scrollPos > 400);
+  }
+
+  /** Smooth-scroll to the top of the page. */
+  scrollToTop(): void {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
   currentUrl(): string {

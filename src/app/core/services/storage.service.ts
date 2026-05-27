@@ -55,12 +55,22 @@ export class StorageService {
     return match?.[1] ?? null;
   }
 
-  // ─── Private Helpers ──────────────────────────────────────────
+  /**
+   * Lists files in the configured storage bucket.
+   */
+  async listFiles(queries?: string[]): Promise<any> {
+    return await this.appwrite.storage.listFiles({
+      bucketId: environment.bucketId,
+      queries: queries || [],
+    });
+  }
+
+  // ─── Helpers ──────────────────────────────────────────
 
   /**
    * Constructs the public viewing URL for an uploaded file.
    */
-  private buildPublicUrl(fileId: string): string {
+  buildPublicUrl(fileId: string): string {
     return (
       `${environment.appwriteEndpoint}/storage/buckets/` +
       `${environment.bucketId}/files/${fileId}/view` +

@@ -7,6 +7,7 @@ import { SiteContent } from './components/site-content/site-content';
 import { SecuritySettings } from '../../shared/components/security-settings/security-settings';
 import { ProfileSettings } from './components/profile-settings/profile-settings';
 import { ManageAuthors } from './components/manage-authors/manage-authors';
+import { MediaLibrary } from '../../shared/components/media-library/media-library';
 
 @Component({
   selector: 'app-dashboard',
@@ -17,13 +18,14 @@ import { ManageAuthors } from './components/manage-authors/manage-authors';
     SecuritySettings,
     ProfileSettings,
     ManageAuthors,
+    MediaLibrary,
   ],
   templateUrl: './dashboard.html',
   styleUrls: ['./dashboard.css'],
 })
 export class Dashboard implements OnInit {
   auth = inject(AuthService);
-  activeTab = signal<'posts' | 'site_config' | 'settings' | 'profile' | 'authors'>('posts');
+  activeTab = signal<'posts' | 'media' | 'site_config' | 'settings' | 'profile' | 'authors'>('posts');
   isMobileMenuOpen = signal(false);
   isNavigating = signal(false);
   mfaRequired = computed(() => {
@@ -37,7 +39,7 @@ export class Dashboard implements OnInit {
     this.setInitialTab();
   }
 
-  selectTab(tab: 'posts' | 'site_config' | 'settings' | 'profile' | 'authors') {
+  selectTab(tab: 'posts' | 'media' | 'site_config' | 'settings' | 'profile' | 'authors') {
     if (this.activeTab() === tab) {
       this.isMobileMenuOpen.set(false);
       return;
@@ -82,9 +84,10 @@ export class Dashboard implements OnInit {
 
   private isValidTab(
     value: string | null,
-  ): value is 'posts' | 'site_config' | 'settings' | 'profile' | 'authors' {
+  ): value is 'posts' | 'media' | 'site_config' | 'settings' | 'profile' | 'authors' {
     return (
       value === 'posts' ||
+      value === 'media' ||
       value === 'site_config' ||
       value === 'settings' ||
       value === 'profile' ||

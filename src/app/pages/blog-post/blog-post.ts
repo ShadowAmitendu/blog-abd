@@ -9,6 +9,7 @@ import { BlogFacade } from '../../core/services/blog-facade.service';
 import { SiteConfigService } from '../../core/services/site-config.service';
 import { ViewCounterService } from '../../core/services/view-counter';
 import { environment } from '../../../environments/environment';
+import { AuthService } from '../../core/services/auth.service';
 
 @Component({
   selector: 'app-blog-post',
@@ -36,6 +37,7 @@ export class BlogPostPage implements OnInit {
   config = this.siteConfigService.config;
   private viewCounter = inject(ViewCounterService);
   private sanitizer = inject(DomSanitizer);
+  private auth = inject(AuthService);
 
   async ngOnInit() {
     this.isLoading.set(true);
@@ -43,17 +45,25 @@ export class BlogPostPage implements OnInit {
     if (slug) {
       const fetchedPost = await this.blogService.getPostBySlug(slug);
       if (fetchedPost) {
-        this.post = fetchedPost;
-        this.titleService.setTitle(`${this.post.title} :: ${environment.siteName}`);
+        const isNotPublic = fetchedPost.status === 'draft' || fetchedPost.status === 'scheduled';
+        const isUserAuthenticated = !!this.auth.currentUser();
 
-        // Body is HTML from WYSIWYG editor
-        const htmlBody = this.post.body.join('');
-        this.parsedBody = this.sanitizer.bypassSecurityTrustHtml(htmlBody);
+        if (isNotPublic && !isUserAuthenticated) {
+          // Unauthenticated visitors should not see draft or scheduled posts
+          this.post = undefined;
+        } else {
+          this.post = fetchedPost;
+          this.titleService.setTitle(`${this.post.title} :: ${environment.siteName}`);
 
-        // Record view (non-blocking)
-        this.viewCounter.recordView(this.post.slug).then((count) => {
-          this.viewCount.set(count);
-        });
+          // Body is HTML from WYSIWYG editor
+          const htmlBody = this.post.body.join('');
+          this.parsedBody = this.sanitizer.bypassSecurityTrustHtml(htmlBody);
+
+          // Record view (non-blocking)
+          this.viewCounter.recordView(this.post.slug).then((count) => {
+            this.viewCount.set(count);
+          });
+        }
       }
     }
     this.isLoading.set(false);

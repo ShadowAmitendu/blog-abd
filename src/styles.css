@@ -1,18 +1,164 @@
-/* You can add global styles to this file, and also import other style files */
+/* ================================================================
+   Amitendu's Log — Global Stylesheet
+   Dual-Theme Engine: Midnight Obsidian (dark) + Warm Tinted Cream
+   ================================================================ */
 
 @import 'tailwindcss';
 
 @plugin '@tailwindcss/typography';
 @import 'quill/dist/quill.snow.css';
 
+/* ─── Theme Variable Definitions ────────────────────────────────── */
+
+/* Midnight Obsidian (default / dark) */
+:root {
+  --theme-canvas: #1c1917;
+  --theme-canvas-deep: #0c0a09;
+  --theme-ink: #f5f5f4;
+  --theme-ink-strong: #fafaf9;
+  --theme-body: #d6d3d1;
+  --theme-body-strong: #e7e5e4;
+  --theme-primary: #fbbf24;
+  --theme-primary-active: #f59e0b;
+  --theme-primary-soft: rgba(251, 191, 36, 0.10);
+  --theme-muted: #a8a29e;
+  --theme-muted-soft: #78716c;
+  --theme-muted-faint: #57534e;
+  --theme-hairline: #292524;
+  --theme-hairline-soft: rgba(41, 37, 36, 0.60);
+  --theme-surface-card: rgba(28, 25, 23, 0.30);
+  --theme-surface-card-solid: #1c1917;
+  --theme-surface-card-hover: rgba(41, 37, 36, 0.40);
+  --theme-surface-soft: rgba(28, 25, 23, 0.50);
+  --theme-surface-elevated: #292524;
+  --theme-hero-glow: rgba(245, 158, 11, 0.05);
+  --theme-gradient-from: #f5f5f4;
+  --theme-gradient-via: #fde68a;
+  --theme-gradient-to: #d97706;
+  --theme-overlay-from: #0c0a09;
+  --theme-overlay-via: rgba(12, 10, 9, 0.60);
+  --theme-shadow-color: rgba(0, 0, 0, 0.20);
+  --theme-code-bg: #0c0a09;
+  --theme-code-border: #292524;
+}
+
+/* Warm Tinted Cream (light) */
+[data-theme="cream"] {
+  --theme-canvas: #faf9f5;
+  --theme-canvas-deep: #f5f0e8;
+  --theme-ink: #141413;
+  --theme-ink-strong: #0a0a09;
+  --theme-body: #3d3d3a;
+  --theme-body-strong: #252523;
+  --theme-primary: #cc785c;
+  --theme-primary-active: #a9583e;
+  --theme-primary-soft: rgba(204, 120, 92, 0.10);
+  --theme-muted: #6c6a64;
+  --theme-muted-soft: #8e8b82;
+  --theme-muted-faint: #b0ada5;
+  --theme-hairline: #e6dfd8;
+  --theme-hairline-soft: rgba(230, 223, 216, 0.70);
+  --theme-surface-card: rgba(239, 233, 222, 0.60);
+  --theme-surface-card-solid: #efe9de;
+  --theme-surface-card-hover: rgba(232, 224, 210, 0.70);
+  --theme-surface-soft: rgba(245, 240, 232, 0.60);
+  --theme-surface-elevated: #e8e0d2;
+  --theme-hero-glow: rgba(204, 120, 92, 0.06);
+  --theme-gradient-from: #141413;
+  --theme-gradient-via: #cc785c;
+  --theme-gradient-to: #a9583e;
+  --theme-overlay-from: #141413;
+  --theme-overlay-via: rgba(20, 20, 19, 0.60);
+  --theme-shadow-color: rgba(20, 20, 19, 0.08);
+  --theme-code-bg: #1c1917;
+  --theme-code-border: #292524;
+}
+
+/* ─── Tailwind Theme Token Mapping ──────────────────────────────── */
+
 @theme {
   --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
   --font-serif: 'CMU Serif', ui-serif, Georgia, Cambria, "Times New Roman", Times, serif;
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  /* Semantic colors → usage: bg-canvas, text-ink, border-hairline, etc. */
+  --color-canvas: var(--theme-canvas);
+  --color-canvas-deep: var(--theme-canvas-deep);
+  --color-ink: var(--theme-ink);
+  --color-ink-strong: var(--theme-ink-strong);
+  --color-body: var(--theme-body);
+  --color-body-strong: var(--theme-body-strong);
+  --color-primary: var(--theme-primary);
+  --color-primary-active: var(--theme-primary-active);
+  --color-primary-soft: var(--theme-primary-soft);
+  --color-muted: var(--theme-muted);
+  --color-muted-soft: var(--theme-muted-soft);
+  --color-muted-faint: var(--theme-muted-faint);
+  --color-hairline: var(--theme-hairline);
+  --color-hairline-soft: var(--theme-hairline-soft);
+  --color-surface-card: var(--theme-surface-card);
+  --color-surface-card-solid: var(--theme-surface-card-solid);
+  --color-surface-card-hover: var(--theme-surface-card-hover);
+  --color-surface-soft: var(--theme-surface-soft);
+  --color-surface-elevated: var(--theme-surface-elevated);
+  --color-hero-glow: var(--theme-hero-glow);
+  --color-shadow: var(--theme-shadow-color);
+}
+
+/* ─── Smooth Theme Transitions ──────────────────────────────────── */
+
+body,
+header,
+footer,
+main,
+section,
+nav,
+article {
+  transition: background-color 300ms ease, color 300ms ease, border-color 300ms ease;
 }
 
 body {
   font-family: var(--font-sans);
+  background-color: var(--theme-canvas);
+  color: var(--theme-ink);
+}
+
+/* ─── Cream Mode: Tag Badge Overrides ───────────────────────────
+   Tag classes like `text-amber-200 bg-amber-500/10 border-amber-400/40`
+   are stored in the database (per-post). In cream mode these light
+   text colours vanish on the warm background, so we swap them to
+   their dark, readable counterparts.
+   ─────────────────────────────────────────────────────────────── */
+
+[data-theme="cream"] .text-amber-200   { color: #92400e !important; }
+[data-theme="cream"] .text-amber-300   { color: #b45309 !important; }
+[data-theme="cream"] .bg-amber-500\/10 { background-color: rgba(245, 158, 11, 0.12) !important; }
+[data-theme="cream"] .border-amber-400\/40 { border-color: rgba(245, 158, 11, 0.35) !important; }
+
+[data-theme="cream"] .text-emerald-200 { color: #065f46 !important; }
+[data-theme="cream"] .bg-emerald-500\/10 { background-color: rgba(16, 185, 129, 0.12) !important; }
+[data-theme="cream"] .border-emerald-400\/40 { border-color: rgba(16, 185, 129, 0.35) !important; }
+
+[data-theme="cream"] .text-blue-200    { color: #1e40af !important; }
+[data-theme="cream"] .bg-blue-500\/10  { background-color: rgba(59, 130, 246, 0.12) !important; }
+[data-theme="cream"] .border-blue-400\/40 { border-color: rgba(59, 130, 246, 0.35) !important; }
+
+[data-theme="cream"] .text-rose-200    { color: #9f1239 !important; }
+[data-theme="cream"] .bg-rose-500\/10  { background-color: rgba(244, 63, 94, 0.12) !important; }
+[data-theme="cream"] .border-rose-400\/40 { border-color: rgba(244, 63, 94, 0.35) !important; }
+
+[data-theme="cream"] .text-violet-200  { color: #5b21b6 !important; }
+[data-theme="cream"] .bg-violet-500\/10 { background-color: rgba(139, 92, 246, 0.12) !important; }
+[data-theme="cream"] .border-violet-400\/40 { border-color: rgba(139, 92, 246, 0.35) !important; }
+
+[data-theme="cream"] .text-stone-200   { color: #44403c !important; }
+[data-theme="cream"] .bg-stone-500\/10 { background-color: rgba(120, 113, 108, 0.12) !important; }
+[data-theme="cream"] .border-stone-400\/40 { border-color: rgba(120, 113, 108, 0.35) !important; }
+
+/* ─── Utility Classes ───────────────────────────────────────────── */
+
+.font-inter {
+  font-family: 'Inter Tight', var(--font-sans);
 }
 
 /* ===== Quill Dark Theme ===== */
@@ -169,10 +315,6 @@ quill-editor {
   color: #e7e5e4 !important;
 }
 
-.font-inter {
-  font-family: 'Inter Tight', var(--font-sans);
-}
-
 /* Smooth mobile menu transition */
 .max-h-0 {
   max-height: 0;
@@ -182,7 +324,8 @@ quill-editor {
   max-height: 24rem;
 }
 
-/* Simple thin scrollbar */
+/* ─── Scrollbar ─────────────────────────────────────────────────── */
+
 * {
   scrollbar-width: thin;
   scrollbar-color: #57534e transparent;
@@ -216,6 +359,7 @@ quill-editor {
   scrollbar-width: none;
 }
 
+/* ─── Animations ────────────────────────────────────────────────── */
 
 @keyframes content-enter {
   from {
@@ -230,6 +374,21 @@ quill-editor {
 
 .snappy-content {
   animation: content-enter 0.2s cubic-bezier(0.2, 0, 0, 1) forwards;
+}
+
+@keyframes fade-in-up {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-in-up {
+  animation: fade-in-up 0.3s cubic-bezier(0.2, 0, 0, 1) forwards;
 }
 
 /* Sidebar Backdrop */

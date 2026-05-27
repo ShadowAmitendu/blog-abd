@@ -13,6 +13,8 @@ import { SecuritySettings } from '../../shared/components/security-settings/secu
 import { ManagePosts } from '../dashboard/components/manage-posts/manage-posts';
 import { ProfileSettings } from '../dashboard/components/profile-settings/profile-settings';
 
+import { MediaLibrary } from '../../shared/components/media-library/media-library';
+
 /**
  * Limited dashboard for guest authors.
  *
@@ -24,7 +26,7 @@ import { ProfileSettings } from '../dashboard/components/profile-settings/profil
  */
 @Component({
   selector: 'app-guest-dashboard',
-  imports: [CommonModule, ReactiveFormsModule, SecuritySettings, ManagePosts, ProfileSettings],
+  imports: [CommonModule, ReactiveFormsModule, SecuritySettings, ManagePosts, ProfileSettings, MediaLibrary],
   templateUrl: './guest-dashboard.html',
   styleUrls: ['./guest-dashboard.css'],
 })
@@ -32,7 +34,7 @@ export class GuestDashboard implements OnInit {
   currentUser = signal<Models.User<Models.Preferences> | null>(null);
   isLoading = signal(true);
   isMobileMenuOpen = signal(false);
-  activeTab = signal<'posts' | 'profile' | 'security'>('posts');
+  activeTab = signal<'posts' | 'media' | 'profile' | 'security'>('posts');
   allPosts = signal<IBlogPost[]>([]);
   myPosts = computed(() => {
     const user = this.currentUser();
@@ -122,7 +124,7 @@ export class GuestDashboard implements OnInit {
     }
   }
 
-  selectTab(tab: 'posts' | 'profile' | 'security') {
+  selectTab(tab: 'posts' | 'media' | 'profile' | 'security') {
     if (this.activeTab() === tab) {
       this.isMobileMenuOpen.set(false);
       return;
@@ -224,7 +226,7 @@ export class GuestDashboard implements OnInit {
     }
   }
 
-  private isValidTab(value: string | null): value is 'posts' | 'profile' | 'security' {
-    return value === 'posts' || value === 'profile' || value === 'security';
+  private isValidTab(value: string | null): value is 'posts' | 'media' | 'profile' | 'security' {
+    return value === 'posts' || value === 'media' || value === 'profile' || value === 'security';
   }
 }

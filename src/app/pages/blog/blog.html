@@ -1,13 +1,13 @@
 <section class="max-w-6xl mx-auto px-6 lg:px-8 py-12 lg:py-16">
   <div class="flex flex-col sm:flex-row sm:items-center justify-between mt-3 gap-4">
     <div class="flex items-center justify-between">
-      <h1 class="font-serif text-[36px] font-semibold text-amber-400">Latest Notes</h1>
+      <h1 class="font-serif text-[36px] font-semibold text-primary">Latest Notes</h1>
 
       <!-- Mobile Search Toggle Icon -->
       <button
         (click)="toggleMobileSearch()"
         aria-label="Toggle search"
-        class="sm:hidden text-stone-400 hover:text-amber-400 transition-colors p-2 rounded-full hover:bg-stone-800/50"
+        class="sm:hidden text-muted hover:text-primary transition-colors p-2 rounded-full hover:bg-primary-soft"
         type="button"
       >
         @if (!isSearchVisibleMobile()) {
@@ -25,42 +25,63 @@
       class="relative max-w-sm w-full"
     >
       <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-        <span class="material-symbols-outlined text-xl! text-stone-500">search</span>
+        <span class="material-symbols-outlined text-xl! text-muted-soft">search</span>
       </div>
       <input
         (input)="setSearchQuery($event)"
         [value]="searchQuery()"
-        class="block w-full pl-10 pr-4 py-2 border border-stone-800/70 rounded-full leading-5 bg-stone-900/40 text-stone-200 placeholder-stone-500 focus:outline-none focus:ring-1 focus:ring-amber-400 focus:border-amber-400 sm:text-sm transition-colors"
+        class="block w-full pl-10 pr-4 py-2 border border-hairline rounded-full leading-5 bg-surface-card text-ink placeholder-muted-soft focus:outline-none focus:ring-1 focus:ring-primary focus:border-primary sm:text-sm transition-colors"
         placeholder="Search notes..."
         type="text"
       />
     </div>
   </div>
 
+  <!-- ========== TAG CAROUSEL ========== -->
+  @if (availableTags.length > 2) {
+    <div class="flex items-center w-full overflow-x-auto scrollbar-none gap-2 py-4 mt-4 snap-x">
+      @for (tag of availableTags; track tag) {
+        <button
+          (click)="selectTag(tag)"
+          [class]="tag === selectedTag()
+            ? 'shrink-0 snap-start px-4 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider transition-all duration-200 border bg-primary border-primary text-canvas-deep'
+            : 'shrink-0 snap-start px-4 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider transition-all duration-200 border bg-surface-card border-hairline text-muted hover:text-ink hover:border-muted'"
+          type="button"
+        >
+          {{ tag }}
+        </button>
+      }
+    </div>
+  }
+
   @if (isLoading()) {
     <div class="mt-12 flex justify-center py-12">
-      <div class="animate-pulse flex items-center space-x-2 text-stone-400">
-        <div class="w-2 h-2 bg-amber-400 rounded-full"></div>
-        <div class="w-2 h-2 bg-amber-400 rounded-full"></div>
-        <div class="w-2 h-2 bg-amber-400 rounded-full"></div>
+      <div class="animate-pulse flex items-center space-x-2 text-muted">
+        <div class="w-2 h-2 bg-primary rounded-full"></div>
+        <div class="w-2 h-2 bg-primary rounded-full"></div>
+        <div class="w-2 h-2 bg-primary rounded-full"></div>
       </div>
     </div>
   } @else if (posts.length === 0) {
     <div class="mt-12 flex justify-center py-12">
-      <p class="text-stone-400 font-inter">No notes published yet. Check back soon!</p>
+      <p class="text-muted font-inter">No notes published yet. Check back soon!</p>
+    </div>
+  } @else if (filteredPosts.length === 0) {
+    <div class="mt-12 flex justify-center py-12">
+      <p class="text-muted font-inter">No notes match your filter. Try a different tag or search term.</p>
     </div>
   } @else {
-    <div class="mt-6 divide-y divide-stone-800/70">
+    <div class="mt-6 divide-y divide-hairline">
       @for (post of pagedPosts; track post.slug) {
         <a
           [routerLink]="['/blog', post.slug]"
-          class="group block w-full rounded-xl px-4 py-6 transition-colors duration-200 hover:bg-stone-800/40 no-underline focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-amber-400/60"
+          class="group block w-full rounded-xl px-4 py-6 transition-colors duration-200 hover:bg-surface-card-hover no-underline focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary/60"
         >
           <div class="flex gap-5">
             <!-- Cover Image Thumbnail -->
             @if (post.coverImage) {
               <div
-                class="hidden sm:block shrink-0 w-28 h-20 rounded-lg overflow-hidden bg-stone-800"
+                class="hidden sm:block shrink-0 w-28 h-20 rounded-lg overflow-hidden bg-surface-elevated"
               >
                 <img
                   [alt]="post.title"
@@ -74,14 +95,14 @@
             <div class="flex-1 min-w-0">
               <!-- Title -->
               <h2
-                class="font-serif text-xl sm:text-2xl text-stone-100 group-hover:text-amber-400 transition-colors leading-snug line-clamp-1"
+                class="font-serif text-xl sm:text-2xl text-ink group-hover:text-primary transition-colors leading-snug line-clamp-1"
               >
                 {{ post.title }}
               </h2>
 
               <!-- Excerpt -->
               @if (post.excerpt) {
-                <p class="mt-1.5 text-sm text-stone-400 leading-relaxed font-sans line-clamp-2">
+                <p class="mt-1.5 text-sm text-muted leading-relaxed font-sans line-clamp-2">
                   {{ post.excerpt }}
                 </p>
               }
@@ -95,14 +116,14 @@
                   {{ post.tag }}
                 </span>
                 <span
-                  class="text-[11px] uppercase tracking-[0.15em] text-stone-500 font-sans whitespace-nowrap"
+                  class="text-[11px] uppercase tracking-[0.15em] text-muted-soft font-sans whitespace-nowrap"
                 >
                   {{ post.date }}
                 </span>
                 @if (post.readTime) {
-                  <span class="text-stone-700 hidden sm:inline">·</span>
+                  <span class="text-hairline hidden sm:inline">·</span>
                   <span
-                    class="hidden sm:inline text-[11px] uppercase tracking-[0.15em] text-stone-500 font-sans whitespace-nowrap"
+                    class="hidden sm:inline text-[11px] uppercase tracking-[0.15em] text-muted-soft font-sans whitespace-nowrap"
                   >
                     {{ post.readTime }}
                   </span>
@@ -112,7 +133,7 @@
 
             <!-- Arrow Indicator -->
             <div
-              class="hidden sm:flex items-center shrink-0 text-stone-700 group-hover:text-amber-400 transition-all group-hover:translate-x-1"
+              class="hidden sm:flex items-center shrink-0 text-muted-faint group-hover:text-primary transition-all group-hover:translate-x-1"
             >
               <span class="material-symbols-outlined text-xl!">arrow_forward</span>
             </div>
@@ -127,7 +148,7 @@
           (click)="setPage(1)"
           [disabled]="currentPage === 1"
           aria-label="First"
-          class="inline-flex items-center justify-center rounded-full border-2 border-stone-800/70 px-3 sm:px-4 py-2 text-xs sm:text-base font-bold uppercase tracking-[0.2em] sm:tracking-[0.3em] text-stone-300 transition disabled:opacity-40 font-inter"
+          class="inline-flex items-center justify-center rounded-full border-2 border-hairline px-3 sm:px-4 py-2 text-xs sm:text-base font-bold uppercase tracking-[0.2em] sm:tracking-[0.3em] text-body transition disabled:opacity-40 font-inter"
           type="button"
         >
           <span class="sm:hidden flex items-center">
@@ -139,7 +160,7 @@
           (click)="goPrev()"
           [disabled]="currentPage === 1"
           aria-label="Prev"
-          class="inline-flex items-center justify-center rounded-full border-2 border-stone-800/70 px-3 sm:px-4 py-2 text-xs sm:text-base font-bold uppercase tracking-[0.2em] sm:tracking-[0.3em] text-stone-300 transition disabled:opacity-40 font-inter"
+          class="inline-flex items-center justify-center rounded-full border-2 border-hairline px-3 sm:px-4 py-2 text-xs sm:text-base font-bold uppercase tracking-[0.2em] sm:tracking-[0.3em] text-body transition disabled:opacity-40 font-inter"
           type="button"
         >
           <span class="sm:hidden flex items-center">
@@ -150,9 +171,9 @@
         @for (page of pages; track page) {
           <button
             (click)="setPage(page)"
-            [class.bg-amber-400]="page === currentPage"
-            [class.text-stone-950]="page === currentPage"
-            class="min-w-11 sm:min-w-13 text-center rounded-full border-2 border-stone-800/70 px-3 sm:px-4 py-2 text-xs sm:text-base font-bold uppercase tracking-[0.2em] sm:tracking-[0.3em] text-stone-300 transition hover:border-amber-400 font-inter"
+            [class.bg-primary]="page === currentPage"
+            [class.text-canvas-deep]="page === currentPage"
+            class="min-w-11 sm:min-w-13 text-center rounded-full border-2 border-hairline px-3 sm:px-4 py-2 text-xs sm:text-base font-bold uppercase tracking-[0.2em] sm:tracking-[0.3em] text-body transition hover:border-primary font-inter"
             type="button"
           >
             {{ page }}
@@ -162,7 +183,7 @@
           (click)="goNext()"
           [disabled]="currentPage === totalPages"
           aria-label="Next"
-          class="inline-flex items-center justify-center rounded-full border-2 border-stone-800/70 px-3 sm:px-4 py-2 text-xs sm:text-base font-bold uppercase tracking-[0.2em] sm:tracking-[0.3em] text-stone-300 transition disabled:opacity-40 font-inter"
+          class="inline-flex items-center justify-center rounded-full border-2 border-hairline px-3 sm:px-4 py-2 text-xs sm:text-base font-bold uppercase tracking-[0.2em] sm:tracking-[0.3em] text-body transition disabled:opacity-40 font-inter"
           type="button"
         >
           <span class="sm:hidden flex items-center">
@@ -174,7 +195,7 @@
           (click)="setPage(totalPages)"
           [disabled]="currentPage === totalPages"
           aria-label="Last"
-          class="inline-flex items-center justify-center rounded-full border-2 border-stone-800/70 px-3 sm:px-4 py-2 text-xs sm:text-base font-bold uppercase tracking-[0.2em] sm:tracking-[0.3em] text-stone-300 transition disabled:opacity-40 font-inter"
+          class="inline-flex items-center justify-center rounded-full border-2 border-hairline px-3 sm:px-4 py-2 text-xs sm:text-base font-bold uppercase tracking-[0.2em] sm:tracking-[0.3em] text-body transition disabled:opacity-40 font-inter"
           type="button"
         >
           <span class="sm:hidden flex items-center">

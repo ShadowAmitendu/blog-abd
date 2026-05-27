@@ -1,17 +1,17 @@
 <main class="flex-1">
   <section class="max-w-4xl mx-auto px-6 lg:px-8 py-16 lg:py-20 space-y-10">
     <div class="space-y-3">
-      <p class="text-[10px] text-stone-500 font-bold uppercase tracking-[0.3em]">Legal</p>
-      <h1 class="text-3xl sm:text-4xl font-serif font-bold text-stone-100">Privacy Policy</h1>
-      <p class="text-xs text-stone-500">Last updated: May 11, 2026</p>
+      <p class="text-[10px] text-muted-soft font-bold uppercase tracking-[0.3em]">Legal</p>
+      <h1 class="text-3xl sm:text-4xl font-serif font-bold text-ink">Privacy Policy</h1>
+      <p class="text-xs text-muted-soft">Last updated: May 11, 2026</p>
     </div>
 
-    <div class="space-y-6 text-sm sm:text-base text-stone-300 leading-relaxed">
+    <div class="space-y-6 text-sm sm:text-base text-body leading-relaxed">
       <p>This policy explains how {{ siteName }} collects, uses, and protects your information.</p>
 
       <div class="space-y-2">
-        <h2 class="text-lg font-bold text-stone-100">Information We Collect</h2>
-        <ul class="list-disc pl-5 space-y-2 text-stone-400">
+        <h2 class="text-lg font-bold text-ink">Information We Collect</h2>
+        <ul class="list-disc pl-5 space-y-2 text-muted">
           <li>Basic account details if you register or authenticate.</li>
           <li>Usage data such as page visits and interactions.</li>
           <li>Uploaded content you choose to provide.</li>
@@ -19,8 +19,8 @@
       </div>
 
       <div class="space-y-2">
-        <h2 class="text-lg font-bold text-stone-100">How We Use Information</h2>
-        <ul class="list-disc pl-5 space-y-2 text-stone-400">
+        <h2 class="text-lg font-bold text-ink">How We Use Information</h2>
+        <ul class="list-disc pl-5 space-y-2 text-muted">
           <li>Provide, maintain, and improve the site.</li>
           <li>Secure accounts and prevent abuse.</li>
           <li>Communicate important updates when needed.</li>
@@ -28,7 +28,7 @@
       </div>
 
       <div class="space-y-2">
-        <h2 class="text-lg font-bold text-stone-100">Data Sharing</h2>
+        <h2 class="text-lg font-bold text-ink">Data Sharing</h2>
         <p>
           We do not sell your personal data. We may share data with trusted service providers only
           to operate the site, and only as necessary.
@@ -36,7 +36,7 @@
       </div>
 
       <div class="space-y-2">
-        <h2 class="text-lg font-bold text-stone-100">Cookies</h2>
+        <h2 class="text-lg font-bold text-ink">Cookies</h2>
         <p>
           We use cookies or similar technologies to keep sessions secure and improve the experience.
           You can control cookies through your browser settings.
@@ -44,12 +44,12 @@
       </div>
 
       <div class="space-y-2">
-        <h2 class="text-lg font-bold text-stone-100">Contact</h2>
+        <h2 class="text-lg font-bold text-ink">Contact</h2>
         <p>
           If you have questions about this policy, contact us at
           <a
             [href]="'mailto:' + (config()?.contactEmail || 'hello@example.com')"
-            class="text-amber-400 hover:text-amber-300 transition underline underline-offset-4"
+            class="text-primary hover:text-primary-active transition underline underline-offset-4"
           >
             {{ config()?.contactEmail || 'hello@example.com' }} </a
           >.

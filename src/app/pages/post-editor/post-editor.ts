@@ -14,6 +14,7 @@ import { QuillModule } from 'ngx-quill';
 import { marked } from 'marked';
 import katex from 'katex';
 import Quill from 'quill';
+import { Page } from '../../shared/components/page/page';
 
 // Make katex globally available for Quill formula module
 (window as any).katex = katex;
@@ -27,6 +28,7 @@ import Quill from 'quill';
     Button,
     QuillModule,
     FormField,
+    Page,
   ],
   templateUrl: './post-editor.html',
 })
@@ -59,6 +61,7 @@ export class PostEditor implements OnInit {
   isAdmin = signal(true);
   guestCanPost = signal(true);
   isVerified = signal(true);
+  showPreview = signal(false);
   tagColorOptions = [
     { label: 'Amber (Default)', value: 'border-amber-400/40 text-amber-200 bg-amber-500/10' },
     { label: 'Emerald (Green)', value: 'border-emerald-400/40 text-emerald-200 bg-emerald-500/10' },
@@ -109,6 +112,15 @@ export class PostEditor implements OnInit {
   private blogService = inject(BlogFacade);
   private imageCompression = inject(ImageCompressionService);
   private auth = inject(AuthService);
+  formatDateForInput(d: Date): string {
+    const year = d.getFullYear();
+    const month = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    const hours = String(d.getHours()).padStart(2, '0');
+    const minutes = String(d.getMinutes()).padStart(2, '0');
+    return `${year}-${month}-${day}T${hours}:${minutes}`;
+  }
+
   postForm = this.fb.group({
     title: ['', Validators.required],
     slug: ['', Validators.required],
@@ -119,6 +131,7 @@ export class PostEditor implements OnInit {
     excerpt: ['', Validators.required],
     body: ['', Validators.required],
     isPublished: [true],
+    date: [this.formatDateForInput(new Date()), Validators.required],
   });
   private router = inject(Router);
   private route = inject(ActivatedRoute);
@@ -164,6 +177,7 @@ export class PostEditor implements OnInit {
           excerpt: post.excerpt,
           body: bodyHtml,
           isPublished: post.isPublished ?? true,
+          date: post.rawDate ? this.formatDateForInput(new Date(post.rawDate)) : this.formatDateForInput(new Date()),
         });
         if (post.coverImage) {
           this.currentCoverImageUrl.set(post.coverImage);
@@ -283,6 +297,7 @@ export class PostEditor implements OnInit {
         coverImage: finalCoverImage || undefined,
         titleFont: formVal.titleFont || undefined,
         isPublished: formVal.isPublished ?? true,
+        date: formVal.date ? new Date(formVal.date).toISOString() : new Date().toISOString(),
       };
 
       if (this.isEditing && this.postId) {
@@ -299,7 +314,13 @@ export class PostEditor implements OnInit {
       this.isSaving.set(false);
     }
   }
+  openPreview() {
+    this.showPreview.set(true);
+  }
 
+  closePreview() {
+    this.showPreview.set(false);
+  }
   goToDashboard() {
     this.showSuccessModal.set(false);
     if (this.isAdmin()) {

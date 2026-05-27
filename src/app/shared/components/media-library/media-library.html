@@ -1,0 +1,166 @@
+<div class="space-y-6 snappy-content">
+  <!-- ====== UPLOAD DROPZONE ====== -->
+  <div
+    (dragover)="onDragOver($event)"
+    (drop)="onDrop($event)"
+    class="relative overflow-hidden rounded-lg border-2 border-stone-800 border-dashed bg-stone-900/30 p-8 text-center transition hover:border-amber-400/40 hover:bg-stone-900/50"
+  >
+    <input
+      (change)="onFileSelected($event)"
+      accept="image/*,application/pdf,video/*"
+      class="hidden"
+      id="media-file-picker"
+      type="file"
+    />
+    <label for="media-file-picker" class="cursor-pointer block">
+      <div class="flex flex-col items-center justify-center py-4">
+        <div class="w-12 h-12 rounded-xl bg-amber-400/5 border border-amber-400/20 text-amber-400 flex items-center justify-center mb-4">
+          <span class="material-symbols-outlined text-2xl!">cloud_upload</span>
+        </div>
+        <p class="text-sm font-semibold text-stone-200">
+          <span class="text-amber-400">Click to upload assets</span> or drag and drop
+        </p>
+        <p class="text-xs text-stone-500 mt-1 uppercase tracking-wider font-bold">
+          Images, Documents, Videos
+        </p>
+      </div>
+    </label>
+
+    @if (isUploading()) {
+      <div class="absolute inset-0 bg-stone-950/80 backdrop-blur-xs flex flex-col items-center justify-center gap-3">
+        <div class="w-10 h-10 border-2 border-stone-800 border-t-amber-400 rounded-full animate-spin"></div>
+        <p class="text-[10px] text-amber-400 uppercase tracking-widest font-black">Storing file in cloud bucket...</p>
+      </div>
+    }
+  </div>
+
+  <!-- ====== GALLERY CONTENT ====== -->
+  @if (isLoading()) {
+    <div class="flex flex-col items-center justify-center py-24 gap-4 bg-stone-900/30 border border-stone-800 border-dashed rounded-lg">
+      <div class="w-10 h-10 border-2 border-stone-800 border-t-stone-400 rounded-full animate-spin"></div>
+      <p class="text-[10px] font-bold text-stone-500 uppercase tracking-widest">Listing cloud files...</p>
+    </div>
+  } @else if (errorMessage()) {
+    <div class="p-6 bg-red-500/5 border border-red-500/10 rounded-lg text-center">
+      <span class="material-symbols-outlined text-red-500 text-3xl! mb-3">error</span>
+      <p class="text-red-400 text-sm font-bold">{{ errorMessage() }}</p>
+      <button (click)="loadFiles()" class="mt-4 px-4 py-2 bg-stone-850 hover:bg-stone-800 text-stone-300 text-xs font-bold rounded-lg border border-stone-800">
+        Retry sync
+      </button>
+    </div>
+  } @else if (files().length === 0) {
+    <div class="bg-stone-900/30 border border-stone-800 border-dashed rounded-lg p-20 text-center">
+      <div class="w-16 h-16 mx-auto bg-stone-950/50 rounded-2xl flex items-center justify-center mb-6 text-stone-600 border border-stone-800">
+        <span class="material-symbols-outlined text-3xl!">folder_open</span>
+      </div>
+      <h3 class="text-lg font-bold text-stone-300 mb-2 font-sans">Storage Bucket Empty</h3>
+      <p class="text-stone-500 text-xs max-w-xs mx-auto leading-relaxed">
+        Upload covers, author avatars, post images, or assets here to manage them centrally.
+      </p>
+    </div>
+  } @else {
+    <!-- Grid Gallery -->
+    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
+      @for (file of files(); track file.$id) {
+        <div class="group bg-stone-900 border border-stone-800 rounded-xl overflow-hidden shadow-sm flex flex-col hover:border-stone-700 transition duration-300 relative">
+          <!-- Preview Area -->
+          <div class="h-32 bg-stone-950 border-b border-stone-900 flex items-center justify-center overflow-hidden relative">
+            @if (isImage(file.mimeType)) {
+              <img
+                [src]="getPublicUrl(file.$id)"
+                [alt]="file.name"
+                class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                loading="lazy"
+              />
+            } @else {
+              <div class="flex flex-col items-center justify-center text-stone-500 gap-2">
+                <span class="material-symbols-outlined text-4xl!">description</span>
+                <span class="text-[9px] uppercase tracking-wider font-bold bg-stone-900/80 px-2 py-0.5 rounded border border-stone-800">
+                  {{ file.mimeType.split('/')[1] || 'FILE' }}
+                </span>
+              </div>
+            }
+
+            <!-- Quick copy overlay for desktop -->
+            <div class="absolute inset-0 bg-stone-950/80 backdrop-blur-xs flex items-center justify-center opacity-0 group-hover:opacity-100 transition duration-300 z-10">
+              <button
+                (click)="copyUrl(file)"
+                class="px-4 py-2 bg-stone-100 text-stone-950 text-[10px] font-black uppercase tracking-widest rounded-lg shadow-xl hover:bg-white transition"
+              >
+                {{ copiedFileId() === file.$id ? 'Copied!' : 'Copy URL' }}
+              </button>
+            </div>
+          </div>
+
+          <!-- File Details -->
+          <div class="p-3.5 flex-1 flex flex-col justify-between">
+            <div>
+              <p class="text-xs font-semibold text-stone-200 truncate" [title]="file.name">
+                {{ file.name }}
+              </p>
+              <div class="flex items-center justify-between mt-2.5">
+                <span class="text-[9px] font-mono text-stone-500">{{ formatDate(file.$createdAt) }}</span>
+                <span class="text-[9px] font-mono text-stone-500 bg-stone-950 px-1.5 py-0.5 rounded border border-stone-850">
+                  {{ formatBytes(file.sizeOriginal) }}
+                </span>
+              </div>
+            </div>
+
+            <!-- Action buttons for smaller sizes / mobile -->
+            <div class="mt-4 pt-3 border-t border-stone-850 flex items-center justify-between md:group-hover:opacity-100 transition">
+              <button
+                (click)="copyUrl(file)"
+                class="md:hidden flex items-center justify-center p-2 bg-stone-800/40 text-stone-400 hover:text-stone-200 rounded-lg transition border border-stone-850/50"
+                title="Copy Link"
+              >
+                <span class="material-symbols-outlined text-sm!">link</span>
+              </button>
+
+              <button
+                (click)="openDeleteModal(file)"
+                class="ml-auto flex items-center justify-center p-2 bg-red-500/5 text-stone-500 hover:text-red-500 rounded-lg transition border border-red-500/10"
+                title="Delete Asset"
+              >
+                <span class="material-symbols-outlined text-sm!">delete</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      }
+    </div>
+  }
+</div>
+
+<!-- ====== DELETION CONFIRMATION MODAL ====== -->
+@if (isDeleteModalOpen()) {
+  <div class="fixed inset-0 z-[200] flex items-center justify-center p-6 bg-stone-950/90 backdrop-blur-xl">
+    <div class="bg-stone-900 border border-stone-800 rounded-lg p-10 w-full max-w-lg shadow-2xl overflow-hidden animate-fade-in-up">
+      <div class="w-16 h-16 bg-red-500/10 border border-red-500/20 rounded-2xl flex items-center justify-center mb-8 text-red-500">
+        <span class="material-symbols-outlined text-4xl!">warning</span>
+      </div>
+      <h2 class="text-3xl font-bold text-red-500 mb-3 font-sans">Delete Permanent Asset?</h2>
+      <p class="text-stone-400 text-base mb-10 leading-relaxed">
+        Are you certain you want to delete "<span class="text-stone-100 font-bold">{{ fileToDelete()?.name }}</span>"? 
+        This asset will be permanently removed from Appwrite Storage. Any posts utilizing this URL will display a broken link.
+      </p>
+      <div class="flex items-center justify-end gap-4">
+        <button
+          (click)="closeDeleteModal()"
+          class="px-8 py-3 bg-stone-800 hover:bg-stone-700 text-stone-200 text-xs font-bold uppercase tracking-widest rounded-lg transition-all"
+        >
+          Abort
+        </button>
+        <button
+          (click)="confirmDelete()"
+          [disabled]="isDeleting()"
+          class="px-8 py-3 bg-red-600 hover:bg-red-500 text-white text-xs font-bold uppercase tracking-widest rounded-lg transition-all shadow-xl shadow-red-600/20 active:scale-95 flex items-center gap-2"
+        >
+          @if (isDeleting()) {
+            <div class="w-4 h-4 border border-stone-800 border-t-white rounded-full animate-spin"></div>
+          }
+          {{ isDeleting() ? 'Decommissioning...' : 'Decommission' }}
+        </button>
+      </div>
+    </div>
+  </div>
+}

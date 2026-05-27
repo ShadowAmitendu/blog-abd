@@ -1,0 +1,154 @@
+@if (isBrowserSpeechSupported() && sentences().length > 0) {
+  <!-- Dual Layout Container -->
+  <div 
+    [class]="!isFloating() ? 'w-full my-6' : 'fixed bottom-22 right-6 z-40 pointer-events-auto md:bottom-24 md:right-8'"
+    class="audio-reader-component transition-all duration-300"
+  >
+    <!-- Inline Layout -->
+    @if (!isFloating()) {
+      <div class="rounded-2xl border border-hairline bg-surface-card shadow-sm p-3.5 flex flex-col gap-3">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 min-w-0">
+          
+          <!-- Left Side: Play Button + Animated Equalizer + Title/Status -->
+          <div class="flex items-center gap-3 min-w-0 flex-1">
+            <!-- Play/Pause Button (Primary round button with shadow) -->
+            <button 
+              (click)="togglePlay()" 
+              class="w-10 h-10 rounded-full bg-primary flex items-center justify-center text-canvas-deep hover:scale-105 active:scale-95 transition-all duration-200 shadow-md shadow-primary/20 shrink-0 cursor-pointer"
+              [title]="isPlaying() ? 'Pause' : 'Play'"
+            >
+              <span class="material-symbols-outlined !text-lg font-black">
+                {{ isPlaying() ? 'pause' : 'play_arrow' }}
+              </span>
+            </button>
+            
+            <!-- Title & Status Text Column -->
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="text-[9px] font-black uppercase tracking-[0.15em] text-primary leading-none">Narration</span>
+                
+                <!-- Animated Equalizer Wave -->
+                <div class="flex items-end gap-[2px] h-3.5 shrink-0" title="Audio active status">
+                  <div class="w-0.5 rounded bg-primary/70 h-1.5 equalizer-bar" [class.playing]="isPlaying()"></div>
+                  <div class="w-0.5 rounded bg-primary/70 h-3.5 equalizer-bar" [class.playing]="isPlaying()"></div>
+                  <div class="w-0.5 rounded bg-primary/70 h-2.5 equalizer-bar" [class.playing]="isPlaying()"></div>
+                </div>
+                
+                <!-- Progress Badge (e.g. 1 / 57) -->
+                <span class="text-[9px] font-bold font-mono text-muted bg-canvas-deep px-1.5 py-0.5 rounded border border-hairline shrink-0">
+                  {{ currentIndex() + 1 }} / {{ sentences().length }}
+                </span>
+              </div>
+              
+              <h4 class="text-xs font-bold text-ink truncate leading-tight mt-1.5">
+                {{ isPlaying() ? sentences()[currentIndex()] : 'Listen to this Article' }}
+              </h4>
+            </div>
+          </div>
+
+          <!-- Right Side: Skip Controls + Dropdowns -->
+          <div class="flex items-center justify-between sm:justify-end gap-2 shrink-0 border-t border-hairline/40 pt-3 sm:border-t-0 sm:pt-0">
+            <!-- Prev/Next Mini Buttons -->
+            <div class="flex items-center gap-0.5 bg-canvas-deep border border-hairline rounded-lg p-0.5">
+              <button 
+                (click)="prevSentence()" 
+                [disabled]="currentIndex() === 0" 
+                class="w-7 h-7 rounded flex items-center justify-center text-muted hover:text-ink hover:bg-white/5 active:scale-95 disabled:opacity-20 disabled:pointer-events-none transition-all cursor-pointer"
+                title="Previous sentence"
+              >
+                <span class="material-symbols-outlined !text-sm">skip_previous</span>
+              </button>
+              <button 
+                (click)="nextSentence()" 
+                [disabled]="currentIndex() >= sentences().length - 1" 
+                class="w-7 h-7 rounded flex items-center justify-center text-muted hover:text-ink hover:bg-white/5 active:scale-95 disabled:opacity-20 disabled:pointer-events-none transition-all cursor-pointer"
+                title="Next sentence"
+              >
+                <span class="material-symbols-outlined !text-sm">skip_next</span>
+              </button>
+            </div>
+
+            <!-- Voice Selector -->
+            @if (availableVoices().length > 0) {
+              <select 
+                (change)="onVoiceChange($event)"
+                class="bg-canvas-deep border border-hairline text-muted hover:text-ink text-[11px] font-bold rounded-lg px-2 py-1.5 focus:outline-none cursor-pointer max-w-[110px] sm:max-w-[140px] truncate transition-all"
+                title="Select Voice"
+              >
+                @for (v of availableVoices(); track v.name) {
+                  <option [value]="v.name" [selected]="selectedVoice()?.name === v.name" class="bg-canvas-deep text-ink">
+                    {{ v.name }}
+                  </option>
+                }
+              </select>
+            }
+
+            <!-- Speed Selector -->
+            <select 
+              (change)="onSpeedChange($event)"
+              class="bg-canvas-deep border border-hairline text-muted hover:text-ink text-[11px] font-bold rounded-lg px-2 py-1.5 focus:outline-none cursor-pointer w-[60px] transition-all"
+              title="Playback Speed"
+            >
+              @for (r of supportedRates; track r) {
+                <option [value]="r" [selected]="rate() === r" class="bg-canvas-deep text-ink">
+                  {{ r }}x
+                </option>
+              }
+            </select>
+          </div>
+
+        </div>
+
+        <!-- Sleek Horizontal Progress Bar -->
+        <div class="w-full h-1 bg-canvas-deep rounded-full overflow-hidden">
+          <div 
+            class="h-full bg-gradient-to-r from-primary to-primary-active rounded-full transition-all duration-300 ease-out" 
+            [style.width.%]="getProgressPercentage()"
+          ></div>
+        </div>
+      </div>
+    }
+
+    <!-- Sticky Floating Capsule Layout -->
+    @if (isFloating()) {
+      <div class="flex items-center p-2.5 px-4 gap-3.5 rounded-full border border-primary/30 bg-surface-card shadow-2xl hover:border-primary hover:shadow-primary/5 transition-all duration-300 animate-[floatCapsule_0.4s_cubic-bezier(0.16,1,0.3,1)_forwards]">
+        <!-- Compact mini-visualizer -->
+        <div class="flex items-end justify-center gap-[3px] w-8 h-8 rounded-lg bg-primary-soft border border-primary/20 pb-2 cursor-pointer shrink-0 transition-all duration-300" (click)="togglePlay()" title="Toggle playback">
+          <div class="w-0.5 rounded-xs bg-primary h-1.5 equalizer-bar" [class.playing]="isPlaying()"></div>
+          <div class="w-0.5 rounded-xs bg-primary h-3.5 equalizer-bar" [class.playing]="isPlaying()"></div>
+          <div class="w-0.5 rounded-xs bg-primary h-2.5 equalizer-bar" [class.playing]="isPlaying()"></div>
+        </div>
+
+        <!-- Divider -->
+        <div class="w-[1px] h-5 bg-hairline shrink-0"></div>
+
+        <!-- Play / Pause Compact -->
+        <button 
+          (click)="togglePlay()" 
+          class="w-8 h-8 rounded-full bg-primary flex items-center justify-center text-canvas-deep hover:scale-105 active:scale-95 transition-all duration-200 shrink-0" 
+          [title]="isPlaying() ? 'Pause' : 'Play'"
+        >
+          <span class="material-symbols-outlined !text-base">
+            {{ isPlaying() ? 'pause' : 'play_arrow' }}
+          </span>
+        </button>
+
+        <!-- Progress and Skip Next -->
+        <div class="inline-flex items-center justify-center shrink-0">
+          <span class="text-[10px] font-bold font-mono text-muted tracking-tighter">
+            {{ currentIndex() + 1 }}/{{ sentences().length }}
+          </span>
+        </div>
+
+        <button 
+          (click)="nextSentence()" 
+          [disabled]="currentIndex() >= sentences().length - 1" 
+          class="w-7 h-7 rounded-full flex items-center justify-center text-muted hover:text-ink hover:bg-white/5 active:scale-95 disabled:opacity-20 transition-all duration-200 shrink-0"
+          title="Next sentence"
+        >
+          <span class="material-symbols-outlined !text-base">skip_next</span>
+        </button>
+      </div>
+    }
+  </div>
+}

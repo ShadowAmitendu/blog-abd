@@ -123,10 +123,15 @@
                 post.date
               }}</span>
             </div>
-            @if (post.isPublished) {
+            @if (post.status === 'published') {
               <span
                 class="px-2 py-0.5 rounded-lg text-[8px] font-black uppercase tracking-widest bg-emerald-500/10 text-emerald-500 border border-emerald-500/20"
                 >Live</span
+              >
+            } @else if (post.status === 'scheduled') {
+              <span
+                class="px-2 py-0.5 rounded-lg text-[8px] font-black uppercase tracking-widest bg-amber-500/10 text-amber-400 border border-amber-500/20 animate-pulse"
+                >Scheduled</span
               >
             } @else {
               <span
@@ -241,10 +246,15 @@
                   </a>
                 </td>
                 <td class="px-6 py-4 text-center">
-                  @if (post.isPublished) {
+                  @if (post.status === 'published') {
                     <span
                       class="inline-flex items-center px-2.5 py-1 rounded-lg text-[9px] font-black uppercase tracking-widest bg-emerald-500/10 text-emerald-500 border border-emerald-500/20 shadow-lg shadow-emerald-500/5"
                       >Published</span
+                    >
+                  } @else if (post.status === 'scheduled') {
+                    <span
+                      class="inline-flex items-center px-2.5 py-1 rounded-lg text-[9px] font-black uppercase tracking-widest bg-amber-500/10 text-amber-400 border border-amber-500/20 shadow-lg shadow-amber-500/5 animate-pulse"
+                      >Scheduled</span
                     >
                   } @else {
                     <span
