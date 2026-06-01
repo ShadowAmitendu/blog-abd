@@ -1,0 +1,166 @@
+<!-- ═══════ PREV / NEXT NAVIGATION ═══════ -->
+@if (prevPost() || nextPost()) {
+  <nav class="mt-16 pt-12 border-t border-hairline" aria-label="Post navigation">
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+      <!-- Previous (Older) Post -->
+      @if (prevPost(); as prev) {
+        <a
+          [routerLink]="['/blog', prev.slug]"
+          class="group flex w-full items-start gap-4 sm:gap-5 p-5 sm:p-6 rounded-xl border border-hairline bg-surface-card !no-underline cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 transition-all duration-200 hover:bg-surface-card-hover hover:border-hairline-soft hover:shadow-[0_12px_30px_-22px_var(--theme-shadow-color)] sm:items-center"
+        >
+          <!-- Arrow icon -->
+          <div
+            class="flex items-center justify-center w-11 h-11 rounded-lg border border-hairline bg-canvas shrink-0 transition-colors duration-200 group-hover:border-primary/30 group-hover:bg-primary-soft"
+          >
+            <span
+              class="material-symbols-outlined text-lg! text-muted transition-colors duration-200 group-hover:text-primary"
+              >arrow_back</span
+            >
+          </div>
+
+          <!-- Text content -->
+          <div class="min-w-0 flex-1">
+            <span
+              class="text-[9px] text-muted-faint font-bold uppercase tracking-[0.28em] block transition-colors duration-200 group-hover:text-ink-strong"
+              >Previous</span
+            >
+            <span
+              class="mt-1 block text-[16px] sm:text-[18px] font-serif font-bold text-ink leading-snug line-clamp-2 transition-colors duration-200 group-hover:text-ink-strong"
+            >
+              {{ prev.title }}
+            </span>
+            @if (prev.excerpt) {
+              <p
+                class="mt-2 text-sm text-muted leading-relaxed line-clamp-2 transition-colors duration-200 group-hover:text-body-strong"
+              >
+                {{ prev.excerpt }}
+              </p>
+            }
+            <div
+              class="mt-3 flex items-center gap-2 text-[10px] uppercase tracking-[0.2em] text-muted-faint transition-colors duration-200 group-hover:text-ink-strong"
+            >
+              <span>{{ prev.date }}</span>
+              <span class="text-hairline">•</span>
+              <span>Older post</span>
+            </div>
+          </div>
+        </a>
+      } @else {
+        <div class="hidden sm:block"></div>
+      }
+
+      <!-- Next (Newer) Post -->
+      @if (nextPost(); as next) {
+        <a
+          [routerLink]="['/blog', next.slug]"
+          class="group flex w-full items-start gap-4 sm:gap-5 p-5 sm:p-6 rounded-xl border border-hairline bg-surface-card !no-underline cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 transition-all duration-200 hover:bg-surface-card-hover hover:border-hairline-soft hover:shadow-[0_12px_30px_-22px_var(--theme-shadow-color)] sm:flex-row-reverse sm:text-right sm:items-center"
+        >
+          <!-- Arrow icon -->
+          <div
+            class="flex items-center justify-center w-11 h-11 rounded-lg border border-hairline bg-canvas shrink-0 transition-colors duration-200 group-hover:border-primary/30 group-hover:bg-primary-soft"
+          >
+            <span
+              class="material-symbols-outlined text-lg! text-muted transition-colors duration-200 group-hover:text-primary"
+              >arrow_forward</span
+            >
+          </div>
+
+          <!-- Text content -->
+          <div class="min-w-0 flex-1">
+            <span
+              class="text-[9px] text-muted-faint font-bold uppercase tracking-[0.28em] block transition-colors duration-200 group-hover:text-ink-strong"
+              >Next</span
+            >
+            <span
+              class="mt-1 block text-[16px] sm:text-[18px] font-serif font-bold text-ink leading-snug line-clamp-2 transition-colors duration-200 group-hover:text-ink-strong"
+            >
+              {{ next.title }}
+            </span>
+            @if (next.excerpt) {
+              <p
+                class="mt-2 text-sm text-muted leading-relaxed line-clamp-2 transition-colors duration-200 group-hover:text-body-strong"
+              >
+                {{ next.excerpt }}
+              </p>
+            }
+            <div
+              class="mt-3 flex items-center gap-2 text-[10px] uppercase tracking-[0.2em] text-muted-faint transition-colors duration-200 group-hover:text-ink-strong sm:justify-end"
+            >
+              <span>{{ next.date }}</span>
+              <span class="text-hairline">•</span>
+              <span>Newer post</span>
+            </div>
+          </div>
+        </a>
+      }
+    </div>
+  </nav>
+}
+
+<!-- ═══════ LATEST POSTS GRID ═══════ -->
+@if (latestPosts().length > 0) {
+  <section class="mt-16 rounded-[2rem] border border-hairline bg-surface-card/40 p-5 sm:p-7 lg:p-8">
+    <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between mb-8">
+      <div class="max-w-2xl">
+        <div class="flex items-center gap-3 mb-3">
+          <div
+            class="flex items-center justify-center w-9 h-9 rounded-lg bg-primary/5 border border-primary/15"
+          >
+            <span class="material-symbols-outlined text-base! text-primary/70">auto_stories</span>
+          </div>
+          <span class="text-[9px] text-muted-faint font-bold uppercase tracking-[0.28em]">
+            Recommended reading
+          </span>
+        </div>
+        <h3 class="text-[26px] sm:text-[30px] font-serif font-bold text-ink leading-tight">
+          More to Explore
+        </h3>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+      @for (post of latestPosts(); track post.slug; let i = $index) {
+        <a
+          [routerLink]="['/blog', post.slug]"
+          class="group flex w-full flex-col gap-0 p-5 sm:p-6 rounded-2xl border border-hairline bg-surface-card !no-underline cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 transition-all duration-200 hover:bg-surface-card-hover hover:border-hairline-soft hover:shadow-[0_12px_30px_-22px_var(--theme-shadow-color)]"
+        >
+          <!-- Content -->
+          <div class="min-w-0 flex-1 flex flex-col">
+            @if (post.tag) {
+              <span
+                class="w-fit rounded-full border border-primary/15 bg-primary/5 px-2.5 py-1 text-[9px] font-bold uppercase tracking-[0.22em] text-primary/70 transition-colors duration-200 group-hover:border-primary/30 group-hover:bg-primary-soft group-hover:text-primary"
+              >
+                {{ post.tag }}
+              </span>
+            }
+            <h4
+              class="mt-3 text-[15px] sm:text-[16px] font-serif font-bold text-ink leading-snug line-clamp-2 transition-colors duration-200 group-hover:text-ink-strong"
+            >
+              {{ post.title }}
+            </h4>
+            @if (post.excerpt) {
+              <p
+                class="mt-3 text-sm sm:text-[15px] text-muted leading-relaxed line-clamp-2 transition-colors duration-200 group-hover:text-body-strong"
+              >
+                {{ post.excerpt }}
+              </p>
+            }
+            <div
+              class="mt-auto pt-4 flex items-center justify-between gap-3 border-t border-hairline transition-colors duration-200 group-hover:border-hairline-soft"
+            >
+              <div
+                class="flex flex-wrap items-center gap-x-2 gap-y-1 text-[9px] uppercase tracking-[0.18em] text-muted-faint transition-colors duration-200 group-hover:text-ink-strong"
+              >
+                <span>{{ post.date }}</span>
+                @if (post.readTime) {
+                  <span class="text-hairline">•</span>
+                  <span>{{ post.readTime }}</span>
+                }
+              </div>
+            </div>
+          </div>
+        </a>
+      }
+    </div>
+  </section>
+}

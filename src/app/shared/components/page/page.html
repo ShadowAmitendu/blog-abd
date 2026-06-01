@@ -9,7 +9,17 @@
   @if (coverImage) {
     <div class="relative w-full min-h-[70vh] sm:min-h-[80vh] flex flex-col justify-end">
       <!-- Cover Image -->
-      <img alt="Cover" class="absolute inset-0 w-full h-full object-cover select-none" [src]="coverImage" loading="lazy" [style.view-transition-name]="slug ? 'cover-' + slug : null" draggable="false" (contextmenu)="$event.preventDefault()" (dragstart)="$event.preventDefault()" style="-webkit-user-select: none; user-select: none; -webkit-touch-callout: none;" />
+      <img
+        alt="Cover"
+        class="absolute inset-0 w-full h-full object-cover select-none"
+        [src]="coverImage"
+        loading="lazy"
+        [style.view-transition-name]="slug ? 'cover-' + slug : null"
+        draggable="false"
+        (contextmenu)="$event.preventDefault()"
+        (dragstart)="$event.preventDefault()"
+        style="-webkit-user-select: none; user-select: none; -webkit-touch-callout: none"
+      />
 
       <!-- Gradient Overlay -->
       <div
@@ -36,7 +46,9 @@
         </h1>
 
         @if (subtitle) {
-          <p class="text-base sm:text-lg text-body/90 leading-relaxed font-sans max-w-2xl animate-fade-in-delayed">
+          <p
+            class="text-base sm:text-lg text-body/90 leading-relaxed font-sans max-w-2xl animate-fade-in-delayed"
+          >
             {{ subtitle }}
           </p>
         }
@@ -92,7 +104,9 @@
         </h1>
 
         @if (subtitle) {
-          <p class="text-base sm:text-lg text-muted leading-relaxed font-sans max-w-2xl animate-fade-in-delayed">
+          <p
+            class="text-base sm:text-lg text-muted leading-relaxed font-sans max-w-2xl animate-fade-in-delayed"
+          >
             {{ subtitle }}
           </p>
         }
@@ -182,10 +196,12 @@
       </button>
     } @else {
       <!-- Expanded ToC -->
-      <div 
+      <div
         class="hidden lg:block fixed right-6 top-1/2 -translate-y-1/2 w-64 z-40 transition-all duration-500 animate-fade-in"
       >
-        <div class="relative p-5 rounded-2xl bg-surface-card border border-hairline shadow-lg backdrop-blur-md max-h-[80vh] overflow-y-auto custom-scrollbar">
+        <div
+          class="relative p-5 rounded-2xl bg-surface-card border border-hairline shadow-lg backdrop-blur-md max-h-[80vh] overflow-y-auto custom-scrollbar"
+        >
           <!-- Minimize button -->
           <button
             (click)="toggleFloatingToc()"
@@ -208,7 +224,7 @@
 
     <!-- X / Twitter -->
     <a
-      [href]="'https://twitter.com/intent/tweet?text=' + encodeText(title) + '&url=' + currentUrl()"
+      [href]="'https://twitter.com/intent/tweet?text=' + encodeText(title) + '&url=' + shareUrl"
       class="w-10 h-10 rounded-full border border-hairline bg-surface-card hover:border-primary/50 hover:bg-primary-soft flex items-center justify-center text-muted-soft hover:text-primary transition-all backdrop-blur-sm group"
       rel="noopener"
       target="_blank"
@@ -223,7 +239,7 @@
 
     <!-- LinkedIn -->
     <a
-      [href]="'https://www.linkedin.com/sharing/share-offsite/?url=' + currentUrl()"
+      [href]="'https://www.linkedin.com/sharing/share-offsite/?url=' + shareUrl"
       class="w-10 h-10 rounded-full border border-hairline bg-surface-card hover:border-blue-400/50 hover:bg-blue-400/10 flex items-center justify-center text-muted-soft hover:text-blue-400 transition-all backdrop-blur-sm"
       rel="noopener"
       target="_blank"
@@ -238,7 +254,7 @@
 
     <!-- Facebook -->
     <a
-      [href]="'https://www.facebook.com/sharer/sharer.php?u=' + currentUrl()"
+      [href]="'https://www.facebook.com/sharer/sharer.php?u=' + shareUrl"
       class="w-10 h-10 rounded-full border border-hairline bg-surface-card hover:border-blue-500/50 hover:bg-blue-500/10 flex items-center justify-center text-muted-soft hover:text-blue-500 transition-all backdrop-blur-sm"
       rel="noopener"
       target="_blank"
@@ -253,7 +269,7 @@
 
     <!-- WhatsApp -->
     <a
-      [href]="'https://wa.me/?text=' + encodeText(title + ' — ') + currentUrl()"
+      [href]="'https://wa.me/?text=' + encodeText(title + ' — ') + shareUrl"
       class="w-10 h-10 rounded-full border border-hairline bg-surface-card hover:border-green-400/50 hover:bg-green-400/10 flex items-center justify-center text-muted-soft hover:text-green-400 transition-all backdrop-blur-sm"
       rel="noopener"
       target="_blank"
@@ -282,16 +298,20 @@
 
   <!-- ========== BODY CONTENT AND TOC ========== -->
   <div class="max-w-3xl mx-auto px-6 lg:px-8 pb-12 pt-2 sm:pb-16 sm:pt-4">
-    
     <!-- INLINE TOC -->
     @if (showToc) {
-      <div #inlineToc class="mb-10 p-6 rounded-2xl bg-surface-card border border-hairline shadow-sm">
+      <div
+        #inlineToc
+        class="mb-10 p-6 rounded-2xl bg-surface-card border border-hairline shadow-sm"
+      >
         <app-toc contentSelector=".blog-content"></app-toc>
       </div>
     }
 
     <!-- MAIN ARTICLE COLUMN -->
-    <div class="w-full text-body leading-[1.9] text-[1.1rem] sm:text-[1.15rem] font-sans blog-content first-letter-drop">
+    <div
+      class="w-full text-body leading-[1.9] text-[1.1rem] sm:text-[1.15rem] font-sans blog-content first-letter-drop"
+    >
       <ng-content></ng-content>
     </div>
   </div>
@@ -304,9 +324,7 @@
       </p>
       <div class="flex items-center gap-3 flex-wrap">
         <a
-          [href]="
-            'https://twitter.com/intent/tweet?text=' + encodeText(title) + '&url=' + currentUrl()
-          "
+          [href]="'https://twitter.com/intent/tweet?text=' + encodeText(title) + '&url=' + shareUrl"
           class="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-hairline bg-surface-card text-muted hover:border-muted-faint hover:text-ink transition text-xs font-bold uppercase tracking-widest"
           rel="noopener"
           target="_blank"
@@ -319,7 +337,7 @@
           Post
         </a>
         <a
-          [href]="'https://www.linkedin.com/sharing/share-offsite/?url=' + currentUrl()"
+          [href]="'https://www.linkedin.com/sharing/share-offsite/?url=' + shareUrl"
           class="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-hairline bg-surface-card text-muted hover:border-muted-faint hover:text-ink transition text-xs font-bold uppercase tracking-widest"
           rel="noopener"
           target="_blank"
@@ -332,7 +350,7 @@
           LinkedIn
         </a>
         <a
-          [href]="'https://wa.me/?text=' + encodeText(title + ' — ') + currentUrl()"
+          [href]="'https://wa.me/?text=' + encodeText(title + ' — ') + shareUrl"
           class="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-hairline bg-surface-card text-muted hover:border-muted-faint hover:text-ink transition text-xs font-bold uppercase tracking-widest"
           rel="noopener"
           target="_blank"
@@ -406,7 +424,7 @@
       (click)="$event.stopPropagation()"
       (contextmenu)="$event.preventDefault()"
       (dragstart)="$event.preventDefault()"
-      style="-webkit-user-select: none; user-select: none; -webkit-touch-callout: none;"
+      style="-webkit-user-select: none; user-select: none; -webkit-touch-callout: none"
     />
   </div>
 }

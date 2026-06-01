@@ -1,5 +1,5 @@
-import { Component, ElementRef, inject, OnDestroy, OnInit, Renderer2, signal, effect } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, ElementRef, inject, input, OnDestroy, afterNextRender, PLATFORM_ID, signal, effect } from '@angular/core';
+import { CommonModule, isPlatformBrowser, DOCUMENT } from '@angular/common';
 import { ThemeService } from '../../../core/services/theme.service';
 
 @Component({
@@ -56,29 +56,41 @@ import { ThemeService } from '../../../core/services/theme.service';
       }
       .giscus-wrapper {
         position: relative;
+        width: 100%;
+      }
+      .giscus-container {
+        width: 100%;
+      }
+      :host ::ng-deep .giscus-frame {
+        width: 100% !important;
       }
     `,
   ],
 })
-export class GiscusComponent implements OnInit, OnDestroy {
+export class GiscusComponent implements OnDestroy {
+  /** The blog post slug used to map this comment section to a specific GitHub Discussion. */
+  slug = input<string>('');
   cooldown = signal(0);
   isRefreshing = signal(false);
   private el = inject(ElementRef);
-  private renderer = inject(Renderer2);
+  private doc = inject(DOCUMENT);
   private themeService = inject(ThemeService);
+  private platformId = inject(PLATFORM_ID);
   private cooldownInterval: any;
 
   constructor() {
+    // afterNextRender only fires in the browser, after hydration completes.
+    // This is the correct Angular 21+ way to run DOM-manipulating code post-SSR.
+    afterNextRender(() => {
+      this.loadGiscus();
+    });
+
     // Reactively update Giscus iframe theme when ThemeService.currentTheme changes
     effect(() => {
       const theme = this.themeService.currentTheme();
       const giscusTheme = theme === 'dark' ? 'gruvbox_dark' : 'gruvbox_light';
       this.updateGiscusTheme(giscusTheme);
     });
-  }
-
-  ngOnInit(): void {
-    this.loadGiscus();
   }
 
   ngOnDestroy(): void {
@@ -113,19 +125,24 @@ export class GiscusComponent implements OnInit, OnDestroy {
   }
 
   private loadGiscus(): void {
+    if (!isPlatformBrowser(this.platformId)) return;
+
     const container = this.el.nativeElement.querySelector('.giscus-container');
     if (!container) return;
 
     // Clear existing content to force reload
     container.innerHTML = '';
 
-    const script = this.renderer.createElement('script');
+    // Use native document.createElement — Renderer2 can interfere with
+    // script execution during SSR hydration.
+    const script = this.doc.createElement('script');
     script.src = 'https://giscus.app/client.js';
     script.setAttribute('data-repo', 'ShadowAmitendu/CommentsForAmitendusLog');
     script.setAttribute('data-repo-id', 'R_kgDOSZr6mg');
     script.setAttribute('data-category', 'General');
     script.setAttribute('data-category-id', 'DIC_kwDOSZr6ms4C8vFO');
-    script.setAttribute('data-mapping', 'pathname');
+    script.setAttribute('data-mapping', 'specific');
+    script.setAttribute('data-term', this.slug() || window.location.pathname);
     script.setAttribute('data-strict', '0');
     script.setAttribute('data-reactions-enabled', '1');
     script.setAttribute('data-emit-metadata', '0');
@@ -137,14 +154,15 @@ export class GiscusComponent implements OnInit, OnDestroy {
     script.setAttribute('data-theme', giscusTheme);
 
     script.setAttribute('data-lang', 'en');
-    script.setAttribute('data-loading', 'lazy');
+    script.setAttribute('data-loading', 'eager');
     script.setAttribute('crossorigin', 'anonymous');
     script.async = true;
 
-    this.renderer.appendChild(container, script);
+    container.appendChild(script);
   }
 
   private updateGiscusTheme(theme: string): void {
+    if (!isPlatformBrowser(this.platformId)) return;
     const iframe = this.el.nativeElement.querySelector('iframe.giscus-frame') as HTMLIFrameElement;
     if (iframe && iframe.contentWindow) {
       iframe.contentWindow.postMessage(

@@ -101,6 +101,7 @@ export class Page implements OnInit, AfterViewInit, OnDestroy {
 
   /** Image lightbox state. */
   lightboxImageSrc = signal<string | null>(null);
+  shareUrl = '';
 
   private el = inject(ElementRef);
   private platformId = inject(PLATFORM_ID);
@@ -118,13 +119,17 @@ export class Page implements OnInit, AfterViewInit, OnDestroy {
         document.head.appendChild(link);
       }
     }
+
+    if (isPlatformBrowser(this.platformId)) {
+      this.shareUrl = encodeURIComponent(window.location.href);
+    }
   }
 
   ngAfterViewInit() {
     if (!isPlatformBrowser(this.platformId)) return;
 
     this.processContent();
-    
+
     this.observer = new MutationObserver((mutations) => {
       let hasRealAdditions = false;
       for (const m of mutations) {
@@ -163,9 +168,7 @@ export class Page implements OnInit, AfterViewInit, OnDestroy {
     const scrollPos = window.scrollY;
     const totalHeight =
       document.documentElement.scrollHeight - document.documentElement.clientHeight;
-    this.readingProgress.set(
-      totalHeight > 0 ? Math.min((scrollPos / totalHeight) * 100, 100) : 0,
-    );
+    this.readingProgress.set(totalHeight > 0 ? Math.min((scrollPos / totalHeight) * 100, 100) : 0);
     this.showScrollTop.set(scrollPos > 400);
 
     // Show floating TOC when inline TOC scrolls completely out of view upwards
@@ -176,7 +179,7 @@ export class Page implements OnInit, AfterViewInit, OnDestroy {
   }
 
   toggleFloatingToc(): void {
-    this.floatingTocMinimized.update(v => !v);
+    this.floatingTocMinimized.update((v) => !v);
   }
 
   openLightbox(src: string): void {
@@ -192,13 +195,6 @@ export class Page implements OnInit, AfterViewInit, OnDestroy {
   /** Smooth-scroll to the top of the page. */
   scrollToTop(): void {
     window.scrollTo({ top: 0, behavior: 'smooth' });
-  }
-
-  currentUrl(): string {
-    if (isPlatformBrowser(this.platformId)) {
-      return encodeURIComponent(window.location.href);
-    }
-    return '';
   }
 
   encodeText(text: string): string {

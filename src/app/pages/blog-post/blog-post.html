@@ -26,12 +26,15 @@
     <!-- RENDER PARSED MARKDOWN -->
     <div class="blog-body" [innerHTML]="parsedBody"></div>
 
-    <!-- RELATED POSTS -->
+    <!-- RELATED POSTS (same tag) -->
     <app-related-posts [currentSlug]="post.slug" [tag]="post.tag"></app-related-posts>
+
+    <!-- BLOG NAVIGATION: Prev/Next + Latest Posts -->
+    <app-blog-nav [currentSlug]="post.slug"></app-blog-nav>
 
     <!-- COMMENTS SECTION -->
     <div class="mt-24 pt-16 border-t border-hairline">
-      <app-giscus></app-giscus>
+      <app-giscus [slug]="post.slug"></app-giscus>
     </div>
   </app-page>
 } @else {
