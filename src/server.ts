@@ -34,12 +34,52 @@ const SITEMAP_RATE_MAX = 10; // max 10 requests per minute per IP
  * Helmet: sets secure HTTP headers (X-Content-Type-Options, X-Frame-Options,
  * Strict-Transport-Security, X-XSS-Protection, etc.)
  *
- * CSP is handled via meta tag in index.html so we disable it here to avoid conflicts.
  */
 app.use(
   helmet({
-    contentSecurityPolicy: false, // Managed via <meta> in index.html
+    contentSecurityPolicy: {
+      useDefaults: true,
+      directives: {
+        'default-src': ["'self'"],
+        'script-src': ["'self'", 'https://giscus.app', "'unsafe-inline'"],
+        'style-src': [
+          "'self'",
+          "'unsafe-inline'",
+          'https://fonts.googleapis.com',
+          'https://cdn.jsdelivr.net',
+          'https://giscus.app',
+        ],
+        'font-src': ["'self'", 'https://fonts.gstatic.com', 'https://cdn.jsdelivr.net'],
+        'img-src': [
+          "'self'",
+          'data:',
+          'blob:',
+          'https://sgp.cloud.appwrite.io',
+          'https://images.unsplash.com',
+          'https://*.unsplash.com',
+        ],
+        'connect-src': [
+          "'self'",
+          'https://sgp.cloud.appwrite.io',
+          'https://abacus.jasoncameron.dev',
+          'https://cdn.jsdelivr.net',
+        ],
+        'frame-src': [
+          'https://giscus.app',
+          'https://www.youtube.com',
+          'https://youtube.com',
+          'https://www.youtube-nocookie.com',
+          'https://youtube-nocookie.com',
+          'https://player.vimeo.com',
+        ],
+        'media-src': ["'self'", 'data:'],
+        'object-src': ["'none'"],
+        'base-uri': ["'self'"],
+        'frame-ancestors': ["'self'"],
+      },
+    },
     crossOriginEmbedderPolicy: false, // Required for external images/fonts
+    referrerPolicy: { policy: 'strict-origin-when-cross-origin' },
   }),
 );
 

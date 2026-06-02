@@ -4,6 +4,9 @@ import { StorageService } from './storage.service';
 import { ImageCompressionService } from './image-compression.service';
 import { IAuthor, ICreateAuthorPayload, IUpdateAuthorPayload } from '../models/author.interface';
 
+const ALLOWED_AVATAR_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp', 'image/gif']);
+const MAX_AVATAR_UPLOAD_BYTES = 5 * 1024 * 1024;
+
 @Injectable({ providedIn: 'root' })
 export class AuthorFacade {
   private cachedAuthors: IAuthor[] | null = null;
@@ -44,6 +47,8 @@ export class AuthorFacade {
   }
 
   async uploadAvatar(file: File): Promise<string> {
+    this.validateAvatarUpload(file);
+
     const compressed = await this.imageCompression.compress(file, {
       maxSizeKB: 30,
       maxWidth: 400,
@@ -55,5 +60,15 @@ export class AuthorFacade {
 
   async listRegisteredAccounts(): Promise<{ userId: string; name: string; email: string }[]> {
     return this.repo.listRegisteredAccounts();
+  }
+
+  private validateAvatarUpload(file: File): void {
+    if (!ALLOWED_AVATAR_TYPES.has(file.type)) {
+      throw new Error('Only JPEG, PNG, WebP, or GIF images can be uploaded.');
+    }
+
+    if (file.size > MAX_AVATAR_UPLOAD_BYTES) {
+      throw new Error('Avatar image must be smaller than 5 MB.');
+    }
   }
 }

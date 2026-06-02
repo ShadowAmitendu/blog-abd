@@ -9,7 +9,7 @@ import {
   PLATFORM_ID,
 } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
-import { DomSanitizer, SafeHtml, Title } from '@angular/platform-browser';
+import { SafeHtml, Title } from '@angular/platform-browser';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Page } from '../../shared/components/page/page';
@@ -23,7 +23,7 @@ import { ViewCounterService } from '../../core/services/view-counter';
 import { environment } from '../../../environments/environment';
 import { AuthService } from '../../core/services/auth.service';
 import { SeoService } from '../../core/services/seo.service';
-import DOMPurify from 'dompurify';
+import { HtmlSanitizerService } from '../../core/services/html-sanitizer.service';
 
 @Component({
   selector: 'app-blog-post',
@@ -50,7 +50,7 @@ export class BlogPostPage implements OnInit, OnDestroy {
   private siteConfigService = inject(SiteConfigService);
   config = this.siteConfigService.config;
   private viewCounter = inject(ViewCounterService);
-  private sanitizer = inject(DomSanitizer);
+  private htmlSanitizer = inject(HtmlSanitizerService);
   private auth = inject(AuthService);
   private seoService = inject(SeoService);
   private platformId = inject(PLATFORM_ID);
@@ -97,25 +97,9 @@ export class BlogPostPage implements OnInit, OnDestroy {
     this.post = fetchedPost;
     this.titleService.setTitle(`${this.post.title} :: ${environment.siteName}`);
 
-    // Body is HTML from WYSIWYG editor — sanitize to prevent XSS
+    // Body is HTML from WYSIWYG editor: sanitize before rendering.
     const htmlBody = this.post.body.join('');
-    const cleanHtml = isPlatformBrowser(this.platformId)
-      ? DOMPurify.sanitize(htmlBody, {
-          ADD_TAGS: ['iframe'],
-          ADD_ATTR: [
-            'allow',
-            'allowfullscreen',
-            'frameborder',
-            'scrolling',
-            'class',
-            'style',
-            'data-value',
-            'target',
-          ],
-          ALLOWED_URI_REGEXP: /^(?:(?:https?|mailto|tel):|[^a-z]|[a-z+.\-]+(?:[^a-z+.\-:]|$))/i,
-        })
-      : htmlBody; // SSR: no window/DOMPurify, Angular sanitizer handles it
-    this.parsedBody = this.sanitizer.bypassSecurityTrustHtml(cleanHtml);
+    this.parsedBody = this.htmlSanitizer.trustBlogHtml(htmlBody);
 
     // Record view (non-blocking) only in the browser
     if (isPlatformBrowser(this.platformId)) {

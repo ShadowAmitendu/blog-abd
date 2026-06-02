@@ -22,6 +22,9 @@ const TTL = {
   SINGLE_POST: 2 * 60 * 60 * 1000, // 2 hours
 } as const;
 
+const ALLOWED_IMAGE_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp', 'image/gif']);
+const MAX_UPLOAD_BYTES = 10 * 1024 * 1024;
+
 /**
  * High-level facade for all blog-related operations.
  *
@@ -217,6 +220,8 @@ export class BlogFacade {
    * @returns                The public URL of the uploaded file.
    */
   async uploadImage(file: File, compressionOpts?: ICompressionOptions): Promise<string> {
+    this.validateImageUpload(file);
+
     // 1. Compress
     const compressed = await this.imageCompression.compress(file, compressionOpts);
 
@@ -298,5 +303,15 @@ export class BlogFacade {
     if (bytes < 1024) return bytes + ' B';
     if (bytes < 1048576) return (bytes / 1024).toFixed(1) + ' KB';
     return (bytes / 1048576).toFixed(1) + ' MB';
+  }
+
+  private validateImageUpload(file: File): void {
+    if (!ALLOWED_IMAGE_TYPES.has(file.type)) {
+      throw new Error('Only JPEG, PNG, WebP, or GIF images can be uploaded.');
+    }
+
+    if (file.size > MAX_UPLOAD_BYTES) {
+      throw new Error(`Image must be smaller than ${this.formatBytes(MAX_UPLOAD_BYTES)}.`);
+    }
   }
 }

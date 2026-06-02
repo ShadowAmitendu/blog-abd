@@ -16,8 +16,8 @@ import { marked } from 'marked';
 import katex from 'katex';
 import Quill from 'quill';
 import { Page } from '../../shared/components/page/page';
-import DOMPurify from 'dompurify';
-import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
+import { SafeHtml } from '@angular/platform-browser';
+import { HtmlSanitizerService } from '../../core/services/html-sanitizer.service';
 
 // Make katex globally available for Quill formula module (browser only)
 if (typeof window !== 'undefined') {
@@ -68,7 +68,7 @@ export class PostEditor implements OnInit, OnDestroy {
   isVerified = signal(true);
   showPreview = signal(false);
 
-  private sanitizer = inject(DomSanitizer);
+  private htmlSanitizer = inject(HtmlSanitizerService);
   
   // Auto-save signals
   lastAutoSaveTime = signal<Date | null>(null);
@@ -139,15 +139,7 @@ export class PostEditor implements OnInit, OnDestroy {
   /** Returns the editor body HTML sanitized via DOMPurify for safe preview. */
   get sanitizedPreviewBody(): SafeHtml {
     const rawHtml = this.postForm.get('body')?.value || '';
-    if (typeof window === 'undefined') {
-      return this.sanitizer.bypassSecurityTrustHtml(rawHtml);
-    }
-    const clean = DOMPurify.sanitize(rawHtml, {
-      ADD_TAGS: ['iframe'],
-      ADD_ATTR: ['allow', 'allowfullscreen', 'frameborder', 'scrolling', 'class', 'style', 'data-value', 'target'],
-      ALLOWED_URI_REGEXP: /^(?:(?:https?|mailto|tel):|[^a-z]|[a-z+.\-]+(?:[^a-z+.\-:]|$))/i,
-    });
-    return this.sanitizer.bypassSecurityTrustHtml(clean);
+    return this.htmlSanitizer.trustBlogHtml(rawHtml);
   }
 
   postForm = this.fb.group({
